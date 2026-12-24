@@ -1,0 +1,23 @@
+services:
+  ael:
+    image: ghcr.io/prannesshkva/ael:latest
+    build: .
+    container_name: ael
+    ports:
+      - "8000:8000"
+    environment:
+      - AEL_PORT=8000
+      - AEL_UPSTREAM_PROVIDER=${AEL_UPSTREAM_PROVIDER:-}
+      - AEL_UPSTREAM_MODEL=${AEL_UPSTREAM_MODEL:-gpt-4.1-mini}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
+      - VLLM_BASE_URL=${VLLM_BASE_URL:-http://host.docker.internal:8001/v1}
+    volumes:
+      # Optional: mount a monorepo read-only for workspace indexing
+      - ./:/workspace:ro
+    restart: unless-stopped

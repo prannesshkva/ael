@@ -1,0 +1,176 @@
+{
+  "engine_version": "2.0.0",
+  "timestamp_utc": "2026-12-23T20:47:04Z",
+  "environment": {
+    "os": "Windows 10",
+    "python": "3.10.10",
+    "tier": "tier1-cpu-spectral-isom-r2"
+  },
+  "corpus": {
+    "source_files": 556,
+    "total_tokens": 2136717,
+    "chunks_indexed": 1334,
+    "chunk_budget_tokens": 2048,
+    "micro_window_tokens": 1024
+  },
+  "mathematical_isometry": {
+    "lie_group": "SO(16) Cayley Orthogonal Transport",
+    "orthogonality_error_1_step": 8.712864166779881e-16,
+    "orthogonality_error_1024_steps": 3.092388428742089e-13,
+    "omega_min_rad_per_token": 5.992112452678286e-07,
+    "phase_sweep_at_horizon_rad": 1.280345,
+    "two_pi_limit_rad": 6.283185,
+    "zero_phase_aliasing": true
+  },
+  "systems_performance": {
+    "cold_ingest_seconds": 2.2132,
+    "cold_throughput_tokens_per_sec": 965438.5,
+    "peak_heap_memory_mb": 29.58,
+    "radix_single_file_delta_ms": 102.7,
+    "radix_cache_hit_rate_percent": 99.93,
+    "radix_delta_speedup_x": 21.6
+  },
+  "multi_hop_retrieval": {
+    "num_queries": 5,
+    "total_hops_evaluated": 11,
+    "total_hops_retrieved": 11,
+    "multi_hop_recall_percent": 100.0,
+    "avg_retrieval_latency_ms": 8.94,
+    "avg_forwarded_tokens": 2810,
+    "token_reduction_percent": 99.8685,
+    "compression_ratio_x": 760.4,
+    "queries": [
+      {
+        "id": "Q1_2Hop_Telemetry_Activation",
+        "hops": 2,
+        "inter_hop_token_gap": 855092,
+        "expected_hops": 2,
+        "retrieved_hops": 2,
+        "recall_percent": 100.0,
+        "original_tokens": 2136717,
+        "forwarded_tokens": 4033,
+        "reduction_percent": 99.8113,
+        "compression_ratio": 529.81,
+        "retrieval_ms": 9.077,
+        "retrieved_chunk_ids": [
+          2,
+          118,
+          130,
+          178,
+          681,
+          952
+        ]
+      },
+      {
+        "id": "Q2_2Hop_Crypto_Merkle_Audit",
+        "hops": 2,
+        "inter_hop_token_gap": 1505620,
+        "expected_hops": 2,
+        "retrieved_hops": 2,
+        "recall_percent": 100.0,
+        "original_tokens": 2136717,
+        "forwarded_tokens": 3250,
+        "reduction_percent": 99.8479,
+        "compression_ratio": 657.45,
+        "retrieval_ms": 8.431,
+        "retrieved_chunk_ids": [
+          6,
+          204,
+          334,
+          591,
+          1271
+        ]
+      },
+      {
+        "id": "Q3_2Hop_Extreme_1.8M_Gap",
+        "hops": 2,
+        "inter_hop_token_gap": 1809791,
+        "expected_hops": 2,
+        "retrieved_hops": 2,
+        "recall_percent": 100.0,
+        "original_tokens": 2136717,
+        "forwarded_tokens": 4253,
+        "reduction_percent": 99.801,
+        "compression_ratio": 502.4,
+        "retrieval_ms": 9.163,
+        "retrieved_chunk_ids": [
+          6,
+          130,
+          142,
+          164,
+          916,
+          1271
+        ]
+      },
+      {
+        "id": "Q4_2Hop_Consensus_Crypto",
+        "hops": 2,
+        "inter_hop_token_gap": 1215489,
+        "expected_hops": 2,
+        "retrieved_hops": 2,
+        "recall_percent": 100.0,
+        "original_tokens": 2136717,
+        "forwarded_tokens": 2223,
+        "reduction_percent": 99.896,
+        "compression_ratio": 961.19,
+        "retrieval_ms": 12.479,
+        "retrieved_chunk_ids": [
+          43,
+          334,
+          817,
+          1084
+        ]
+      },
+      {
+        "id": "Q5_3Hop_Full_Stack_Synthesis",
+        "hops": 3,
+        "inter_hop_token_gap": 1809791,
+        "expected_hops": 3,
+        "retrieved_hops": 3,
+        "recall_percent": 100.0,
+        "original_tokens": 2136717,
+        "forwarded_tokens": 290,
+        "reduction_percent": 99.9864,
+        "compression_ratio": 7367.99,
+        "retrieval_ms": 5.535,
+        "retrieved_chunk_ids": [
+          130,
+          1084,
+          1271
+        ]
+      }
+    ]
+  },
+  "frontier_cost_savings_per_1000_queries": [
+    {
+      "frontier_model": "Claude Opus 4.5 / 4.6 ($15.00 / 1M)",
+      "raw_1000_queries_usd": 32050.76,
+      "with_ael_1000_queries_usd": 42.15,
+      "usd_saved_per_1000_queries": 32008.6
+    },
+    {
+      "frontier_model": "Claude Sonnet 4.5 ($3.00 / 1M)",
+      "raw_1000_queries_usd": 6410.15,
+      "with_ael_1000_queries_usd": 8.43,
+      "usd_saved_per_1000_queries": 6401.72
+    },
+    {
+      "frontier_model": "OpenAI GPT-4.1 / GPT-5 ($2.00 / 1M)",
+      "raw_1000_queries_usd": 4273.43,
+      "with_ael_1000_queries_usd": 5.62,
+      "usd_saved_per_1000_queries": 4267.81
+    },
+    {
+      "frontier_model": "Google Gemini 2.5 Pro >200K ($2.50 / 1M)",
+      "raw_1000_queries_usd": 5341.79,
+      "with_ael_1000_queries_usd": 7.03,
+      "usd_saved_per_1000_queries": 5334.77
+    },
+    {
+      "frontier_model": "DeepSeek V3 / V4 ($0.27 / 1M)",
+      "raw_1000_queries_usd": 576.91,
+      "with_ael_1000_queries_usd": 0.76,
+      "usd_saved_per_1000_queries": 576.15
+    }
+  ]
+}

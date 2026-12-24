@@ -1,0 +1,43 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.prannesshkva/ael",
+  "title": "Ael — ISOM-R2 Hybrid Frontier Context & API Accelerator",
+  "description": "Stream 10M+ codebase tokens in <200 MB RAM via ISOM-R2, cutting Frontier API prompt costs 99.9%.",
+  "websiteUrl": "https://github.com/Prannesshkva/ael",
+  "repository": {
+    "url": "https://github.com/Prannesshkva/ael",
+    "source": "github"
+  },
+  "version": "2.0.0",
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/prannesshkva/ael:2.0.0",
+      "runtimeHint": "docker",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    },
+    {
+      "registryType": "pypi",
+      "identifier": "ael",
+      "version": "2.0.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}

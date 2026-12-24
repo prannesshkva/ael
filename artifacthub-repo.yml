@@ -1,0 +1,7 @@
+# CNCF Artifact Hub Verified Publisher Manifest
+# After adding your Helm chart repo URL on https://artifacthub.io/control-panel/repositories,
+# paste the generated `repositoryID` UUID below to activate the "Verified Publisher" badge!
+# repositoryID: 00000000-0000-0000-0000-000000000000
+owners:
+  - name: Prannessh K. V. A.
+    email: prannessh@users.noreply.github.com

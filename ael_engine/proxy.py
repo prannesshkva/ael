@@ -1,0 +1,547 @@
+# -*- coding: utf-8 -*-
+"""
+Ael Universal Hybrid Frontier API Accelerator Proxy (`ael serve`)
+=================================================================
+Drop-in local or Kubernetes microservice speaking:
+  1. OpenAI API     : POST /v1/chat/completions, GET /v1/models
+  2. Anthropic API  : POST /v1/messages (native Claude Code `ANTHROPIC_BASE_URL` support!)
+  3. Ollama API     : POST /api/chat, GET /api/tags
+  4. Ael Manifold   : POST /v1/ael/ingest, POST /v1/ael/ingest-dir, POST /v1/ael/retrieve, GET /v1/ael/stats
+  5. K8s / Prom     : GET /v1/health/live, GET /v1/health/ready, GET /metrics
+
+How Acceleration Works Automatically:
+  - Mode 1 (Pre-Ingested Workspace): Run `ael ingest --dir ./monorepo` or `POST /v1/ael/ingest`.
+    Every query retrieves only the top-k anchor-centered micro-windows (~2,048 tokens) from the
+    2M-10M+ token manifold before calling ANY upstream Frontier or Local model.
+  - Mode 2 (Zero-Config Inline Prompt Intercept): When an IDE, agent, or SDK sends an inline
+    prompt exceeding `AEL_COMPRESS_THRESHOLD_TOKENS` (default 4,096 tokens), Ael automatically
+    indexes the oversized context locally via ISOM-R2 + Radix Delta Cache and replaces it with
+    the exact retrieved micro-windows, slashing upstream prompt tokens by up to 99.9%.
+"""
+import json
+import os
+import time
+import uuid
+from typing import Any, Dict, List, Optional, Tuple, Union
+
+import httpx
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import PlainTextResponse, StreamingResponse
+from pydantic import BaseModel, Field
+
+from ael_engine import __version__
+from ael_engine.manifold import DualTierISOMR2Manifold, ManifoldRetrievalResult, estimate_token_count
+from ael_engine.providers import (
+    dispatch_chat_completion,
+    resolve_upstream_target,
+    stream_chat_completion_sse,
+)
+
+app = FastAPI(
+    title="Ael — Universal Hybrid Frontier Context & API Accelerator (ISOM-R2)",
+    version=__version__,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+class EngineState:
+    def __init__(self) -> None:
+        self.boot_time = int(time.time())
+        self.manifold = DualTierISOMR2Manifold(
+            chunk_tokens=int(os.environ.get("AEL_CHUNK_TOKENS", "2048")),
+            micro_window_tokens=int(os.environ.get("AEL_MICRO_WINDOW_TOKENS", "1536")),
+            default_top_k=int(os.environ.get("AEL_TOP_K", "2")),
+        )
+        self.inline_manifold = DualTierISOMR2Manifold(
+            chunk_tokens=int(os.environ.get("AEL_CHUNK_TOKENS", "2048")),
+            micro_window_tokens=int(os.environ.get("AEL_MICRO_WINDOW_TOKENS", "1536")),
+            default_top_k=int(os.environ.get("AEL_TOP_K", "2")),
+        )
+        # Share the O(1) SHA-256 Radix Delta Cache across workspace & inline turns!
+        self.inline_manifold.radix_cache = self.manifold.radix_cache
+        self.compress_threshold_tokens = int(os.environ.get("AEL_COMPRESS_THRESHOLD_TOKENS", "4096"))
+        # Default reference price ($3.00 / 1M input tokens — standard frontier mid/flagship baseline)
+        self.ref_price_per_million_usd = float(os.environ.get("AEL_REF_PRICE_PER_1M_USD", "3.00"))
+
+        self.requests_total: int = 0
+        self.accelerated_requests_total: int = 0
+        self.tokens_original_total: int = 0
+        self.tokens_forwarded_total: int = 0
+        self.tokens_saved_total: int = 0
+
+
+STATE = EngineState()
+
+
+# ---------------------------------------------------------------------------
+# Pydantic Schemas
+# ---------------------------------------------------------------------------
+class IngestTextRequest(BaseModel):
+    context: str
+    source_label: Optional[str] = "api_stream"
+    reset: Optional[bool] = True
+
+
+class IngestDirRequest(BaseModel):
+    directory: str
+    reset: Optional[bool] = True
+
+
+class RetrieveRequest(BaseModel):
+    query: str
+    top_k: Optional[int] = None
+    micro_window_tokens: Optional[int] = None
+
+
+class ChatCompletionRequest(BaseModel):
+    model: Optional[str] = None
+    messages: List[Dict[str, Any]]
+    stream: Optional[bool] = False
+    temperature: Optional[float] = 0.2
+    top_p: Optional[float] = None
+    max_tokens: Optional[int] = 2048
+    ael_accelerate: Optional[bool] = True
+    ael_top_k: Optional[int] = None
+
+
+class AnthropicMessagesRequest(BaseModel):
+    model: str
+    messages: List[Dict[str, Any]]
+    system: Optional[Union[str, List[Dict[str, Any]]]] = None
+    max_tokens: int = 2048
+    temperature: Optional[float] = 0.2
+    stream: Optional[bool] = False
+
+
+# ---------------------------------------------------------------------------
+# Core Message Compression / Acceleration Pipeline
+# ---------------------------------------------------------------------------
+def _flatten_content(content: Any) -> str:
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for item in content:
+            if isinstance(item, dict) and item.get("type") == "text":
+                parts.append(str(item.get("text", "")))
+            elif isinstance(item, str):
+                parts.append(item)
+        return "\n".join(parts)
+    return str(content or "")
+
+
+def accelerate_messages(
+    messages: List[Dict[str, Any]],
+    enable_acceleration: bool = True,
+    top_k: Optional[int] = None,
+) -> Tuple[List[Dict[str, Any]], Optional[ManifoldRetrievalResult]]:
+    """
+    Transparently compresses oversized inline message payloads OR injects salient
+    micro-windows from a pre-ingested 2M+ workspace manifold.
+    """
+    if not enable_acceleration or not messages:
+        return messages, None
+
+    normalized = [{"role": m.get("role", "user"), "content": _flatten_content(m.get("content", ""))} for m in messages]
+    total_inline_tokens = sum(estimate_token_count(m["content"]) for m in normalized)
+
+    # Extract the user's active question from the final user turn (last ~1,500 chars if huge dump)
+    last_user_idx = max(
+        (i for i, m in enumerate(normalized) if m["role"] == "user"),
+        default=len(normalized) - 1,
+    )
+    last_user_text = normalized[last_user_idx]["content"]
+
+    # Case A: Huge inline context sent inside the API request (> threshold tokens)
+    if total_inline_tokens >= STATE.compress_threshold_tokens:
+        # Separate trailing question from massive inline corpus
+        if len(last_user_text) > 2400:
+            # Look for explicit Question:/Query:/Task: marker near the tail, else take last 1,600 chars as query
+            tail_window = last_user_text[-4000:]
+            q_pos = -1
+            for marker in ("Question:", "QUESTION:", "Task:", "TASK:", "Query:", "User Request:"):
+                idx = tail_window.rfind(marker)
+                if idx != -1:
+                    q_pos = len(last_user_text) - len(tail_window) + idx
+                    break
+            if q_pos != -1:
+                inline_corpus_tail = last_user_text[:q_pos]
+                active_query = last_user_text[q_pos:].strip()
+            else:
+                inline_corpus_tail = last_user_text[:-1600]
+                active_query = last_user_text[-1600:].strip()
+        else:
+            inline_corpus_tail = ""
+            active_query = last_user_text
+
+        docs_to_index: List[Tuple[str, str]] = []
+        preserved_system: List[str] = []
+        for idx, msg in enumerate(normalized):
+            tok_cnt = estimate_token_count(msg["content"])
+            if idx == last_user_idx:
+                if inline_corpus_tail.strip():
+                    docs_to_index.append((f"turn_{idx}_context", inline_corpus_tail))
+            elif msg["role"] == "system" and tok_cnt < 1024:
+                preserved_system.append(msg["content"])
+            elif tok_cnt >= 512:
+                docs_to_index.append((f"turn_{idx}_{msg['role']}", msg["content"]))
+
+        if docs_to_index:
+            STATE.inline_manifold.ingest_documents(docs_to_index, reset=True)
+            retrieval = STATE.inline_manifold.retrieve(active_query, top_k=top_k)
+
+            rebuilt: List[Dict[str, Any]] = []
+            if preserved_system:
+                rebuilt.append({"role": "system", "content": "\n\n".join(preserved_system)})
+            rebuilt.append(
+                {
+                    "role": "user",
+                    "content": (
+                        f"Relevant Salient Excerpts (Retrieved via Ael ISOM-R2 from "
+                        f"{retrieval.original_tokens:,} tokens -> {retrieval.compressed_tokens:,} tokens):\n\n"
+                        f"{retrieval.assembled_context}\n\n"
+                        f"{active_query}"
+                    ),
+                }
+            )
+            return rebuilt, retrieval
+
+    # Case B: Short user question querying a pre-ingested 2M+ workspace manifold
+    if STATE.manifold.total_tokens_indexed > 0 and len( STATE.manifold.chunks ) > 0:
+        retrieval = STATE.manifold.retrieve(last_user_text, top_k=top_k)
+        rebuilt = list(normalized)
+        rebuilt[last_user_idx] = {
+            "role": "user",
+            "content": (
+                f"Workspace Context (Retrieved via Ael ISOM-R2 from "
+                f"{retrieval.original_tokens:,} indexed tokens -> {retrieval.compressed_tokens:,} salient tokens):\n\n"
+                f"{retrieval.assembled_context}\n\n"
+                f"User Request:\n{last_user_text}"
+            ),
+        }
+        return rebuilt, retrieval
+
+    return normalized, None
+
+
+def _extract_auth_headers(request: Request) -> Tuple[Optional[str], Optional[str]]:
+    auth = request.headers.get("authorization", "")
+    bearer = auth[7:].strip() if auth.lower().startswith("bearer ") else None
+    anth_key = request.headers.get("x-api-key")
+    return bearer, anth_key
+
+
+def _record_telemetry(messages_in: List[Dict[str, Any]], retrieval: Optional[ManifoldRetrievalResult]) -> None:
+    STATE.requests_total += 1
+    if retrieval is not None and retrieval.tokens_saved > 0:
+        STATE.accelerated_requests_total += 1
+        STATE.tokens_original_total += retrieval.original_tokens
+        STATE.tokens_forwarded_total += retrieval.compressed_tokens
+        STATE.tokens_saved_total += retrieval.tokens_saved
+    else:
+        raw_toks = sum(estimate_token_count(_flatten_content(m.get("content", ""))) for m in messages_in)
+        STATE.tokens_original_total += raw_toks
+        STATE.tokens_forwarded_total += raw_toks
+
+
+# ---------------------------------------------------------------------------
+# Health, Telemetry & Prometheus Metrics Endpoints
+# ---------------------------------------------------------------------------
+@app.get("/")
+async def root_banner():
+    return {
+        "service": "ael",
+        "version": __version__,
+        "role": "Universal Hybrid Frontier Context & API Accelerator (ISOM-R2)",
+        "tier": STATE.manifold.active_tier,
+        "workspace_tokens_indexed": STATE.manifold.total_tokens_indexed,
+        "tokens_saved_total": STATE.tokens_saved_total,
+    }
+
+
+@app.get("/v1/health/live")
+async def health_live():
+    return {"status": "live", "uptime_seconds": int(time.time()) - STATE.boot_time}
+
+
+@app.get("/v1/health/ready")
+async def health_ready():
+    return {
+        "status": "ready",
+        "version": __version__,
+        "isom_r2_tier": STATE.manifold.active_tier,
+        "workspace_chunks": len(STATE.manifold.chunks),
+        "radix_cache_entries": STATE.manifold.radix_cache.size,
+    }
+
+
+@app.get("/v1/ael/stats")
+async def ael_stats():
+    usd_saved = (STATE.tokens_saved_total / 1_000_000.0) * STATE.ref_price_per_million_usd
+    ratio = (
+        round(STATE.tokens_original_total / float(max(1, STATE.tokens_forwarded_total)), 2)
+        if STATE.tokens_original_total > 0
+        else 1.0
+    )
+    return {
+        "version": __version__,
+        "tier": STATE.manifold.active_tier,
+        "cayley_orthogonality_error": STATE.manifold.manifold.orthogonality_error(),
+        "workspace_tokens_indexed": STATE.manifold.total_tokens_indexed,
+        "workspace_chunks_indexed": len(STATE.manifold.chunks),
+        "radix_cache_entries": STATE.manifold.radix_cache.size,
+        "radix_cache_hits": STATE.manifold.radix_cache.cache_hits,
+        "requests_total": STATE.requests_total,
+        "accelerated_requests_total": STATE.accelerated_requests_total,
+        "tokens_original_total": STATE.tokens_original_total,
+        "tokens_forwarded_total": STATE.tokens_forwarded_total,
+        "tokens_saved_total": STATE.tokens_saved_total,
+        "effective_compression_ratio": ratio,
+        "estimated_frontier_usd_saved": round(usd_saved, 4),
+    }
+
+
+@app.get("/metrics")
+async def prometheus_metrics():
+    usd_saved = (STATE.tokens_saved_total / 1_000_000.0) * STATE.ref_price_per_million_usd
+    lines = [
+        "# HELP ael_requests_total Total LLM API requests handled by Ael.",
+        "# TYPE ael_requests_total counter",
+        f"ael_requests_total {STATE.requests_total}",
+        "# HELP ael_accelerated_requests_total Requests compressed by ISOM-R2.",
+        "# TYPE ael_accelerated_requests_total counter",
+        f"ael_accelerated_requests_total {STATE.accelerated_requests_total}",
+        "# HELP ael_tokens_original_total Raw context tokens before ISOM-R2 compression.",
+        "# TYPE ael_tokens_original_total counter",
+        f"ael_tokens_original_total {STATE.tokens_original_total}",
+        "# HELP ael_tokens_forwarded_total Salient micro-window tokens forwarded to upstream models.",
+        "# TYPE ael_tokens_forwarded_total counter",
+        f"ael_tokens_forwarded_total {STATE.tokens_forwarded_total}",
+        "# HELP ael_tokens_saved_total Prompt tokens eliminated by ISOM-R2.",
+        "# TYPE ael_tokens_saved_total counter",
+        f"ael_tokens_saved_total {STATE.tokens_saved_total}",
+        "# HELP ael_estimated_usd_saved_total Estimated Frontier API USD saved.",
+        "# TYPE ael_estimated_usd_saved_total gauge",
+        f"ael_estimated_usd_saved_total {usd_saved:.6f}",
+        "# HELP ael_radix_cache_hits_total O(1) SHA-256 Radix delta cache hits.",
+        "# TYPE ael_radix_cache_hits_total counter",
+        f"ael_radix_cache_hits_total {STATE.manifold.radix_cache.cache_hits}",
+    ]
+    return PlainTextResponse("\n".join(lines) + "\n", media_type="text/plain; version=0.0.4")
+
+
+# ---------------------------------------------------------------------------
+# Ael ISOM-R2 Workspace Ingestion & Direct Retrieval Endpoints
+# ---------------------------------------------------------------------------
+@app.post("/v1/ael/ingest")
+async def ingest_text_endpoint(req: IngestTextRequest):
+    return STATE.manifold.ingest(req.context, source_label=req.source_label or "api_stream", reset=bool(req.reset))
+
+
+@app.post("/v1/ael/ingest-dir")
+async def ingest_dir_endpoint(req: IngestDirRequest):
+    if not os.path.isdir(req.directory):
+        raise HTTPException(status_code=400, detail=f"Directory not found: {req.directory}")
+    return STATE.manifold.ingest_directory(req.directory, reset=bool(req.reset))
+
+
+@app.post("/v1/ael/retrieve")
+async def retrieve_endpoint(req: RetrieveRequest):
+    res = STATE.manifold.retrieve(req.query, top_k=req.top_k, micro_window_tokens=req.micro_window_tokens)
+    return {
+        "query": res.query,
+        "extracted_entities": res.extracted_entities,
+        "original_tokens": res.original_tokens,
+        "compressed_tokens": res.compressed_tokens,
+        "tokens_saved": res.tokens_saved,
+        "reduction_percent": res.reduction_percent,
+        "compression_ratio": res.compression_ratio,
+        "retrieval_ms": res.retrieval_ms,
+        "hits": [
+            {
+                "chunk_id": h.chunk_id,
+                "score": h.score,
+                "matched_entities": h.matched_entities,
+                "token_range": list(h.token_range),
+                "source_label": h.source_label,
+                "excerpt": h.excerpt,
+            }
+            for h in res.hits
+        ],
+    }
+
+
+# ---------------------------------------------------------------------------
+# OpenAI Compatible Endpoints (/v1/models, /v1/chat/completions)
+# ---------------------------------------------------------------------------
+@app.get("/v1/models")
+async def list_models():
+    return {
+        "object": "list",
+        "data": [
+            {"id": "openai/gpt-4.1", "object": "model", "owned_by": "ael-hybrid-accelerator"},
+            {"id": "anthropic/claude-sonnet-4-5", "object": "model", "owned_by": "ael-hybrid-accelerator"},
+            {"id": "gemini/gemini-2.5-pro", "object": "model", "owned_by": "ael-hybrid-accelerator"},
+            {"id": "deepseek/deepseek-chat", "object": "model", "owned_by": "ael-hybrid-accelerator"},
+            {"id": "ollama/qwen3-coder", "object": "model", "owned_by": "ael-hybrid-accelerator"},
+            {"id": "vllm/default", "object": "model", "owned_by": "ael-hybrid-accelerator"},
+        ],
+    }
+
+
+@app.post("/v1/chat/completions")
+async def chat_completions_endpoint(req: ChatCompletionRequest, request: Request, response: Response):
+    bearer, anth_key = _extract_auth_headers(request)
+    target = resolve_upstream_target(req.model, inbound_bearer=bearer, inbound_anthropic_key=anth_key)
+
+    accelerated_msgs, retrieval = accelerate_messages(
+        req.messages,
+        enable_acceleration=bool(req.ael_accelerate),
+        top_k=req.ael_top_k,
+    )
+    _record_telemetry(req.messages, retrieval)
+
+    accel_headers: Dict[str, str] = {}
+    if retrieval is not None:
+        accel_headers = {
+            "x-ael-tokens-original": str(retrieval.original_tokens),
+            "x-ael-tokens-forwarded": str(retrieval.compressed_tokens),
+            "x-ael-tokens-saved": str(retrieval.tokens_saved),
+            "x-ael-compression-ratio": f"{retrieval.compression_ratio}x",
+            "x-ael-retrieval-ms": str(retrieval.retrieval_ms),
+        }
+
+    if req.stream:
+        return StreamingResponse(
+            stream_chat_completion_sse(
+                target=target,
+                messages=accelerated_msgs,
+                temperature=req.temperature or 0.2,
+                max_tokens=req.max_tokens or 2048,
+            ),
+            media_type="text/event-stream",
+            headers=accel_headers,
+        )
+
+    try:
+        upstream_resp = await dispatch_chat_completion(
+            target=target,
+            messages=accelerated_msgs,
+            temperature=0.2 if req.temperature is None else req.temperature,
+            max_tokens=req.max_tokens or 2048,
+            top_p=req.top_p,
+        )
+    except httpx.HTTPStatusError as exc:
+        raise HTTPException(status_code=exc.response.status_code, detail=exc.response.text) from exc
+
+    upstream_resp.pop("_raw_anthropic", None)
+    if retrieval is not None:
+        for hk, hv in accel_headers.items():
+            response.headers[hk] = hv
+        upstream_resp["ael_acceleration"] = {
+            "original_tokens": retrieval.original_tokens,
+            "forwarded_tokens": retrieval.compressed_tokens,
+            "tokens_saved": retrieval.tokens_saved,
+            "reduction_percent": retrieval.reduction_percent,
+            "compression_ratio": retrieval.compression_ratio,
+            "retrieved_chunks": [h.chunk_id for h in retrieval.hits],
+            "retrieval_ms": retrieval.retrieval_ms,
+            "tier": retrieval.tier_used,
+        }
+    return upstream_resp
+
+
+# ---------------------------------------------------------------------------
+# Native Anthropic Messages Endpoint (/v1/messages for Claude Code & Anthropic SDK!)
+# ---------------------------------------------------------------------------
+@app.post("/v1/messages")
+async def anthropic_messages_endpoint(req: AnthropicMessagesRequest, request: Request, response: Response):
+    bearer, anth_key = _extract_auth_headers(request)
+    model_str = req.model if "/" in req.model else (
+        req.model if req.model.startswith("mock/") else f"anthropic/{req.model}"
+    )
+    target = resolve_upstream_target(model_str, inbound_bearer=bearer, inbound_anthropic_key=anth_key)
+
+    combined_msgs: List[Dict[str, Any]] = []
+    if req.system:
+        combined_msgs.append({"role": "system", "content": _flatten_content(req.system)})
+    combined_msgs.extend(req.messages)
+
+    accelerated_msgs, retrieval = accelerate_messages(combined_msgs, enable_acceleration=True)
+    _record_telemetry(combined_msgs, retrieval)
+
+    try:
+        oai_resp = await dispatch_chat_completion(
+            target=target,
+            messages=accelerated_msgs,
+            temperature=0.2 if req.temperature is None else req.temperature,
+            max_tokens=req.max_tokens,
+        )
+    except httpx.HTTPStatusError as exc:
+        raise HTTPException(status_code=exc.response.status_code, detail=exc.response.text) from exc
+
+    if retrieval is not None:
+        response.headers["x-ael-tokens-saved"] = str(retrieval.tokens_saved)
+        response.headers["x-ael-compression-ratio"] = f"{retrieval.compression_ratio}x"
+
+    if "_raw_anthropic" in oai_resp:
+        return oai_resp["_raw_anthropic"]
+
+    text_out = oai_resp["choices"][0]["message"]["content"]
+    usage = oai_resp.get("usage", {})
+    return {
+        "id": f"msg_{uuid.uuid4().hex[:16]}",
+        "type": "message",
+        "role": "assistant",
+        "model": req.model,
+        "content": [{"type": "text", "text": text_out}],
+        "stop_reason": "end_turn",
+        "usage": {
+            "input_tokens": usage.get("prompt_tokens", 0),
+            "output_tokens": usage.get("completion_tokens", 0),
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# Ollama Compatibility Endpoints (/api/tags, /api/chat)
+# ---------------------------------------------------------------------------
+@app.get("/api/tags")
+async def ollama_tags():
+    return {
+        "models": [
+            {
+                "name": "ael-frontier-accelerator:latest",
+                "model": "ael-frontier-accelerator:latest",
+                "modified_at": "2026-12-24T00:00:00Z",
+                "size": 150_000_000,
+                "digest": "sha256:ael_isom_r2_hybrid_frontier",
+                "details": {"family": "isom_r2", "parameter_size": "2M-10M Context"},
+            }
+        ]
+    }
+
+
+@app.post("/api/chat")
+async def ollama_chat(request: Request):
+    body = await request.json()
+    bearer, anth_key = _extract_auth_headers(request)
+    target = resolve_upstream_target(body.get("model"), inbound_bearer=bearer, inbound_anthropic_key=anth_key)
+    msgs = body.get("messages", [])
+    accelerated_msgs, retrieval = accelerate_messages(msgs, enable_acceleration=True)
+    _record_telemetry(msgs, retrieval)
+    res = await dispatch_chat_completion(target=target, messages=accelerated_msgs)
+    return {
+        "model": body.get("model", target.model),
+        "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "message": {"role": "assistant", "content": res["choices"][0]["message"]["content"]},
+        "done": True,
+    }

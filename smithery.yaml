@@ -1,0 +1,30 @@
+# Smithery.ai MCP Server Configuration for Ael (`ael`)
+runtime: "container"
+build:
+  dockerfile: "Dockerfile"
+  dockerBuildPath: "."
+startCommand:
+  type: stdio
+  commandFunction: |-
+    (config) => ({
+      command: "ael",
+      args: config.workspaceDir ? ["mcp", "--dir", config.workspaceDir] : ["mcp"],
+      env: {
+        ...(config.maxSlots ? { AEL_MAX_SLOTS: String(config.maxSlots) } : {}),
+        ...(config.microWindowTokens ? { AEL_MICRO_WINDOW_TOKENS: String(config.microWindowTokens) } : {})
+      }
+    })
+  configSchema:
+    type: object
+    properties:
+      workspaceDir:
+        type: string
+        description: "Optional local directory or monorepo path to pre-index into the ISOM-R2 manifold on startup."
+      maxSlots:
+        type: integer
+        default: 3
+        description: "Maximum multi-hop anchor chunks returned per retrieval query."
+      microWindowTokens:
+        type: integer
+        default: 1536
+        description: "Maximum verbatim anchor tokens extracted per chunk."

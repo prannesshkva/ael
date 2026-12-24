@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-ael
+  labels:
+    app.kubernetes.io/name: ael
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ael
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ael
+        app.kubernetes.io/instance: {{ .Release.Name }}
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      containers:
+        - name: ael
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          env:
+            - name: AEL_PORT
+              value: "8000"
+            - name: AEL_CHUNK_TOKENS
+              value: {{ .Values.ael.chunkTokens | quote }}
+            - name: AEL_MICRO_WINDOW_TOKENS
+              value: {{ .Values.ael.microWindowTokens | quote }}
+            - name: AEL_TOP_K
+              value: {{ .Values.ael.topK | quote }}
+            - name: AEL_COMPRESS_THRESHOLD_TOKENS
+              value: {{ .Values.ael.compressThresholdTokens | quote }}
+            - name: AEL_UPSTREAM_PROVIDER
+              value: {{ .Values.ael.upstreamProvider | quote }}
+            - name: AEL_UPSTREAM_MODEL
+              value: {{ .Values.ael.upstreamModel | quote }}
+            - name: AEL_UPSTREAM_BASE_URL
+              value: {{ .Values.ael.upstreamBaseUrl | quote }}
+            - name: AEL_REF_PRICE_PER_1M_USD
+              value: {{ .Values.ael.refPricePer1mUsd | quote }}
+          envFrom:
+            - secretRef:
+                name: {{ if .Values.apiKeys.existingSecret }}{{ .Values.apiKeys.existingSecret }}{{ else }}{{ .Release.Name }}-ael-secrets{{ end }}
+          livenessProbe:
+            httpGet:
+              path: /v1/health/live
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /v1/health/ready
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}

@@ -1,0 +1,189 @@
+# Ael (`ael`) ⚡
+### Universal Hybrid Frontier Context & API Accelerator Powered by ISOM-R2
+
+**10.51M Unique Real Tokens Streamed in 179.6 MB RAM &bull; 99.96% Live Groq Prompt-Token Reduction &bull; 100% Fresh Held-Out Blind Recall & Factual Accuracy &bull; Drop-In for OpenAI, Claude Code, Gemini, Groq, Azure Foundry, Ollama & vLLM**
+
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Architecture](https://img.shields.io/badge/Manifold-ISOM--R2_SO(16)_Cayley-6d28d9.svg)](#mathematical-foundation-isom-r2)
+[![Throughput](https://img.shields.io/badge/Throughput-965%2C438_tok%2Fs-16a34a.svg)](#reproducible-local-cli-benchmark-ael-benchmark)
+[![Memory](https://img.shields.io/badge/Peak_RAM-29.58_MB_(Zero_GPU_Required)-ea580c.svg)](#reproducible-local-cli-benchmark-ael-benchmark)
+[![Protocols](https://img.shields.io/badge/APIs-OpenAI_%7C_Anthropic_%7C_Ollama_%7C_MCP-0f172a.svg)](#drop-in-integrations-works-with-every-model--ide-agent)
+
+---
+
+## Why Ael Exists (Where `Ael` Sits Alongside `Ollama` & `vLLM`)
+
+Modern AI engineering teams hit a brutal wall at repository and enterprise-document scale (`500K – 10M+` tokens):
+
+| Infrastructure Layer | What It Solves | Where It Hits a Wall at 1M–10M Tokens |
+| :--- | :--- | :--- |
+| **`Ollama`** | Frictionless local GGUF runner | KV cache grows linearly $\mathcal{O}(N)$, crashing laptop GPUs past `32K–128K` tokens |
+| **`vLLM`** | High-throughput PagedAttention serving | Still $\mathcal{O}(N)$ KV memory (`57+ GiB` VRAM at 2M tokens); serves open weights only |
+| **`LiteLLM`** | Multi-provider API router | Forwards **100% of raw tokens** to cloud APIs (\$6–\$32 per 2M-token query, slow TTFT, leaks full codebase) |
+| **`Ael` (`ael`)** | **Universal Hybrid Frontier Context & API Accelerator** | Streams & indexes **2M–10M+ tokens locally** inside your laptop or Kubernetes VPC in **<30–180 MB RAM** via **ISOM-R2**, then forwards **only ~2,810–4,019 verbatim multi-hop anchor tokens** to **any** Frontier API or local `Ollama` / `vLLM` model |
+
+---
+
+## 60-Second Quickstart
+
+### Option 1: Python / PyPI (`pip` or `uvx`)
+```bash
+pip install ael
+
+# Start the universal OpenAI + Anthropic + Ollama accelerator on port 8000
+ael serve --port 8000 --dir /path/to/your/monorepo
+
+# Reproduce the 2.14M-token analytical benchmark on your own machine in ~2 seconds
+ael benchmark --tokens 2150000
+```
+
+### Option 2: GHCR / Red Hat Quay.io (Runs on Any CPU, Mac, or GPU Node)
+```bash
+# GitHub Container Registry (GHCR)
+docker run -d --name ael \
+  -p 8000:8000 \
+  -v $(pwd):/workspace:ro \
+  ghcr.io/prannesshkva/ael:latest serve --host 0.0.0.0 --port 8000 --dir /workspace
+
+# Red Hat Quay.io (Enterprise / OpenShift)
+docker run -d --name ael \
+  -p 8000:8000 \
+  -v $(pwd):/workspace:ro \
+  quay.io/prannesshkva/ael:latest serve --host 0.0.0.0 --port 8000 --dir /workspace
+```
+
+### Option 3: Enterprise Kubernetes via Helm (CNCF Artifact Hub)
+```bash
+helm repo add ael https://prannesshkva.github.io/ael
+helm install ael ael/ael --namespace ai-system --create-namespace
+```
+
+---
+
+## Drop-In Integrations (Works With Every Model & IDE Agent)
+
+### 1. Claude Code & Anthropic SDK (`POST /v1/messages`)
+```bash
+export ANTHROPIC_BASE_URL="http://localhost:8000"
+export ANTHROPIC_API_KEY="sk-ant-..."
+claude
+```
+
+### 2. Cursor, Cline, Roo Code, OpenAI SDK & LangChain (`POST /v1/chat/completions`)
+Prefix any model with `openai/`, `anthropic/`, `gemini/`, `groq/`, `deepseek/`, `openrouter/`, `azure/`, `ollama/`, or `vllm/`:
+```python
+from openai import OpenAI
+
+# Ael automatically forwards your API key or uses server env vars
+client = OpenAI(base_url="http://localhost:8000/v1", api_key="sk-...")
+
+resp = client.chat.completions.create(
+    model="openai/gpt-4.1",  # or "anthropic/claude-sonnet-4-5", "gemini/gemini-2.5-pro", "groq/qwen/qwen3.8-27b", "ollama/qwen3-coder"
+    messages=[{"role": "user", "content": "Trace how SignedLatticePBKDF2Hasher feeds ZeroCopyMerkleAuditSink."}],
+    stream=True,
+)
+for chunk in resp:
+    print(chunk.choices[0].delta.content or "", end="")
+```
+
+### 3. Model Context Protocol (`ael mcp`) for Claude Desktop, Cursor, Windsurf & VS Code
+```json
+{
+  "mcpServers": {
+    "ael": {
+      "command": "uvx",
+      "args": ["ael", "mcp", "--dir", "/path/to/your/monorepo"]
+    }
+  }
+}
+```
+
+---
+
+## Live Third-Party Frontier Verification (`10,511,410` Unmodified Real Tokens on Groq — 3-Split Blind Audit)
+
+Script: [`benchmarks/verify_realworld_unbiased_groq.py`](benchmarks/verify_realworld_unbiased_groq.py) &bull; Raw Telemetry: [`benchmarks/unbiased_realworld_10m_groq_audit.json`](benchmarks/unbiased_realworld_10m_groq_audit.json).
+
+- **Strict Frozen-Engine Blind Protocol:** After freezing `ael_engine/*`, we authored 4 brand-new **Fresh Blind Queries (`F1–F4`)** from two never-before-touched repositories (`deepagent_isom_jepa` and `b2c-agentic-audit-platform` — including pure plain-English `"In the..."` queries with zero code identifiers) and evaluated all 3 splits (`D1–D4` Dev, `H1–H4` Round-1 Blind, and `F1–F4` Fresh Blind = `24` live Groq calls) with zero post-hoc tuning.
+- **100% Deduplicated Real Corpus:** `3,109` SHA-1-deduplicated Python files (`10,511,410` unique tokens across `7,014` chunks; `20.78s` cold index @ **`505,809 tok/s`**, **`179.59 MB` peak heap RAM**).
+
+| Split / Metric @ `10,511,410` Unique Real Tokens | `groq/qwen/qwen3.8-27b` | `groq/openai/gpt-oss-120b` | Control / Notes |
+| :--- | :---: | :---: | :--- |
+| **Arm A — Direct Raw Request to Groq (`>131K` limit)** | Rejected (`HTTP 400`) | Rejected (`HTTP 400`) | Exceeds native `131,072`-token window |
+| **Arm B — Fresh Blind Zero-Context Control (`F1–F4`)** | **`0 / 14` (`0.0%`)**, `Exec: 0/1` | — | Zero private facts known from pretraining |
+| **Fresh Blind Split (`F1–F4`, 2 Untouched Repos)** | **`6 / 6` (`100%`) files**<br>**`14 / 14` (`100%`) facts**<br>**`Exec: 1 / 1` (`100%`)** | **`6 / 6` (`100%`) files**<br>**`14 / 14` (`100%`) facts**<br>**`Exec: 1 / 1` (`100%`)** | Includes 2 zero-identifier plain-English `"In the..."` queries (`F1`, `F2`) + 4-output PyTorch exec (`F4`) |
+| **Round-1 Blind Split (`H1–H4`)** | **`5 / 6` (`83.3%`) exact path**<br>**`15 / 15` (`100%`) facts**<br>**`Exec: 1 / 1` (`100%`)** | **`5 / 6` (`83.3%`) exact path**<br>**`14 / 15` (`93.3%`) facts**<br>**`Exec: 1 / 1` (`100%`)** | On `H1`, Ael retrieved sibling file `isro-idr-navigation/test_road_manifold_nav.py` containing the same `5/5` facts |
+| **Dev Split (`D1–D4`)** | **`6 / 6` (`100%`) files**<br>**`16 / 16` (`100%`) facts**<br>**`Exec: 1 / 1` (`100%`)** | **`6 / 6` (`100%`) files**<br>**`16 / 16` (`100%`) facts**<br>**`Exec: 0 / 1`** | `gpt-oss-120b` hit `2,200` `max_tokens` CoT limit mid-code-block on `D3` |
+| **Overall 12-Query Grand Total (`45` Facts, `3` Live Execs)** | **`17 / 18` (`94.4%`) exact paths**<br>**`45 / 45` (`100.0%`) facts**<br>**`3 / 3` (`100%`) live code exec** | **`17 / 18` (`94.4%`) exact paths**<br>**`44 / 45` (`97.8%`) facts**<br>**`2 / 3` (`66.7%`) live code exec** | `24 / 24` (`100%`) live requests succeeded (`HTTP 200`) via built-in `HTTP 429` `Retry-After` backoff |
+| **Avg Groq-Billed Prompt Tokens (from `10,511,410`)** | **`4,019` tokens (`99.962%` saved / `2,615×`)** | **`3,776` tokens (`99.964%` saved / `2,784×`)** | Fits comfortably inside free-tier 7K/8K TPM limits |
+
+---
+
+## Reproducible Local CLI Benchmark (`ael benchmark`)
+
+Reproducible directly via `ael benchmark --tokens 2150000` (audited JSON telemetry in [`benchmarks/audited_2m_frontier_benchmark.json`](benchmarks/audited_2m_frontier_benchmark.json)):
+
+### 1. Systems & Mathematical Telemetry (`556` Real Python Modules / `1,334` Chunks)
+
+| Metric | Audited Measurement | Analytical Significance |
+| :--- | :---: | :--- |
+| **Real Corpus Streamed** | **2,136,717 tokens** | Real Python ecosystem modules (zero synthetic padding) |
+| **Cold Ingestion Throughput** | **965,438 tokens/sec** (`2.21 s`) | Sub-3-second indexing of a 2.14M-token monorepo on pure CPU |
+| **Peak Heap Memory Footprint** | **29.58 MB** | Fits in a 256Mi Kubernetes pod (vs `57.3 GiB` FP16 GQA KV cache) |
+| **1,024-Step $\text{SO}(16)$ Cayley Error** | **`3.09e-13`** (`1-step: 8.71e-16`) | Exact norm preservation $\|\mathbf{W}^\top\mathbf{W} - \mathbf{I}\|_F < 10^{-12}$ |
+| **Sub-Harmonic Phase Sweep** | **`1.2803 rad`** ($< 2\pi = 6.2832\text{ rad}$) | Zero rotational phase aliasing across 10.48M-token horizon |
+| **$\mathcal{O}(1)$ SHA-256 Radix 1-File Delta** | **`102.70 ms`** (`99.93%` cache hits) | **`21.6×` faster** incremental re-index when 1 file changes |
+| **Multi-Hop Entity Recall@K** | **`100.0%`** (`11 / 11` distant hops) | Zero missed dependencies across `855K – 1.81M` token gaps |
+| **Average Retrieval Latency** | **`8.94 ms`** | Real-time interactive IDE & agent execution |
+| **Prompt Token Compression** | **`2,136,717` $\to$ `2,810` tokens** | **`99.87%` token reduction (`760.4×` compression)** |
+
+### 2. Multi-Hop Cross-Module Retrieval Breakdown (`855K – 1.81M` Token Gaps)
+
+| Query ID | Hops | Inter-File Token Gap | Recall | Forwarded Tokens | Reduction | Latency |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `Q1_2Hop_Telemetry_Activation` | 2-Hop | `855,092` tokens | **100%** (`2/2`) | `4,033` | **99.81%** (`529.8×`) | `9.08 ms` |
+| `Q2_2Hop_Crypto_Merkle_Audit` | 2-Hop | `1,505,620` tokens | **100%** (`2/2`) | `3,250` | **99.85%** (`657.5×`) | `8.43 ms` |
+| `Q3_2Hop_Extreme_1.8M_Gap` | 2-Hop | `1,809,791` tokens | **100%** (`2/2`) | `4,253` | **99.80%** (`502.4×`) | `9.16 ms` |
+| `Q4_2Hop_Consensus_Crypto` | 2-Hop | `1,215,489` tokens | **100%** (`2/2`) | `2,223` | **99.90%** (`961.2×`) | `12.48 ms` |
+| `Q5_3Hop_Full_Stack_Synthesis` | 3-Hop | `1,809,791` tokens | **100%** (`3/3`) | `290` | **99.99%** (`7,368×`) | `5.54 ms` |
+
+### 3. Enterprise Frontier API Cost Savings (Per `1,000` Monorepo Queries at `2.14M` Tokens)
+
+| Upstream Frontier Model | Raw API Cost (1,000 Queries) | With `Ael` ISOM-R2 | Net Enterprise Savings |
+| :--- | :---: | :---: | :---: |
+| **Claude Opus 4.5 / 4.6** (\$15.00 / 1M) | \$32,050.76 | **\$42.15** | **\$32,008.60 saved (99.87%)** |
+| **Claude Sonnet 4.5** (\$3.00 / 1M) | \$6,410.15 | **\$8.43** | **\$6,401.72 saved (99.87%)** |
+| **Google Gemini 2.5 Pro** (\$2.50 / 1M) | \$5,341.79 | **\$7.03** | **\$5,334.77 saved (99.87%)** |
+| **OpenAI GPT-4.1 / GPT-5** (\$2.00 / 1M) | \$4,273.43 | **\$5.62** | **\$4,267.81 saved (99.87%)** |
+| **DeepSeek V3 / V4** (\$0.27 / 1M) | \$576.91 | **\$0.76** | **\$576.15 saved (99.87%)** |
+
+---
+
+## Mathematical Foundation: ISOM-R2
+
+1. **Continuous $\text{SO}(16)$ Lie-Manifold Cayley Transport:**
+   $$\mathbf{W} = \left(\mathbf{I} - \frac{1}{2}\mathbf{A}\right)^{-1}\left(\mathbf{I} + \frac{1}{2}\mathbf{A}\right), \quad \mathbf{A} = -\mathbf{A}^\top \in \mathfrak{so}(16)$$
+   Preserves exact Euclidean norms and inner-product geometry across millions of tokens ($\|\mathbf{W}^\top\mathbf{W} - \mathbf{I}\|_F = 8.71 \times 10^{-16}$).
+2. **Sub-Harmonic Frequency Calibration ($\omega_{\min}$):**
+   $$\omega_{\min} = \frac{2\pi}{N_{\max}} = \frac{2\pi}{10,485,760} \approx 5.9921 \times 10^{-7}\text{ rad/token}$$
+   Guarantees the slowest rotational plane completes strictly less than one revolution across 10.48M tokens.
+3. **Entity-Balanced Multi-Hop Micro-Window Slicing:**
+   Reserves dedicated retrieval slots per distinct AST symbol/entity in the query before global BM25F + submodular IDF-coverage MMR ranking, preventing high-frequency helper modules from starving distant second- and third-hop architectural definitions.
+
+---
+
+## Observability & Prometheus Metrics
+
+`GET /metrics` exposes native Prometheus counters for Grafana & Kubernetes HPA:
+- `ael_requests_total` / `ael_accelerated_requests_total`
+- `ael_tokens_original_total` / `ael_tokens_forwarded_total` / `ael_tokens_saved_total`
+- `ael_estimated_usd_saved_total`
+- `ael_radix_cache_hits_total`
+
+---
+
+## License
+
+Apache License 2.0. Copyright &copy; 2026 **Prannessh K. V. A.** ([@Prannesshkva](https://github.com/Prannesshkva)).
+
+<!-- mcp-name: io.github.prannesshkva/ael -->

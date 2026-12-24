@@ -1,0 +1,47 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/prannesshkva/ael
+  tag: "2.0.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8000
+
+ael:
+  chunkTokens: 2048
+  microWindowTokens: 1536
+  topK: 3
+  compressThresholdTokens: 4096
+  upstreamProvider: ""
+  upstreamModel: "gpt-4.1-mini"
+  upstreamBaseUrl: ""
+  refPricePer1mUsd: "3.00"
+
+# Optional server-side API keys (Note: Ael also forwards per-request client Bearer / x-api-key headers automatically!)
+apiKeys:
+  existingSecret: ""
+  openaiApiKey: ""
+  anthropicApiKey: ""
+  geminiApiKey: ""
+  groqApiKey: ""
+  deepseekApiKey: ""
+  openrouterApiKey: ""
+  azureOpenaiEndpoint: ""
+  azureOpenaiApiKey: ""
+  ollamaBaseUrl: ""
+  vllmBaseUrl: ""
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    cpu: "2"
+    memory: 1Gi
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8000"
+  prometheus.io/path: "/metrics"

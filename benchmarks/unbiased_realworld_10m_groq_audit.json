@@ -1,0 +1,529 @@
+{
+  "protocol": "Frozen engine + Dev (D1-D4) + Round1-Blind (H1-H4) + Never-Before-Touched Fresh-Blind (F1-F4) @ 10.5M SHA-1 deduplicated real tokens + Live Groq APIs",
+  "timestamp_utc": "2026-12-24T19:45:16Z",
+  "corpus": {
+    "unique_files": 3109,
+    "actual_unique_tokens": 10511410,
+    "chunks_indexed": 7014,
+    "ingest_seconds": 20.7814,
+    "throughput_tok_per_sec": 505808.7,
+    "peak_heap_mb": 179.59
+  },
+  "arm_a_direct_raw_groq": {
+    "http_status": 400,
+    "error": "{\"error\":{\"message\":\"Please reduce the length of the messages or completion.\",\"type\":\"invalid_request_error\",\"param\":\"messages\"}}\n"
+  },
+  "arm_b_fresh_blind_zero_context_control": {
+    "facts_hit": 0,
+    "facts_total": 14,
+    "accuracy_percent": 0.0
+  },
+  "arm_c_live_10m_evaluations": [
+    {
+      "third_party_model": "groq/qwen/qwen3.8-27b",
+      "dev_split_summary": {
+        "files_retrieved": "6/6",
+        "file_recall_percent": 100.0,
+        "facts_verified": "16/16",
+        "fact_accuracy_percent": 100.0,
+        "live_code_exec": "1/1"
+      },
+      "round1_blind_split_summary": {
+        "files_retrieved": "5/6",
+        "file_recall_percent": 83.33,
+        "facts_verified": "15/15",
+        "fact_accuracy_percent": 100.0,
+        "live_code_exec": "1/1"
+      },
+      "fresh_blind_split_summary": {
+        "files_retrieved": "6/6",
+        "file_recall_percent": 100.0,
+        "facts_verified": "14/14",
+        "fact_accuracy_percent": 100.0,
+        "live_code_exec": "1/1"
+      },
+      "overall_12_query_summary": {
+        "files_retrieved": "17/18",
+        "file_recall_percent": 94.44,
+        "facts_verified": "45/45",
+        "fact_accuracy_percent": 100.0,
+        "live_code_exec": "3/3",
+        "avg_groq_billed_prompt_tokens": 4019,
+        "real_token_reduction_percent": 99.9618,
+        "compression_ratio_x": 2615.4,
+        "avg_end_to_end_ms": 30764.0
+      },
+      "queries": [
+        {
+          "id": "D1_Dev_ZeroBacktick_CanarySLA",
+          "split": "dev",
+          "style": "Natural language (zero backticks, zero class names)",
+          "http_status": 200,
+          "files_retrieved": "1/1",
+          "retrieved_sources": [
+            "cloudops-finops-agent/canary.py",
+            "cloudops-finops-agent/evals.py",
+            "cloudops-finops-agent/graph.py"
+          ],
+          "facts_verified": "5/5",
+          "exec_passed": null,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 4368,
+          "groq_billed_completion_tokens": 117,
+          "end_to_end_ms": 930.1
+        },
+        {
+          "id": "D2_Dev_ZeroBacktick_RemediationFallback",
+          "split": "dev",
+          "style": "Natural language (zero backticks, zero class names)",
+          "http_status": 200,
+          "files_retrieved": "1/1",
+          "retrieved_sources": [
+            "cloudops-finops-agent/decision.py",
+            "cloudops-finops-agent/test_graph.py",
+            "b2c-agentic-audit-platform/backend/app/config.py"
+          ],
+          "facts_verified": "5/5",
+          "exec_passed": null,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 4107,
+          "groq_billed_completion_tokens": 248,
+          "end_to_end_ms": 14404.3
+        },
+        {
+          "id": "D3_Dev_2Hop_Executable_PyTorch_QUBO",
+          "split": "dev",
+          "style": "2-Hop cross-module math + live PyTorch execution",
+          "http_status": 200,
+          "files_retrieved": "2/2",
+          "retrieved_sources": [
+            "geodesic-rope/benchmarks/paper_proof_symplectic.py",
+            "geodesic-rope/geodesic_rope/core.py",
+            "geodesic-rope/qubo/simulated_annealer.py"
+          ],
+          "facts_verified": "1/1",
+          "exec_passed": true,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 4548,
+          "groq_billed_completion_tokens": 1280,
+          "end_to_end_ms": 41009.5
+        },
+        {
+          "id": "D4_Dev_2Hop_CrossRepo_Router_vs_FinOps",
+          "split": "dev",
+          "style": "2-Hop cross-repository comparison (zero backticks)",
+          "http_status": 200,
+          "files_retrieved": "2/2",
+          "retrieved_sources": [
+            "cloudops-finops-agent/decision.py",
+            "Adaptive-RAG-Routing/app/services/semantic_decision_router.py",
+            "b2c-agentic-audit-platform/backend/app/config.py"
+          ],
+          "facts_verified": "5/5",
+          "exec_passed": null,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 4353,
+          "groq_billed_completion_tokens": 163,
+          "end_to_end_ms": 34963.0
+        },
+        {
+          "id": "H1_R1Blind_ZeroBacktick_TopologicalMapMatcher",
+          "split": "round1_blind",
+          "style": "Natural language (zero backticks, zero class names)",
+          "http_status": 200,
+          "files_retrieved": "0/1",
+          "retrieved_sources": [
+            "isro-idr-navigation/debug_step.py",
+            "site-packages/_pytest/python_api.py",
+            "isro-idr-navigation/test_road_manifold_nav.py"
+          ],
+          "facts_verified": "5/5",
+          "exec_passed": null,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 4185,
+          "groq_billed_completion_tokens": 712,
+          "end_to_end_ms": 59783.2
+        },
+        {
+          "id": "H2_R1Blind_ZeroBacktick_SalienceJacobianLens",
+          "split": "round1_blind",
+          "style": "Natural language (zero backticks, zero class names)",
+          "http_status": 200,
+          "files_retrieved": "1/1",
+          "retrieved_sources": [
+            "jacobian_rsa_agentic_framework/core/framework.py",
+            "jacobian_rsa_agentic_framework/core/jacobian_lens.py",
+            "jacobian_rsa_agentic_framework/core/jacobian_lens.py"
+          ],
+          "facts_verified": "4/4",
+          "exec_passed": null,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 3143,
+          "groq_billed_completion_tokens": 68,
+          "end_to_end_ms": 43140.9
+        },
+        {
+          "id": "H3_R1Blind_2Hop_CrossRepo_ISRO_vs_Jacobian",
+          "split": "round1_blind",
+          "style": "2-Hop cross-repository comparison (zero backticks)",
+          "http_status": 200,
+          "files_retrieved": "2/2",
+          "retrieved_sources": [
+            "isro-idr-navigation/generate_architecture_report.py",
+            "isro-idr-navigation/run_full_benchmarks.py",
+            "jacobian_rsa_agentic_framework/core/jacobian_lens.py"
+          ],
+          "facts_verified": "5/5",
+          "exec_passed": null,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 4845,
+          "groq_billed_completion_tokens": 139,
+          "end_to_end_ms": 9692.4
+        },
+        {
+          "id": "H4_R1Blind_2Hop_CrossRepo_ExactNumericalExec",
+          "split": "round1_blind",
+          "style": "2-Hop cross-repo exact numerical synthesis (`torch.allclose` verified)",
+          "http_status": 200,
+          "files_retrieved": "2/2",
+          "retrieved_sources": [
+            "isro-idr-navigation/src/map_matching.py",
+            "jacobian_rsa_agentic_framework/core/jacobian_lens.py",
+            "site-packages/asyncpg/pgproto/types.py"
+          ],
+          "facts_verified": "1/1",
+          "exec_passed": true,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 4251,
+          "groq_billed_completion_tokens": 497,
+          "end_to_end_ms": 37140.0
+        },
+        {
+          "id": "F1_FreshBlind_ZeroIdentifier_JevSystemOne",
+          "split": "fresh_blind",
+          "style": "Pure plain English (starts with 'In the...', zero code identifiers)",
+          "http_status": 200,
+          "files_retrieved": "1/1",
+          "retrieved_sources": [
+            "b2c-agentic-audit-platform/backend/app/agents/jev_system_one.py",
+            "b2c-agentic-audit-platform/backend/app/api/copilot_router.py",
+            "site-packages/azure/search/documents/indexes/models/_models.py"
+          ],
+          "facts_verified": "4/4",
+          "exec_passed": null,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 4066,
+          "groq_billed_completion_tokens": 91,
+          "end_to_end_ms": 34051.9
+        },
+        {
+          "id": "F2_FreshBlind_ZeroIdentifier_TemporalDeltaEngine",
+          "split": "fresh_blind",
+          "style": "Pure plain English (starts with 'In the...', zero code identifiers)",
+          "http_status": 200,
+          "files_retrieved": "1/1",
+          "retrieved_sources": [
+            "_strptime.py",
+            "imaplib.py",
+            "b2c-agentic-audit-platform/backend/app/reporting/delta_engine.py"
+          ],
+          "facts_verified": "3/3",
+          "exec_passed": null,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 3842,
+          "groq_billed_completion_tokens": 20,
+          "end_to_end_ms": 45693.5
+        },
+        {
+          "id": "F3_FreshBlind_2Hop_ZeroBacktick_JEPA_Metacog_Synaptic",
+          "split": "fresh_blind",
+          "style": "2-Hop plain-English comparison (zero backticks, zero CamelCase/snake_case)",
+          "http_status": 200,
+          "files_retrieved": "2/2",
+          "retrieved_sources": [
+            "Adaptive-RAG-Routing/dual_fourier_engine.py",
+            "deepagent_isom_jepa/core/metacognition.py",
+            "deepagent_isom_jepa/engines/synaptic_engine.py"
+          ],
+          "facts_verified": "6/6",
+          "exec_passed": null,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 3078,
+          "groq_billed_completion_tokens": 172,
+          "end_to_end_ms": 46430.0
+        },
+        {
+          "id": "F4_FreshBlind_2Hop_ExactExec_Synaptic_Ponder",
+          "split": "fresh_blind",
+          "style": "2-Hop cross-module exact numerical PyTorch execution",
+          "http_status": 200,
+          "files_retrieved": "2/2",
+          "retrieved_sources": [
+            "ctypes/test/test_arrays.py",
+            "deepagent_isom_jepa/core/metacognition.py",
+            "deepagent_isom_jepa/engines/synaptic_engine.py"
+          ],
+          "facts_verified": "1/1",
+          "exec_passed": true,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 3444,
+          "groq_billed_completion_tokens": 391,
+          "end_to_end_ms": 1929.0
+        }
+      ]
+    },
+    {
+      "third_party_model": "groq/openai/gpt-oss-120b",
+      "dev_split_summary": {
+        "files_retrieved": "6/6",
+        "file_recall_percent": 100.0,
+        "facts_verified": "16/16",
+        "fact_accuracy_percent": 100.0,
+        "live_code_exec": "0/1"
+      },
+      "round1_blind_split_summary": {
+        "files_retrieved": "5/6",
+        "file_recall_percent": 83.33,
+        "facts_verified": "14/15",
+        "fact_accuracy_percent": 93.33,
+        "live_code_exec": "1/1"
+      },
+      "fresh_blind_split_summary": {
+        "files_retrieved": "6/6",
+        "file_recall_percent": 100.0,
+        "facts_verified": "14/14",
+        "fact_accuracy_percent": 100.0,
+        "live_code_exec": "1/1"
+      },
+      "overall_12_query_summary": {
+        "files_retrieved": "17/18",
+        "file_recall_percent": 94.44,
+        "facts_verified": "44/45",
+        "fact_accuracy_percent": 97.78,
+        "live_code_exec": "2/3",
+        "avg_groq_billed_prompt_tokens": 3776,
+        "real_token_reduction_percent": 99.9641,
+        "compression_ratio_x": 2783.7,
+        "avg_end_to_end_ms": 28573.2
+      },
+      "queries": [
+        {
+          "id": "D1_Dev_ZeroBacktick_CanarySLA",
+          "split": "dev",
+          "style": "Natural language (zero backticks, zero class names)",
+          "http_status": 200,
+          "files_retrieved": "1/1",
+          "retrieved_sources": [
+            "cloudops-finops-agent/canary.py",
+            "cloudops-finops-agent/evals.py",
+            "cloudops-finops-agent/graph.py"
+          ],
+          "facts_verified": "5/5",
+          "exec_passed": null,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 4007,
+          "groq_billed_completion_tokens": 230,
+          "end_to_end_ms": 772.4
+        },
+        {
+          "id": "D2_Dev_ZeroBacktick_RemediationFallback",
+          "split": "dev",
+          "style": "Natural language (zero backticks, zero class names)",
+          "http_status": 200,
+          "files_retrieved": "1/1",
+          "retrieved_sources": [
+            "cloudops-finops-agent/decision.py",
+            "cloudops-finops-agent/test_graph.py",
+            "b2c-agentic-audit-platform/backend/app/config.py"
+          ],
+          "facts_verified": "5/5",
+          "exec_passed": null,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 3812,
+          "groq_billed_completion_tokens": 779,
+          "end_to_end_ms": 4166.7
+        },
+        {
+          "id": "D3_Dev_2Hop_Executable_PyTorch_QUBO",
+          "split": "dev",
+          "style": "2-Hop cross-module math + live PyTorch execution",
+          "http_status": 200,
+          "files_retrieved": "2/2",
+          "retrieved_sources": [
+            "geodesic-rope/benchmarks/paper_proof_symplectic.py",
+            "geodesic-rope/geodesic_rope/core.py",
+            "geodesic-rope/qubo/simulated_annealer.py"
+          ],
+          "facts_verified": "1/1",
+          "exec_passed": false,
+          "exec_note": "SyntaxError: invalid character '\u2026' (U+2026) (<string>, line 2)",
+          "groq_billed_prompt_tokens": 4342,
+          "groq_billed_completion_tokens": 2200,
+          "end_to_end_ms": 42111.1
+        },
+        {
+          "id": "D4_Dev_2Hop_CrossRepo_Router_vs_FinOps",
+          "split": "dev",
+          "style": "2-Hop cross-repository comparison (zero backticks)",
+          "http_status": 200,
+          "files_retrieved": "2/2",
+          "retrieved_sources": [
+            "cloudops-finops-agent/decision.py",
+            "Adaptive-RAG-Routing/app/services/semantic_decision_router.py",
+            "b2c-agentic-audit-platform/backend/app/config.py"
+          ],
+          "facts_verified": "5/5",
+          "exec_passed": null,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 4019,
+          "groq_billed_completion_tokens": 919,
+          "end_to_end_ms": 49449.3
+        },
+        {
+          "id": "H1_R1Blind_ZeroBacktick_TopologicalMapMatcher",
+          "split": "round1_blind",
+          "style": "Natural language (zero backticks, zero class names)",
+          "http_status": 200,
+          "files_retrieved": "0/1",
+          "retrieved_sources": [
+            "isro-idr-navigation/debug_step.py",
+            "site-packages/_pytest/python_api.py",
+            "isro-idr-navigation/test_road_manifold_nav.py"
+          ],
+          "facts_verified": "4/5",
+          "exec_passed": null,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 3930,
+          "groq_billed_completion_tokens": 559,
+          "end_to_end_ms": 25732.5
+        },
+        {
+          "id": "H2_R1Blind_ZeroBacktick_SalienceJacobianLens",
+          "split": "round1_blind",
+          "style": "Natural language (zero backticks, zero class names)",
+          "http_status": 200,
+          "files_retrieved": "1/1",
+          "retrieved_sources": [
+            "jacobian_rsa_agentic_framework/core/framework.py",
+            "jacobian_rsa_agentic_framework/core/jacobian_lens.py",
+            "jacobian_rsa_agentic_framework/core/jacobian_lens.py"
+          ],
+          "facts_verified": "4/4",
+          "exec_passed": null,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 2964,
+          "groq_billed_completion_tokens": 297,
+          "end_to_end_ms": 36438.1
+        },
+        {
+          "id": "H3_R1Blind_2Hop_CrossRepo_ISRO_vs_Jacobian",
+          "split": "round1_blind",
+          "style": "2-Hop cross-repository comparison (zero backticks)",
+          "http_status": 200,
+          "files_retrieved": "2/2",
+          "retrieved_sources": [
+            "isro-idr-navigation/generate_architecture_report.py",
+            "isro-idr-navigation/run_full_benchmarks.py",
+            "jacobian_rsa_agentic_framework/core/jacobian_lens.py"
+          ],
+          "facts_verified": "5/5",
+          "exec_passed": null,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 4597,
+          "groq_billed_completion_tokens": 636,
+          "end_to_end_ms": 25273.5
+        },
+        {
+          "id": "H4_R1Blind_2Hop_CrossRepo_ExactNumericalExec",
+          "split": "round1_blind",
+          "style": "2-Hop cross-repo exact numerical synthesis (`torch.allclose` verified)",
+          "http_status": 200,
+          "files_retrieved": "2/2",
+          "retrieved_sources": [
+            "isro-idr-navigation/src/map_matching.py",
+            "jacobian_rsa_agentic_framework/core/jacobian_lens.py",
+            "site-packages/asyncpg/pgproto/types.py"
+          ],
+          "facts_verified": "1/1",
+          "exec_passed": true,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 4037,
+          "groq_billed_completion_tokens": 1233,
+          "end_to_end_ms": 36885.6
+        },
+        {
+          "id": "F1_FreshBlind_ZeroIdentifier_JevSystemOne",
+          "split": "fresh_blind",
+          "style": "Pure plain English (starts with 'In the...', zero code identifiers)",
+          "http_status": 200,
+          "files_retrieved": "1/1",
+          "retrieved_sources": [
+            "b2c-agentic-audit-platform/backend/app/agents/jev_system_one.py",
+            "b2c-agentic-audit-platform/backend/app/api/copilot_router.py",
+            "site-packages/azure/search/documents/indexes/models/_models.py"
+          ],
+          "facts_verified": "4/4",
+          "exec_passed": null,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 3824,
+          "groq_billed_completion_tokens": 256,
+          "end_to_end_ms": 47420.6
+        },
+        {
+          "id": "F2_FreshBlind_ZeroIdentifier_TemporalDeltaEngine",
+          "split": "fresh_blind",
+          "style": "Pure plain English (starts with 'In the...', zero code identifiers)",
+          "http_status": 200,
+          "files_retrieved": "1/1",
+          "retrieved_sources": [
+            "_strptime.py",
+            "imaplib.py",
+            "b2c-agentic-audit-platform/backend/app/reporting/delta_engine.py"
+          ],
+          "facts_verified": "3/3",
+          "exec_passed": null,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 3605,
+          "groq_billed_completion_tokens": 257,
+          "end_to_end_ms": 20420.0
+        },
+        {
+          "id": "F3_FreshBlind_2Hop_ZeroBacktick_JEPA_Metacog_Synaptic",
+          "split": "fresh_blind",
+          "style": "2-Hop plain-English comparison (zero backticks, zero CamelCase/snake_case)",
+          "http_status": 200,
+          "files_retrieved": "2/2",
+          "retrieved_sources": [
+            "Adaptive-RAG-Routing/dual_fourier_engine.py",
+            "deepagent_isom_jepa/core/metacognition.py",
+            "deepagent_isom_jepa/engines/synaptic_engine.py"
+          ],
+          "facts_verified": "6/6",
+          "exec_passed": null,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 2901,
+          "groq_billed_completion_tokens": 561,
+          "end_to_end_ms": 31994.7
+        },
+        {
+          "id": "F4_FreshBlind_2Hop_ExactExec_Synaptic_Ponder",
+          "split": "fresh_blind",
+          "style": "2-Hop cross-module exact numerical PyTorch execution",
+          "http_status": 200,
+          "files_retrieved": "2/2",
+          "retrieved_sources": [
+            "ctypes/test/test_arrays.py",
+            "deepagent_isom_jepa/core/metacognition.py",
+            "deepagent_isom_jepa/engines/synaptic_engine.py"
+          ],
+          "facts_verified": "1/1",
+          "exec_passed": true,
+          "exec_note": "",
+          "groq_billed_prompt_tokens": 3274,
+          "groq_billed_completion_tokens": 1517,
+          "end_to_end_ms": 22214.0
+        }
+      ]
+    }
+  ]
+}

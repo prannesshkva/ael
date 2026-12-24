@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+dist/
+build/
+*.egg-info/
+.venv/
+venv/
+.env
+mcp-publisher.exe
+mcp-publisher
+*.tar.gz

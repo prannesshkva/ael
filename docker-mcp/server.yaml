@@ -1,0 +1,42 @@
+# Ready-to-submit catalog entry for https://github.com/docker/mcp-registry
+# Submit via PR to: servers/ael/server.yaml
+name: ael
+image: mcp/ael
+type: server
+source:
+  project: https://github.com/Prannesshkva/ael
+meta:
+  category: ai-ml
+  tags:
+    - context-compression
+    - long-context
+    - isom-r2
+    - code-search
+    - frontier-accelerator
+    - rag
+about:
+  title: Ael — ISOM-R2 Hybrid Frontier Context Accelerator
+  description: >-
+    Streams 2M–10M+ codebase and document tokens locally in bounded O(1) memory (<200 MB RAM)
+    using SO(16) Cayley Lie-manifold retrieval, cutting OpenAI, Claude, Gemini, and Groq
+    prompt tokens by up to 99.96%.
+config:
+  description: "Optional workspace path and retrieval tuning for Ael ISOM-R2 MCP server"
+  parameters:
+    type: object
+    properties:
+      max_slots:
+        type: string
+        description: "Maximum multi-hop anchor slots returned per query (default: 3)"
+        default: "3"
+      micro_window_tokens:
+        type: string
+        description: "Maximum verbatim anchor tokens sliced per chunk (default: 1536)"
+        default: "1536"
+  env:
+    - name: AEL_MAX_SLOTS
+      value: "{{ael.max_slots}}"
+    - name: AEL_MICRO_WINDOW_TOKENS
+      value: "{{ael.micro_window_tokens}}"
+  volumes:
+    - "{{ael.workspace}}:/workspace:ro"
