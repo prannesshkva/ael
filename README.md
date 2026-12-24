@@ -26,8 +26,12 @@ Modern AI engineering teams hit a brutal wall at repository and enterprise-docum
 
 ## 60-Second Quickstart
 
-### Option 1: Python / PyPI (`pip` or `uvx`)
+### Option 1: Homebrew (macOS / Linux) or Python / PyPI (`pip` / `uvx`)
 ```bash
+# macOS & Linux via Homebrew
+brew install prannesshkva/tap/ael
+
+# Or anywhere via PyPI
 pip install ael-engine
 
 # Start the universal OpenAI + Anthropic + Ollama accelerator on port 8000
