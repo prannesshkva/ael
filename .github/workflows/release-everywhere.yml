@@ -53,7 +53,7 @@ jobs:
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
           if [ -n "$QUAY_PASSWORD" ]; then
-            echo "$QUAY_PASSWORD" | docker login quay.io -u "${QUAY_USERNAME:-prannesshkva}" --password-stdin
+            echo "$QUAY_PASSWORD" | docker login quay.io -u "${QUAY_USERNAME:-prannessh_kva}" --password-stdin
           else
             echo "QUAY_PASSWORD secret not configured; skipping Quay.io login."
           fi
@@ -75,7 +75,8 @@ jobs:
           fi
           TAGS="-t ghcr.io/${OWNER}/ael:latest -t ghcr.io/${OWNER}/ael:${VER}"
           if [ -n "$QUAY_PASSWORD" ]; then
-            TAGS="$TAGS -t quay.io/${OWNER}/ael:latest -t quay.io/${OWNER}/ael:${VER}"
+            QUAY_USER="${QUAY_USERNAME:-prannessh_kva}"
+            TAGS="$TAGS -t quay.io/${QUAY_USER}/ael:latest -t quay.io/${QUAY_USER}/ael:${VER}"
           fi
           if [ -n "$DOCKERHUB_TOKEN" ]; then
             TAGS="$TAGS -t ${OWNER}/ael:latest -t ${OWNER}/ael:${VER}"

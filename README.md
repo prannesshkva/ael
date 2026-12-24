@@ -49,7 +49,7 @@ docker run -d --name ael \
 docker run -d --name ael \
   -p 8000:8000 \
   -v $(pwd):/workspace:ro \
-  quay.io/prannesshkva/ael:latest serve --host 0.0.0.0 --port 8000 --dir /workspace
+  quay.io/prannessh_kva/ael:latest serve --host 0.0.0.0 --port 8000 --dir /workspace
 ```
 
 ### Option 3: Enterprise Kubernetes via Helm (CNCF Artifact Hub)

@@ -3,7 +3,7 @@
 # Publishes to:
 #   1. PyPI (`pip install ael`)
 #   2. GitHub Container Registry (`ghcr.io/prannesshkva/ael:latest` & `:2.0.0`)
-#   3. Red Hat Quay.io (`quay.io/prannesshkva/ael:latest` & `:2.0.0`)
+#   3. Red Hat Quay.io (`quay.io/prannessh_kva/ael:latest` & `:2.0.0`)
 #   4. Official MCP Registry (`registry.modelcontextprotocol.io`)
 #   5. CNCF Artifact Hub (`https://prannesshkva.github.io/ael`)
 # ==============================================================================
@@ -23,7 +23,7 @@ python -m twine check dist/*
 
 Write-Host "`nReady-to-run Instant Publish Commands (All $0 Free):" -ForegroundColor Green
 Write-Host "  • GitHub + GHCR : git push -u origin main --tags"
-Write-Host "  • Red Hat Quay  : wsl bash -lc 'docker login quay.io && docker push quay.io/prannesshkva/ael:2.0.0 && docker push quay.io/prannesshkva/ael:latest'"
+Write-Host "  • Red Hat Quay  : wsl bash -lc 'docker login quay.io && docker push quay.io/prannessh_kva/ael:2.0.0 && docker push quay.io/prannessh_kva/ael:latest'"
 Write-Host "  • PyPI          : python -m twine upload dist/*"
 Write-Host "  • MCP Registry  : .\mcp-publisher.exe login github ; .\mcp-publisher.exe publish"
 Write-Host "  • Artifact Hub  : Add https://prannesshkva.github.io/ael on https://artifacthub.io"
