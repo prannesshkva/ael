@@ -26,7 +26,7 @@
     },
     {
       "registryType": "pypi",
-      "identifier": "ael",
+      "identifier": "ael-engine",
       "version": "2.0.0",
       "runtimeHint": "uvx",
       "transport": {

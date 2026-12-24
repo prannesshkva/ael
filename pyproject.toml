@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ael"
+name = "ael-engine"
 version = "2.0.0"
 description = "Ael: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2 (2M-10M+ Token Bounded-Memory Manifold for OpenAI, Claude, Gemini, Ollama, vLLM & Local GPUs)"
 readme = "README.md"
@@ -55,6 +55,7 @@ gpu = [
 
 [project.scripts]
 ael = "ael_engine.cli:main"
+ael-engine = "ael_engine.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/Prannesshkva/ael"

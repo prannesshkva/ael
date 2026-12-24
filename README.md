@@ -28,7 +28,7 @@ Modern AI engineering teams hit a brutal wall at repository and enterprise-docum
 
 ### Option 1: Python / PyPI (`pip` or `uvx`)
 ```bash
-pip install ael
+pip install ael-engine
 
 # Start the universal OpenAI + Anthropic + Ollama accelerator on port 8000
 ael serve --port 8000 --dir /path/to/your/monorepo
@@ -92,7 +92,7 @@ for chunk in resp:
   "mcpServers": {
     "ael": {
       "command": "uvx",
-      "args": ["ael", "mcp", "--dir", "/path/to/your/monorepo"]
+      "args": ["--from", "ael-engine", "ael", "mcp", "--dir", "/path/to/your/monorepo"]
     }
   }
 }
