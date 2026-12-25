@@ -2,7 +2,7 @@ FROM python:3.11-slim
 
 LABEL org.opencontainers.image.title="Ael — Hybrid Frontier Context & API Accelerator (ISOM-R2)" \
       org.opencontainers.image.description="Streams 2M-10M+ codebase/document tokens in bounded O(1) memory (<200 MB RAM) and slashes Frontier API prompt costs by 99.9% across OpenAI, Claude, Gemini, Groq, Azure Foundry, Ollama & vLLM." \
-      org.opencontainers.image.licenses="Apache-2.0" \
+      org.opencontainers.image.licenses="AGPL-3.0-or-later" \
       org.opencontainers.image.source="https://github.com/Prannesshkva/ael" \
       org.opencontainers.image.version="2.0.0" \
       io.modelcontextprotocol.server.name="io.github.prannesshkva/ael"

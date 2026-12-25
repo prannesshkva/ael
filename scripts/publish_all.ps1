@@ -1,5 +1,5 @@
 ﻿# ==============================================================================
-# 1-Click Local Publisher for `ael` (Apache-2.0 Open Source)
+# 1-Click Local Publisher for `ael` (AGPL-3.0-or-later)
 # Publishes to:
 #   1. PyPI (`pip install ael`)
 #   2. GitHub Container Registry (`ghcr.io/prannesshkva/ael:latest` & `:2.0.0`)

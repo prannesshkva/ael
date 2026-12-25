@@ -3,7 +3,7 @@
 
 **10.51M Unique Real Tokens Streamed in 179.6 MB RAM &bull; 99.96% Live Groq Prompt-Token Reduction &bull; 100% Fresh Held-Out Blind Recall & Factual Accuracy &bull; Drop-In for OpenAI, Claude Code, Gemini, Groq, Azure Foundry, Ollama & vLLM**
 
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/License-AGPL_3.0-blue.svg)](LICENSE)
 [![Architecture](https://img.shields.io/badge/Manifold-ISOM--R2_SO(16)_Cayley-6d28d9.svg)](#mathematical-foundation-isom-r2)
 [![Throughput](https://img.shields.io/badge/Throughput-965%2C438_tok%2Fs-16a34a.svg)](#reproducible-local-cli-benchmark-ael-benchmark)
 [![Memory](https://img.shields.io/badge/Peak_RAM-29.58_MB_(Zero_GPU_Required)-ea580c.svg)](#reproducible-local-cli-benchmark-ael-benchmark)
@@ -188,6 +188,8 @@ Reproducible directly via `ael benchmark --tokens 2150000` (audited JSON telemet
 
 ## License
 
-Apache License 2.0. Copyright &copy; 2026 **Prannessh K. V. A.** ([@Prannesshkva](https://github.com/Prannesshkva)).
+Dual-licensed under **GNU Affero General Public License v3.0 (`AGPL-3.0-or-later`)** for open-source and community use — see [LICENSE](LICENSE). Commercial Enterprise licenses (removing AGPL copyleft obligations for proprietary / closed-source deployments, with SSO, RBAC, shared team Radix cache, and SLA) are available from **Prannessh K. V. A.** ([@prannesshkva](https://github.com/prannesshkva)).
+
+Copyright &copy; 2026 **Prannessh K. V. A.**
 
 <!-- mcp-name: io.github.prannesshkva/ael -->

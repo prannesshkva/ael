@@ -6,6 +6,9 @@ type: server
 source:
   project: https://github.com/prannesshkva/ael
   commit: 5cbcf3eebf1e28c853b91a307c14656c96859e84
+run:
+  command:
+    - mcp
 meta:
   category: ai-ml
   tags:

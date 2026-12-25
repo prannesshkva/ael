@@ -82,7 +82,7 @@ def main() -> None:
                 {
                     "engine": "ael",
                     "version": __version__,
-                    "license": "Apache-2.0",
+                    "license": "AGPL-3.0-or-later",
                     "architecture": "Dual-Tier ISOM-R2 (SO(16) Cayley Transport + O(1) SHA-256 Radix Delta Cache)",
                     "protocols": ["OpenAI /v1/chat/completions", "Anthropic /v1/messages", "Ollama /api/chat", "MCP stdio"],
                     "supported_upstreams": [
