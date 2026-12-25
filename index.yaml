@@ -19,11 +19,11 @@ entries:
       artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 2.0.1
-    created: "2026-12-25T10:40:32.544859179Z"
+    created: "2026-12-25T10:56:30.32223764Z"
     description: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2
       — stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI, Claude,
       Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%.
-    digest: 002a5a94f3e69cc277823c0c4740e1c35bae9e1d47f3295bbc8ab21824e92841
+    digest: 8dffc5255d088a7fcc41d0be985e71d031fa78f2d618f2e14d6f1e03dbd11ec5
     home: https://github.com/Prannesshkva/ael
     keywords:
     - ai
@@ -65,7 +65,7 @@ entries:
       artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 2.0.0
-    created: "2026-12-25T10:40:32.544653933Z"
+    created: "2026-12-25T10:56:30.321930467Z"
     description: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2
       — stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI, Claude,
       Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%.
@@ -111,7 +111,7 @@ entries:
       artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 2.0.0
-    created: "2026-12-25T10:40:32.54443795Z"
+    created: "2026-12-25T10:56:30.321566218Z"
     description: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2
       — stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI, Claude,
       Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%.
@@ -157,7 +157,7 @@ entries:
       artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 2.0.0
-    created: "2026-12-25T10:40:32.544200215Z"
+    created: "2026-12-25T10:56:30.321249631Z"
     description: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2
       — stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI, Claude,
       Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%.
@@ -185,4 +185,4 @@ entries:
     urls:
     - https://prannesshkva.github.io/ael/ael-2.0.0.tgz
     version: 2.0.0
-generated: "2026-12-25T10:40:32.543757875Z"
+generated: "2026-12-25T10:56:30.320552142Z"
