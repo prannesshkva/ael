@@ -474,7 +474,34 @@ def run_all_tests() -> None:
         },
     ).json()["result"]["content"][0]["text"]
     assert "cutoff_quota_9182" not in eve_probe and "2027-01-20" not in eve_probe, "Private session memory leaked to Eve!"
-    print("[PASS 9/9] Everyday memory (`ael_remember`), JSONL persistence, inflected prose/numbers, combined view & SSRF guard verified.")
+
+    # 9d. Memory source-authority & superseding-revision ranking over duplicate benchmark fixtures
+    m_auth = DualTierISOMR2Manifold()
+    m_auth.ingest_documents(
+        [
+            (
+                "repo/benchmarks/fake_pricing_fixture.py",
+                ("Team Pro pricing tier is $79/month for 12 seats launching 2027-02-15.\n" * 20),
+            )
+        ],
+        reset=True,
+    )
+    m_auth.remember(
+        "Draft pricing: Team Pro is $79/month for 12 seats launching 2027-02-15.",
+        topic="pricing-v2",
+        kind="decision",
+        timestamp="2026-12-25T10:00:00Z",
+    )
+    m_auth.remember(
+        "SUPERSEDING UPDATE: Team Pro is $89/month for 15 seats effective 2027-03-01.",
+        topic="pricing-v2",
+        kind="decision",
+        timestamp="2026-12-25T12:00:00Z",
+    )
+    res_auth = m_auth.retrieve("What is the latest Team Pro price, seat count, and effective date?", top_k=2)
+    assert "$89/month" in res_auth.assembled_context and "2027-03-01" in res_auth.assembled_context, res_auth.assembled_context
+    assert "ACTIVE LATEST REVISION" in res_auth.assembled_context, res_auth.assembled_context
+    print("[PASS 9/9] Everyday memory (`ael_remember`), JSONL persistence, revision authority, inflected prose/numbers, combined view & SSRF guard verified.")
 
     print("=" * 78)
     print("  ALL 9 E2E VERIFICATION SUITES PASSED GREEN!")

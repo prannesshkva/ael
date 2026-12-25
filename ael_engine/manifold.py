@@ -874,20 +874,45 @@ class DualTierISOMR2Manifold:
         base_scores = np.zeros(n_chunks, dtype=np.float64)
         path_best_chunk: Dict[str, Tuple[int, float]] = {}
         entity_best_chunk: Dict[str, Tuple[int, float]] = {}
+        q_lower = query.lower()
+        query_wants_tests = any(tok in q_lower for tok in ("test", "benchmark", "pytest", "fixture", "verify_"))
+
+        # Track latest revision & revision count per `memory/<kind>/<topic>` label
+        _ts_re = re.compile(r"\((\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\)")
+        memory_revisions: Dict[str, List[Tuple[str, int]]] = {}
+        for cid, ch in enumerate(self.chunks):
+            if ch.source_label_lower.startswith("memory/"):
+                m_ts = _ts_re.search(ch.text[:160])
+                iso_ts = m_ts.group(1) if m_ts else ""
+                memory_revisions.setdefault(ch.source_label_lower, []).append((iso_ts, cid))
+        memory_latest_cid: Dict[str, int] = {}
+        memory_rev_count: Dict[str, int] = {}
+        for m_lbl, revs in memory_revisions.items():
+            revs.sort(key=lambda item: (item[0], item[1]))
+            memory_latest_cid[m_lbl] = revs[-1][1]
+            memory_rev_count[m_lbl] = len(revs)
+
+        best_memory_cid = -1
+        best_memory_score = 0.0
+        best_memory_exact_hits = 0
 
         for cid, chunk in enumerate(self.chunks):
             score = 0.0
             matched_def_subwords = 0
+            exact_q_hits = 0
             for term, q_tf in q_counts.items():
                 tf = chunk.term_counts.get(term, 0)
                 if tf > 0:
                     w_idf = idf_map.get(term, 1.0)
-                    stem_scale = 0.55 if term.startswith("~") else 1.0
+                    is_stem = term.startswith("~")
+                    stem_scale = 0.55 if is_stem else 1.0
+                    if not is_stem:
+                        exact_q_hits += 1
                     # Quadratic IDF emphasis so rare domain terms ("aurelio", "finops", "canary", "qubo")
                     # decisively outrank generic stdlib words ("length", "value", "error", "string")
                     tf_norm = (tf * 2.2) / (tf + 1.2)
                     score += stem_scale * (w_idf ** 1.6) * tf_norm * (1.0 + 0.15 * min(q_tf, 3))
-                    if not term.startswith("~") and term in chunk.def_subwords:
+                    if not is_stem and term in chunk.def_subwords:
                         matched_def_subwords += 1
                         score += 3.5 * w_idf
 
@@ -922,6 +947,20 @@ class DualTierISOMR2Manifold:
                     prev = entity_best_chunk.get(ent)
                     if prev is None or combined_ent_score > prev[1]:
                         entity_best_chunk[ent] = (cid, combined_ent_score)
+
+            # First-class authority prior for explicit `ael_remember` memories over passive duplicate fixtures
+            is_memory = chunk.source_label_lower.startswith("memory/")
+            if is_memory and score > 0.0 and (exact_q_hits >= 2 or matched_def_subwords >= 1):
+                score *= 1.6
+                if memory_latest_cid.get(chunk.source_label_lower) == cid:
+                    score += 15.0
+                if score > best_memory_score:
+                    best_memory_score = score
+                    best_memory_cid = cid
+                    best_memory_exact_hits = exact_q_hits
+            elif not is_memory and not query_wants_tests and score > 0.0:
+                if "/benchmarks/" in chunk.source_label_lower or "/tests/" in chunk.source_label_lower:
+                    score *= 0.85
 
             dense_sim = float(np.dot(chunk.manifold_vec, q_manifold_vec))
             # Tiny chronological tie-breaker (1e-4) prefers newer decisions only when lexical scores tie
@@ -959,6 +998,18 @@ class DualTierISOMR2Manifold:
                 best_cid = entity_best_chunk[ent][0]
                 if best_cid not in selected_set and len(selected_ids) < k:
                     _select_chunk(best_cid)
+
+        # Tier B.5: Reserve 1 slot for the highest-authority `memory/*` match so passive duplicate fixtures
+        # cannot suppress explicit `ael_remember` product decisions via MMR covered-term saturation.
+        max_global_score = float(np.max(base_scores)) if n_chunks > 0 else 0.0
+        if (
+            best_memory_cid != -1
+            and best_memory_cid not in selected_set
+            and len(selected_ids) < k
+            and best_memory_exact_hits >= 2
+            and best_memory_score >= 0.40 * max_global_score
+        ):
+            _select_chunk(best_memory_cid)
 
         # Tier C: Submodular IDF-Coverage MMR over top candidate pool (covers multi-hop natural-language clauses!)
         if len(selected_ids) < k:
@@ -1021,6 +1072,13 @@ class DualTierISOMR2Manifold:
             header = f"// [ISOM-R2 Page #{cid}"
             if chunk.source_label:
                 header += f" | Source: {chunk.source_label}"
+            if chunk.source_label_lower.startswith("memory/"):
+                rev_n = memory_rev_count.get(chunk.source_label_lower, 1)
+                if rev_n > 1:
+                    if memory_latest_cid.get(chunk.source_label_lower) == cid:
+                        header += f" | ACTIVE LATEST REVISION (supersedes {rev_n - 1} earlier)"
+                    else:
+                        header += " | SUPERSEDED OLDER REVISION"
             header += f" | Tokens {tok_range[0]:,}..{tok_range[1]:,}]"
             blocks.append(f"{header}\n{excerpt.strip()}")
 
