@@ -71,7 +71,7 @@ jobs:
           OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
           VER="${GITHUB_REF_NAME#v}"
           if [ "$VER" = "main" ]; then
-            VER="2.0.1"
+            VER="2.0.2"
           fi
           TAGS="-t ghcr.io/${OWNER}/ael:latest -t ghcr.io/${OWNER}/ael:${VER}"
           if [ -n "$QUAY_PASSWORD" ]; then

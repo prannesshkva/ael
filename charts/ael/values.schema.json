@@ -21,7 +21,7 @@
         },
         "tag": {
           "type": "string",
-          "default": "2.0.1",
+          "default": "2.0.2",
           "description": "Container image tag."
         },
         "pullPolicy": {
@@ -136,6 +136,14 @@
       "type": "object",
       "description": "Additional pod annotations (defaults enable Prometheus scraping on /metrics).",
       "additionalProperties": { "type": "string" }
+    },
+    "podSecurityContext": {
+      "type": "object",
+      "description": "Pod-level Kubernetes securityContext (defaults enforce non-root UID/GID 10001 and RuntimeDefault seccomp)."
+    },
+    "securityContext": {
+      "type": "object",
+      "description": "Container-level Kubernetes securityContext (defaults enforce runAsNonRoot, readOnlyRootFilesystem, allowPrivilegeEscalation=false, and drop ALL capabilities)."
     }
   },
   "required": ["replicaCount", "image", "service", "ael"]
