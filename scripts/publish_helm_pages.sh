@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Packages charts/ael and publishes a Helm repo (index.yaml + .tgz + artifacthub-repo.yml)
-# to the gh-pages branch so https://<owner>.github.io/<repo> works for CNCF Artifact Hub.
+# Packages charts/ael (with optional PGP provenance signing for Artifact Hub's "Signed" badge)
+# and publishes index.yaml + .tgz (+ .tgz.prov) + artifacthub-repo.yml to gh-pages.
 # Idempotent: re-running with the same chart version leaves gh-pages unchanged.
 set -euo pipefail
 
@@ -14,16 +14,43 @@ REMOTE="${REMOTE:-origin}"
 
 PKG_DIR="$(mktemp -d)"
 GH_DIR="$(mktemp -d)"
+GPG_TMP="$(mktemp -d)"
 LOCAL_BRANCH="gh-pages-publish"
 
 cleanup() {
   cd "$WORKSPACE" 2>/dev/null || true
   git worktree remove --force "$GH_DIR" >/dev/null 2>&1 || true
   git branch -D "$LOCAL_BRANCH" >/dev/null 2>&1 || true
+  rm -rf "$PKG_DIR" "$GPG_TMP" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 
-helm package "$CHART_DIR" --destination "$PKG_DIR"
+if [ -n "${HELM_GPG_PRIVATE_KEY_B64:-}" ]; then
+  echo "PGP signing key detected ??? packaging signed Helm chart (.tgz.prov)..."
+  echo "$HELM_GPG_PRIVATE_KEY_B64" | base64 -d > "$GPG_TMP/secring.gpg"
+  chmod 600 "$GPG_TMP/secring.gpg"
+  SIGN_KEY="${HELM_GPG_KEY_NAME:-Prannessh K. V. A.}"
+  if [ -n "${HELM_GPG_PASSPHRASE:-}" ]; then
+    PASS_FILE="$GPG_TMP/pass.txt"
+    printf '%s\n' "$HELM_GPG_PASSPHRASE" > "$PASS_FILE"
+    chmod 600 "$PASS_FILE"
+    helm package "$CHART_DIR" \
+      --destination "$PKG_DIR" \
+      --sign \
+      --key "$SIGN_KEY" \
+      --keyring "$GPG_TMP/secring.gpg" \
+      --passphrase-file "$PASS_FILE"
+  else
+    helm package "$CHART_DIR" \
+      --destination "$PKG_DIR" \
+      --sign \
+      --key "$SIGN_KEY" \
+      --keyring "$GPG_TMP/secring.gpg"
+  fi
+else
+  echo "HELM_GPG_PRIVATE_KEY_B64 not set ??? packaging unsigned Helm chart."
+  helm package "$CHART_DIR" --destination "$PKG_DIR"
+fi
 
 git config user.name "${GITHUB_ACTOR:-ael-release-bot}"
 git config user.email "${GITHUB_ACTOR:-ael-release-bot}@users.noreply.github.com"
@@ -39,12 +66,22 @@ fi
 
 NEW_CHART=0
 for pkg in "$PKG_DIR"/*.tgz; do
-  if [ ! -f "$GH_DIR/$(basename "$pkg")" ]; then
-    cp "$pkg" "$GH_DIR"/
+  base="$(basename "$pkg")"
+  if [ ! -f "$GH_DIR/$base" ]; then
+    cp "$pkg" "$GH_DIR/$base"
+    NEW_CHART=1
+  fi
+  if [ -f "${pkg}.prov" ] && [ ! -f "$GH_DIR/${base}.prov" ]; then
+    cp "$pkg" "$GH_DIR/$base"
+    cp "${pkg}.prov" "$GH_DIR/${base}.prov"
     NEW_CHART=1
   fi
 done
+
 cp "$WORKSPACE/artifacthub-repo.yml" "$GH_DIR"/artifacthub-repo.yml
+if [ -f "$WORKSPACE/charts/ael/pubkey.asc" ]; then
+  cp "$WORKSPACE/charts/ael/pubkey.asc" "$GH_DIR"/pubkey.asc
+fi
 touch "$GH_DIR/.nojekyll"
 
 cd "$GH_DIR"

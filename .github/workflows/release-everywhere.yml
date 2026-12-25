@@ -118,4 +118,8 @@ jobs:
         uses: azure/setup-helm@v4
 
       - name: Package chart & publish Helm repo to gh-pages (CNCF Artifact Hub)
+        env:
+          HELM_GPG_PRIVATE_KEY_B64: ${{ secrets.HELM_GPG_PRIVATE_KEY_B64 }}
+          HELM_GPG_KEY_NAME: ${{ secrets.HELM_GPG_KEY_NAME }}
+          HELM_GPG_PASSPHRASE: ${{ secrets.HELM_GPG_PASSPHRASE }}
         run: bash scripts/publish_helm_pages.sh
