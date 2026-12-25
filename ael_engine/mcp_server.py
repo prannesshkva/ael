@@ -366,7 +366,17 @@ def handle_mcp_request(
                     ref=(str(args["ref"]) if args.get("ref") else None),
                     github_token=os.environ.get("GITHUB_TOKEN") or None,
                 )
-                stats = active_manifold.ingest_documents(docs, reset=do_reset)
+                write_target = (
+                    base_manifold
+                    if (
+                        not do_reset
+                        and base_manifold is not None
+                        and base_manifold.persist_path is not None
+                        and not active_manifold.exclude_shared_base
+                    )
+                    else active_manifold
+                )
+                stats = write_target.ingest_documents(docs, reset=do_reset)
                 stats["source_kind"] = source_kind
                 stats["documents_fetched"] = len(docs)
                 text_out = json.dumps(stats, indent=2)
@@ -382,7 +392,17 @@ def handle_mcp_request(
                 do_reset = bool(args.get("reset", False))
                 if do_reset:
                     active_manifold.exclude_shared_base = True
-                stats = active_manifold.ingest(
+                write_target = (
+                    base_manifold
+                    if (
+                        not do_reset
+                        and base_manifold is not None
+                        and base_manifold.persist_path is not None
+                        and not active_manifold.exclude_shared_base
+                    )
+                    else active_manifold
+                )
+                stats = write_target.ingest(
                     str(args.get("context", "")),
                     source_label=str(args.get("source_label", "mcp_stream")),
                     reset=do_reset,
