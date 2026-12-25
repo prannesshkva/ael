@@ -276,7 +276,28 @@ def run_all_tests() -> None:
 
     del_res = client.delete("/mcp", headers={"Mcp-Session-Id": sid_alice})
     assert del_res.status_code == 200 and del_res.json()["deleted"] is True
-    print("[PASS 7/7] Streamable-HTTP `/mcp` multi-tenant session isolation, workspace fallback & path sandbox verified.")
+
+    # Optional AEL_GATEWAY_API_KEY auth check (401 without key, 200 with Bearer or ?api_key=)
+    import os
+    os.environ["AEL_GATEWAY_API_KEY"] = "ael_test_secret_key_123"
+    try:
+        unauth = client.post("/mcp", json={"jsonrpc": "2.0", "id": 9, "method": "ping"})
+        assert unauth.status_code == 401
+        ok_bearer = client.post(
+            "/mcp",
+            headers={"Authorization": "Bearer ael_test_secret_key_123"},
+            json={"jsonrpc": "2.0", "id": 9, "method": "ping"},
+        )
+        assert ok_bearer.status_code == 200
+        ok_query = client.post(
+            "/mcp?api_key=ael_test_secret_key_123",
+            json={"jsonrpc": "2.0", "id": 10, "method": "ping"},
+        )
+        assert ok_query.status_code == 200
+    finally:
+        os.environ.pop("AEL_GATEWAY_API_KEY", None)
+
+    print("[PASS 7/7] Streamable-HTTP `/mcp` multi-tenant session isolation, API-key gate, workspace fallback & path sandbox verified.")
 
     print("=" * 78)
     print("  ALL 7 E2E VERIFICATION SUITES PASSED GREEN!")

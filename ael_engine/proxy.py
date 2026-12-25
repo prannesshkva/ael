@@ -18,6 +18,7 @@ How Acceleration Works Automatically:
     indexes the oversized context locally via ISOM-R2 + Radix Delta Cache and replaces it with
     the exact retrieved micro-windows, slashing upstream prompt tokens by up to 99.9%.
 """
+import hmac
 import json
 import os
 import time
@@ -85,6 +86,7 @@ class EngineState:
             shared_radix_cache=self.manifold.radix_cache,
         )
         self.allowed_workspace_root = os.environ.get("AEL_ALLOWED_WORKSPACE_ROOT", "/workspace")
+        self.gateway_api_key = (os.environ.get("AEL_GATEWAY_API_KEY") or "").strip()
 
         self.requests_total: int = 0
         self.accelerated_requests_total: int = 0
@@ -572,8 +574,29 @@ async def ollama_chat(request: Request):
 # Zero-Download Remote Streamable-HTTP MCP Endpoint (/mcp)
 # Session-Isolated (Mcp-Session-Id) + Realpath Workspace Sandbox
 # ---------------------------------------------------------------------------
+def _verify_mcp_gateway_key(request: Request) -> None:
+    expected = (os.environ.get("AEL_GATEWAY_API_KEY") or STATE.gateway_api_key or "").strip()
+    if not expected:
+        return
+    auth = request.headers.get("authorization", "")
+    bearer = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+    candidate = (
+        bearer
+        or request.headers.get("x-ael-api-key", "").strip()
+        or request.headers.get("x-api-key", "").strip()
+        or request.query_params.get("api_key", "").strip()
+    )
+    if not candidate or not hmac.compare_digest(candidate, expected):
+        raise HTTPException(
+            status_code=401,
+            detail="Unauthorized: valid AEL_GATEWAY_API_KEY required via Bearer header, x-api-key, or ?api_key=.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+
 @app.get("/mcp")
 async def mcp_streamable_get(request: Request):
+    _verify_mcp_gateway_key(request)
     accept = (request.headers.get("accept") or "").lower()
     sid = request.headers.get("mcp-session-id") or request.headers.get("x-ael-session-id")
     sid, _ = STATE.mcp_sessions.get_or_create(sid)
@@ -600,6 +623,7 @@ async def mcp_streamable_get(request: Request):
 
 @app.post("/mcp")
 async def mcp_streamable_post(request: Request):
+    _verify_mcp_gateway_key(request)
     try:
         payload = await request.json()
     except Exception as exc:
@@ -647,6 +671,7 @@ async def mcp_streamable_post(request: Request):
 
 @app.delete("/mcp")
 async def mcp_streamable_delete(request: Request):
+    _verify_mcp_gateway_key(request)
     sid = request.headers.get("mcp-session-id") or request.headers.get("x-ael-session-id")
     if not sid:
         raise HTTPException(status_code=400, detail="Missing Mcp-Session-Id header.")
