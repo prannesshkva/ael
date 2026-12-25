@@ -1,0 +1,142 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Ael Helm Chart Values",
+  "description": "Configuration schema for deploying Ael (ISOM-R2 Hybrid Frontier Context & API Accelerator) on Kubernetes.",
+  "type": "object",
+  "properties": {
+    "replicaCount": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "description": "Number of Ael gateway pod replicas to run."
+    },
+    "image": {
+      "type": "object",
+      "description": "Container image configuration for Ael.",
+      "properties": {
+        "repository": {
+          "type": "string",
+          "default": "ghcr.io/prannesshkva/ael",
+          "description": "Container image repository (e.g. ghcr.io/prannesshkva/ael or quay.io/prannessh_kva/ael)."
+        },
+        "tag": {
+          "type": "string",
+          "default": "2.0.1",
+          "description": "Container image tag."
+        },
+        "pullPolicy": {
+          "type": "string",
+          "enum": ["Always", "IfNotPresent", "Never"],
+          "default": "IfNotPresent",
+          "description": "Kubernetes image pull policy."
+        }
+      },
+      "required": ["repository", "tag"]
+    },
+    "service": {
+      "type": "object",
+      "description": "Kubernetes Service configuration.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["ClusterIP", "NodePort", "LoadBalancer"],
+          "default": "ClusterIP",
+          "description": "Kubernetes Service type."
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "default": 8000,
+          "description": "HTTP port exposed by the Ael OpenAI/Anthropic/Ollama/Prometheus gateway."
+        }
+      },
+      "required": ["type", "port"]
+    },
+    "ael": {
+      "type": "object",
+      "description": "ISOM-R2 Lie-manifold and upstream Frontier routing settings.",
+      "properties": {
+        "chunkTokens": {
+          "type": "integer",
+          "minimum": 256,
+          "maximum": 16384,
+          "default": 2048,
+          "description": "Target token size per indexed manifold chunk."
+        },
+        "microWindowTokens": {
+          "type": "integer",
+          "minimum": 256,
+          "maximum": 8192,
+          "default": 1536,
+          "description": "Maximum verbatim anchor tokens sliced per retrieved chunk."
+        },
+        "topK": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16,
+          "default": 3,
+          "description": "Default number of multi-hop anchor chunks forwarded to upstream models."
+        },
+        "compressThresholdTokens": {
+          "type": "integer",
+          "minimum": 512,
+          "default": 4096,
+          "description": "Prompt token threshold above which inline ISOM-R2 compression automatically activates."
+        },
+        "upstreamProvider": {
+          "type": "string",
+          "enum": ["", "openai", "anthropic", "gemini", "groq", "deepseek", "openrouter", "azure", "ollama", "vllm"],
+          "default": "",
+          "description": "Optional default upstream provider when model names are not prefixed (e.g. openai/gpt-4.1)."
+        },
+        "upstreamModel": {
+          "type": "string",
+          "default": "gpt-4.1-mini",
+          "description": "Fallback upstream model identifier."
+        },
+        "upstreamBaseUrl": {
+          "type": "string",
+          "default": "",
+          "description": "Optional custom OpenAI-compatible upstream base URL."
+        },
+        "refPricePer1mUsd": {
+          "type": "string",
+          "default": "3.00",
+          "description": "Reference USD per 1M input tokens used to compute Prometheus cost-savings telemetry."
+        }
+      }
+    },
+    "apiKeys": {
+      "type": "object",
+      "description": "Optional server-side upstream API keys or existing Kubernetes Secret reference.",
+      "properties": {
+        "existingSecret": {
+          "type": "string",
+          "default": "",
+          "description": "Name of a pre-existing Kubernetes Secret containing provider API keys."
+        },
+        "openaiApiKey": { "type": "string", "default": "", "description": "Optional OpenAI API key." },
+        "anthropicApiKey": { "type": "string", "default": "", "description": "Optional Anthropic API key." },
+        "geminiApiKey": { "type": "string", "default": "", "description": "Optional Google Gemini API key." },
+        "groqApiKey": { "type": "string", "default": "", "description": "Optional Groq API key." },
+        "deepseekApiKey": { "type": "string", "default": "", "description": "Optional DeepSeek API key." },
+        "openrouterApiKey": { "type": "string", "default": "", "description": "Optional OpenRouter API key." },
+        "azureOpenaiEndpoint": { "type": "string", "default": "", "description": "Optional Azure OpenAI / Foundry endpoint URL." },
+        "azureOpenaiApiKey": { "type": "string", "default": "", "description": "Optional Azure OpenAI / Foundry API key." },
+        "ollamaBaseUrl": { "type": "string", "default": "", "description": "Optional local/cluster Ollama base URL." },
+        "vllmBaseUrl": { "type": "string", "default": "", "description": "Optional cluster vLLM base URL." }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "description": "Kubernetes pod CPU and memory requests and limits."
+    },
+    "podAnnotations": {
+      "type": "object",
+      "description": "Additional pod annotations (defaults enable Prometheus scraping on /metrics).",
+      "additionalProperties": { "type": "string" }
+    }
+  },
+  "required": ["replicaCount", "image", "service", "ael"]
+}

@@ -2,7 +2,7 @@ apiVersion: v2
 name: ael
 description: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2 — stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI, Claude, Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%.
 type: application
-version: 2.0.3
+version: 2.0.4
 appVersion: "2.0.1"
 home: https://github.com/Prannesshkva/ael
 sources:
