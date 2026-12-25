@@ -488,9 +488,16 @@ async def chat_completions_endpoint(req: ChatCompletionRequest, request: Request
 @app.post("/v1/messages")
 async def anthropic_messages_endpoint(req: AnthropicMessagesRequest, request: Request, response: Response):
     bearer, anth_key = _extract_auth_headers(request)
-    model_str = req.model if "/" in req.model else (
-        req.model if req.model.startswith("mock/") else f"anthropic/{req.model}"
-    )
+    override_provider = os.environ.get("AEL_UPSTREAM_PROVIDER", "").strip().lower()
+    override_model = os.environ.get("AEL_UPSTREAM_MODEL", "").strip()
+    if "/" in req.model or req.model.startswith("mock/"):
+        model_str = req.model
+    elif override_provider:
+        model_str = f"{override_provider}/{override_model or req.model}"
+    elif (anth_key or bearer or "").startswith("gsk_"):
+        model_str = f"groq/{override_model or 'qwen/qwen3.8-27b'}"
+    else:
+        model_str = f"anthropic/{req.model}"
     target = resolve_upstream_target(model_str, inbound_bearer=bearer, inbound_anthropic_key=anth_key)
 
     combined_msgs: List[Dict[str, Any]] = []
@@ -511,9 +518,61 @@ async def anthropic_messages_endpoint(req: AnthropicMessagesRequest, request: Re
     except httpx.HTTPStatusError as exc:
         raise HTTPException(status_code=exc.response.status_code, detail=exc.response.text) from exc
 
+    accel_headers: Dict[str, str] = {}
     if retrieval is not None:
-        response.headers["x-ael-tokens-saved"] = str(retrieval.tokens_saved)
-        response.headers["x-ael-compression-ratio"] = f"{retrieval.compression_ratio}x"
+        accel_headers = {
+            "x-ael-tokens-saved": str(retrieval.tokens_saved),
+            "x-ael-compression-ratio": f"{retrieval.compression_ratio}x",
+        }
+        for hk, hv in accel_headers.items():
+            response.headers[hk] = hv
+
+    if req.stream and "_raw_anthropic" not in oai_resp:
+        text_out = oai_resp["choices"][0]["message"]["content"]
+        usage = oai_resp.get("usage", {})
+        msg_id = f"msg_{uuid.uuid4().hex[:16]}"
+        in_tok = int(usage.get("prompt_tokens", 0))
+        out_tok = int(usage.get("completion_tokens", 0))
+
+        async def _anthropic_sse():
+            yield (
+                "event: message_start\ndata: "
+                + json.dumps({
+                    "type": "message_start",
+                    "message": {
+                        "id": msg_id,
+                        "type": "message",
+                        "role": "assistant",
+                        "model": req.model,
+                        "content": [],
+                        "stop_reason": None,
+                        "stop_sequence": None,
+                        "usage": {"input_tokens": in_tok, "output_tokens": 0},
+                    },
+                })
+                + "\n\n"
+            )
+            yield (
+                "event: content_block_start\ndata: "
+                + json.dumps({"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}})
+                + "\n\n"
+            )
+            for i in range(0, max(1, len(text_out)), 256):
+                chunk = text_out[i : i + 256]
+                yield (
+                    "event: content_block_delta\ndata: "
+                    + json.dumps({"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": chunk}})
+                    + "\n\n"
+                )
+            yield "event: content_block_stop\ndata: " + json.dumps({"type": "content_block_stop", "index": 0}) + "\n\n"
+            yield (
+                "event: message_delta\ndata: "
+                + json.dumps({"type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": None}, "usage": {"output_tokens": out_tok}})
+                + "\n\n"
+            )
+            yield "event: message_stop\ndata: " + json.dumps({"type": "message_stop"}) + "\n\n"
+
+        return StreamingResponse(_anthropic_sse(), media_type="text/event-stream", headers=accel_headers)
 
     if "_raw_anthropic" in oai_resp:
         return oai_resp["_raw_anthropic"]
