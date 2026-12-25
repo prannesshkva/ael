@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ael-engine"
-version = "2.0.2"
+version = "2.1.0"
 description = "Ael: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2 (2M-10M+ Token Bounded-Memory Manifold for OpenAI, Claude, Gemini, Ollama, vLLM & Local GPUs)"
 readme = "README.md"
 license = "AGPL-3.0-or-later"

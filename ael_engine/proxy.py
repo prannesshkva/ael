@@ -27,11 +27,12 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 import httpx
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import PlainTextResponse, StreamingResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from ael_engine import __version__
 from ael_engine.manifold import DualTierISOMR2Manifold, ManifoldRetrievalResult, estimate_token_count
+from ael_engine.mcp_server import McpSessionPool, handle_mcp_request
 from ael_engine.providers import (
     dispatch_chat_completion,
     resolve_upstream_target,
@@ -49,6 +50,14 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=[
+        "Mcp-Session-Id",
+        "x-ael-tokens-original",
+        "x-ael-tokens-forwarded",
+        "x-ael-tokens-saved",
+        "x-ael-compression-ratio",
+        "x-ael-retrieval-ms",
+    ],
 )
 
 
@@ -70,6 +79,12 @@ class EngineState:
         self.compress_threshold_tokens = int(os.environ.get("AEL_COMPRESS_THRESHOLD_TOKENS", "4096"))
         # Default reference price ($3.00 / 1M input tokens — standard frontier mid/flagship baseline)
         self.ref_price_per_million_usd = float(os.environ.get("AEL_REF_PRICE_PER_1M_USD", "3.00"))
+        self.mcp_sessions = McpSessionPool(
+            max_sessions=int(os.environ.get("AEL_MCP_MAX_SESSIONS", "128")),
+            ttl_seconds=int(os.environ.get("AEL_MCP_SESSION_TTL_SEC", "3600")),
+            shared_radix_cache=self.manifold.radix_cache,
+        )
+        self.allowed_workspace_root = os.environ.get("AEL_ALLOWED_WORKSPACE_ROOT", "/workspace")
 
         self.requests_total: int = 0
         self.accelerated_requests_total: int = 0
@@ -195,8 +210,14 @@ def accelerate_messages(
                 docs_to_index.append((f"turn_{idx}_{msg['role']}", msg["content"]))
 
         if docs_to_index:
-            STATE.inline_manifold.ingest_documents(docs_to_index, reset=True)
-            retrieval = STATE.inline_manifold.retrieve(active_query, top_k=top_k)
+            req_manifold = DualTierISOMR2Manifold(
+                chunk_tokens=STATE.manifold.chunk_tokens,
+                micro_window_tokens=STATE.manifold.micro_window_tokens,
+                default_top_k=STATE.manifold.default_top_k,
+            )
+            req_manifold.radix_cache = STATE.manifold.radix_cache
+            req_manifold.ingest_documents(docs_to_index, reset=True)
+            retrieval = req_manifold.retrieve(active_query, top_k=top_k)
 
             rebuilt: List[Dict[str, Any]] = []
             if preserved_system:
@@ -545,3 +566,89 @@ async def ollama_chat(request: Request):
         "message": {"role": "assistant", "content": res["choices"][0]["message"]["content"]},
         "done": True,
     }
+
+
+# ---------------------------------------------------------------------------
+# Zero-Download Remote Streamable-HTTP MCP Endpoint (/mcp)
+# Session-Isolated (Mcp-Session-Id) + Realpath Workspace Sandbox
+# ---------------------------------------------------------------------------
+@app.get("/mcp")
+async def mcp_streamable_get(request: Request):
+    accept = (request.headers.get("accept") or "").lower()
+    sid = request.headers.get("mcp-session-id") or request.headers.get("x-ael-session-id")
+    sid, _ = STATE.mcp_sessions.get_or_create(sid)
+    if "text/event-stream" in accept:
+        async def _idle_sse():
+            yield ": ael-mcp-streamable-http-ready\n\n"
+
+        return StreamingResponse(
+            _idle_sse(),
+            media_type="text/event-stream",
+            headers={"Mcp-Session-Id": sid, "Cache-Control": "no-cache"},
+        )
+    return JSONResponse(
+        {
+            "service": "ael",
+            "version": __version__,
+            "transport": "streamable-http",
+            "endpoint": "/mcp",
+            "active_isolated_sessions": STATE.mcp_sessions.active_count,
+        },
+        headers={"Mcp-Session-Id": sid},
+    )
+
+
+@app.post("/mcp")
+async def mcp_streamable_post(request: Request):
+    try:
+        payload = await request.json()
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid JSON-RPC body: {exc}") from exc
+
+    inbound_sid = request.headers.get("mcp-session-id") or request.headers.get("x-ael-session-id")
+    sid, session_manifold = STATE.mcp_sessions.get_or_create(inbound_sid)
+    headers = {"Mcp-Session-Id": sid}
+
+    is_batch = isinstance(payload, list)
+    requests_list = payload if is_batch else [payload]
+    responses: List[Dict[str, Any]] = []
+
+    for item in requests_list:
+        if not isinstance(item, dict):
+            continue
+        resp_item = handle_mcp_request(
+            item,
+            manifold=session_manifold,
+            remote_mode=True,
+            allowed_root=STATE.allowed_workspace_root,
+            base_manifold=STATE.manifold,
+        )
+        if resp_item is not None:
+            responses.append(resp_item)
+
+    if not responses:
+        return Response(status_code=202, headers=headers)
+
+    out_body: Any = responses if is_batch else responses[0]
+    accept = (request.headers.get("accept") or "").lower()
+    # Return JSON by default (standard Streamable-HTTP fast path); emit SSE only if client exclusively requests SSE
+    if "text/event-stream" in accept and "application/json" not in accept:
+        async def _sse_reply():
+            yield f"event: message\ndata: {json.dumps(out_body)}\n\n"
+
+        return StreamingResponse(
+            _sse_reply(),
+            media_type="text/event-stream",
+            headers={**headers, "Cache-Control": "no-cache"},
+        )
+
+    return JSONResponse(content=out_body, headers=headers)
+
+
+@app.delete("/mcp")
+async def mcp_streamable_delete(request: Request):
+    sid = request.headers.get("mcp-session-id") or request.headers.get("x-ael-session-id")
+    if not sid:
+        raise HTTPException(status_code=400, detail="Missing Mcp-Session-Id header.")
+    removed = STATE.mcp_sessions.delete(sid)
+    return {"deleted": removed, "session_id": sid}

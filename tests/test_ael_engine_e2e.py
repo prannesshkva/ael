@@ -163,10 +163,123 @@ def run_all_tests() -> None:
     assert (REPO_ROOT / "charts" / "ael" / "values.yaml").exists()
     assert (REPO_ROOT / "charts" / "ael" / "templates" / "deployment.yaml").exists()
     assert (REPO_ROOT / "artifacthub-repo.yml").exists()
-    print("[PASS 6/6] CNCF Artifact Hub Helm Chart, Docker, PyPI, and Official MCP Registry manifests verified.")
+    print("[PASS 6/7] CNCF Artifact Hub Helm Chart, Docker, PyPI, and Official MCP Registry manifests verified.")
+
+    # 7. Streamable-HTTP Remote MCP (`/mcp`): Multi-Tenant Session Isolation + Workspace Fallback + Path Sandbox
+    init_alice = client.post(
+        "/mcp",
+        json={
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "alice", "version": "1.0"}},
+        },
+    )
+    assert init_alice.status_code == 200
+    sid_alice = init_alice.headers.get("mcp-session-id")
+    assert sid_alice and init_alice.json()["result"]["protocolVersion"] == "2025-03-26"
+
+    # Notification returns 202 Accepted
+    notif = client.post("/mcp", headers={"Mcp-Session-Id": sid_alice}, json={"jsonrpc": "2.0", "method": "notifications/initialized"})
+    assert notif.status_code == 202
+
+    init_bob = client.post(
+        "/mcp",
+        json={
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "bob", "version": "1.0"}},
+        },
+    )
+    sid_bob = init_bob.headers.get("mcp-session-id")
+    assert sid_bob and sid_bob != sid_alice
+
+    # Alice ingests private context; Bob ingests distinct private context
+    client.post(
+        "/mcp",
+        headers={"Mcp-Session-Id": sid_alice},
+        json={
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+                "name": "ael_ingest_text",
+                "arguments": {"context": "class AlicePrivateVault:\n    SECRET_CONST = 'ALICE_ONLY_9941'\n", "reset": True},
+            },
+        },
+    )
+    client.post(
+        "/mcp",
+        headers={"Mcp-Session-Id": sid_bob},
+        json={
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+                "name": "ael_ingest_text",
+                "arguments": {"context": "class BobPrivateLedger:\n    LEDGER_SALT = 'BOB_ONLY_7723'\n", "reset": True},
+            },
+        },
+    )
+
+    bob_probe_alice = client.post(
+        "/mcp",
+        headers={"Mcp-Session-Id": sid_bob},
+        json={
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {"name": "ael_retrieve_salient_windows", "arguments": {"query": "AlicePrivateVault ALICE_ONLY_9941"}},
+        },
+    ).json()["result"]["content"][0]["text"]
+    assert "ALICE_ONLY_9941" not in bob_probe_alice, "Cross-session data leak detected!"
+    assert "BOB_ONLY_7723" in bob_probe_alice
+
+    alice_own = client.post(
+        "/mcp",
+        headers={"Mcp-Session-Id": sid_alice},
+        json={
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {"name": "ael_retrieve_salient_windows", "arguments": {"query": "AlicePrivateVault"}},
+        },
+    ).json()["result"]["content"][0]["text"]
+    assert "ALICE_ONLY_9941" in alice_own
+
+    # Remote directory path-traversal sandbox check
+    sandbox_attempt = client.post(
+        "/mcp",
+        headers={"Mcp-Session-Id": sid_alice},
+        json={
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "tools/call",
+            "params": {"name": "ael_ingest_directory", "arguments": {"directory": str(REPO_ROOT)}},
+        },
+    ).json()["result"]
+    assert sandbox_attempt["isError"] is True
+
+    # Zero-migration shared workspace fallback for a brand-new session Carol
+    STATE.manifold.ingest("class SharedTeamKernel:\n    TEAM_EPOCH = 424242\n", source_label="team_repo", reset=True)
+    carol_res = client.post(
+        "/mcp",
+        json={
+            "jsonrpc": "2.0",
+            "id": 6,
+            "method": "tools/call",
+            "params": {"name": "ael_retrieve_salient_windows", "arguments": {"query": "SharedTeamKernel"}},
+        },
+    ).json()["result"]["content"][0]["text"]
+    assert "424242" in carol_res
+
+    del_res = client.delete("/mcp", headers={"Mcp-Session-Id": sid_alice})
+    assert del_res.status_code == 200 and del_res.json()["deleted"] is True
+    print("[PASS 7/7] Streamable-HTTP `/mcp` multi-tenant session isolation, workspace fallback & path sandbox verified.")
 
     print("=" * 78)
-    print("  ALL 6 E2E VERIFICATION SUITES PASSED GREEN!")
+    print("  ALL 7 E2E VERIFICATION SUITES PASSED GREEN!")
     print("=" * 78)
 
 

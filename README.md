@@ -90,17 +90,21 @@ for chunk in resp:
     print(chunk.choices[0].delta.content or "", end="")
 ```
 
-### 3. Model Context Protocol (`ael mcp`) for Claude Desktop, Cursor, Windsurf & VS Code
+### 3. Model Context Protocol (`ael mcp` & Zero-Download Remote `/mcp`)
 ```json
 {
   "mcpServers": {
-    "ael": {
+    "ael-local": {
       "command": "uvx",
       "args": ["--from", "ael-engine", "ael", "mcp", "--dir", "/path/to/your/monorepo"]
+    },
+    "ael-team-remote": {
+      "url": "http://localhost:8000/mcp"
     }
   }
 }
 ```
+*Remote `POST /mcp` (Streamable-HTTP) provides automatic per-session `Mcp-Session-Id` manifold isolation, realpath `/workspace` directory sandboxing, and zero-migration fallback to the shared team workspace.*
 
 ---
 
