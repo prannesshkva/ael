@@ -206,8 +206,8 @@ Reproducible directly via `ael benchmark --tokens 2150000` (audited JSON telemet
 
 ## License
 
-Dual-licensed under **GNU Affero General Public License v3.0 (`AGPL-3.0-or-later`)** for open-source and community use — see [LICENSE](LICENSE). Commercial Enterprise licenses (removing AGPL copyleft obligations for proprietary / closed-source deployments, with SSO, RBAC, shared team Radix cache, and SLA) are available from **Prannessh K. V. A.** ([@prannesshkva](https://github.com/prannesshkva)).
+Licensed under the **GNU Affero General Public License v3.0 (`AGPL-3.0-or-later`)** — see [LICENSE](LICENSE). Under AGPL-3.0 (including Section 13 network-interaction copyleft), any modified version or derivative distributed or offered as a network service must disclose its complete corresponding source code under the same license and preserve original copyright notices.
 
-Copyright &copy; 2026 **Prannessh K. V. A.**
+Copyright &copy; 2026 **Prannessh K. V. A.** ([@prannesshkva](https://github.com/prannesshkva)). All rights reserved under AGPL-3.0-or-later.
 
 <!-- mcp-name: io.github.prannesshkva/ael -->
