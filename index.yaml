@@ -5,6 +5,52 @@ entries:
       artifacthub.io/category: ai-machine-learning
       artifacthub.io/images: |
         - name: ael
+          image: ghcr.io/prannesshkva/ael:2.1.0
+        - name: ael-quay
+          image: quay.io/prannessh_kva/ael:2.1.0
+      artifacthub.io/license: AGPL-3.0-or-later
+      artifacthub.io/links: |
+        - name: Source & Audited 10.51M-Token Benchmarks
+          url: https://github.com/Prannesshkva/ael
+        - name: Red Hat Quay.io Container
+          url: https://quay.io/repository/prannessh_kva/ael
+        - name: Official MCP Registry
+          url: https://registry.modelcontextprotocol.io
+      artifacthub.io/operator: "false"
+    apiVersion: v2
+    appVersion: 2.1.0
+    created: "2026-12-25T12:38:08.827977685Z"
+    description: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2
+      — stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI, Claude,
+      Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%.
+    digest: 58788d204df89f880bc684c85821549415c7c3826474148f0b2558d846d9095c
+    home: https://github.com/Prannesshkva/ael
+    keywords:
+    - ai
+    - llm
+    - inference
+    - context-compression
+    - isom-r2
+    - frontier-accelerator
+    - vllm
+    - ollama
+    - openai
+    - anthropic
+    - mcp
+    maintainers:
+    - name: Prannessh K. V. A.
+      url: https://github.com/Prannesshkva
+    name: ael
+    sources:
+    - https://github.com/Prannesshkva/ael
+    type: application
+    urls:
+    - https://prannesshkva.github.io/ael/ael-2.1.0.tgz
+    version: 2.1.0
+  - annotations:
+      artifacthub.io/category: ai-machine-learning
+      artifacthub.io/images: |
+        - name: ael
           image: ghcr.io/prannesshkva/ael:2.0.2
         - name: ael-quay
           image: quay.io/prannessh_kva/ael:2.0.2
@@ -19,7 +65,7 @@ entries:
       artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 2.0.2
-    created: "2026-12-25T12:05:41.710030898Z"
+    created: "2026-12-25T12:38:08.827653767Z"
     description: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2
       — stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI, Claude,
       Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%.
@@ -65,7 +111,7 @@ entries:
       artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 2.0.1
-    created: "2026-12-25T12:05:41.709668085Z"
+    created: "2026-12-25T12:38:08.827297804Z"
     description: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2
       — stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI, Claude,
       Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%.
@@ -111,7 +157,7 @@ entries:
       artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 2.0.1
-    created: "2026-12-25T12:05:41.709352964Z"
+    created: "2026-12-25T12:38:08.826992174Z"
     description: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2
       — stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI, Claude,
       Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%.
@@ -157,7 +203,7 @@ entries:
       artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 2.0.0
-    created: "2026-12-25T12:05:41.709080497Z"
+    created: "2026-12-25T12:38:08.826699153Z"
     description: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2
       — stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI, Claude,
       Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%.
@@ -203,7 +249,7 @@ entries:
       artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 2.0.0
-    created: "2026-12-25T12:05:41.708795031Z"
+    created: "2026-12-25T12:38:08.826384308Z"
     description: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2
       — stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI, Claude,
       Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%.
@@ -249,7 +295,7 @@ entries:
       artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 2.0.0
-    created: "2026-12-25T12:05:41.708524049Z"
+    created: "2026-12-25T12:38:08.826047824Z"
     description: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2
       — stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI, Claude,
       Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%.
@@ -277,4 +323,4 @@ entries:
     urls:
     - https://prannesshkva.github.io/ael/ael-2.0.0.tgz
     version: 2.0.0
-generated: "2026-12-25T12:05:41.708000271Z"
+generated: "2026-12-25T12:38:08.825558364Z"
