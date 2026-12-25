@@ -261,6 +261,7 @@ def main() -> None:
     p_serve.add_argument("--host", default=os.environ.get("AEL_HOST", "0.0.0.0"))
     p_serve.add_argument("--port", type=int, default=int(os.environ.get("AEL_PORT", "8000")))
     p_serve.add_argument("--dir", default=None, help="Optional workspace directory to pre-index on startup")
+    p_serve.add_argument("--persist", default=None, help="Optional JSONL journal path to persist `ael_remember` memories across chats & restarts")
     p_serve.add_argument("--provider", default=None, help="Default upstream provider (openai, anthropic, gemini, groq, deepseek, openrouter, ollama, vllm)")
     p_serve.add_argument("--model", default=None, help="Default upstream model name")
 
@@ -272,6 +273,7 @@ def main() -> None:
     # 5. `ael mcp`
     p_mcp = sub.add_parser("mcp", help="Run the stdio Model Context Protocol (MCP) server for Claude/Cursor/VS Code")
     p_mcp.add_argument("--dir", default=None, help="Optional repository path to index at MCP startup")
+    p_mcp.add_argument("--persist", default=None, help="Optional JSONL journal path to persist `ael_remember` memories across restarts")
 
     # 6. `ael info`
     sub.add_parser("info", help="Display Ael ISOM-R2 runtime capabilities & upstream endpoint bindings")
@@ -289,13 +291,19 @@ def main() -> None:
             os.environ["AEL_UPSTREAM_PROVIDER"] = args.provider
         if args.model:
             os.environ["AEL_UPSTREAM_MODEL"] = args.model
+        if args.persist:
+            os.environ["AEL_PERSIST_PATH"] = str(Path(args.persist).resolve())
 
         from ael_engine.proxy import STATE, app
 
         if args.dir:
             print(f"[Ael] Pre-indexing workspace directory: {args.dir} ...", flush=True)
             stats = STATE.manifold.ingest_directory(args.dir, reset=True)
-            print(f"[Ael] Indexed {stats['total_tokens']:,} tokens across {stats['chunks_indexed']:,} chunks in {stats['ingest_seconds']}s!", flush=True)
+            if STATE.manifold.persist_path and STATE.manifold.persist_path.is_file():
+                STATE.manifold.load_journal(STATE.manifold.persist_path)
+            print(f"[Ael] Indexed {STATE.manifold.total_tokens_indexed:,} tokens across {len(STATE.manifold.chunks):,} chunks in {stats['ingest_seconds']}s!", flush=True)
+        elif STATE.manifold.persist_path:
+            print(f"[Ael] Durable memory journal active: {STATE.manifold.persist_path} ({STATE.manifold.total_tokens_indexed:,} tokens loaded)", flush=True)
 
         print("=" * 78, flush=True)
         print(f"  AEL HYBRID FRONTIER ACCELERATOR v{__version__} LIVE ON http://{args.host}:{args.port}", flush=True)
@@ -314,7 +322,7 @@ def main() -> None:
         run_analytical_benchmark(target_tokens=args.tokens, output_json=out_path, verbose=True)
 
     elif args.cmd == "mcp":
-        run_mcp_stdio(initial_dir=args.dir)
+        run_mcp_stdio(initial_dir=args.dir, persist_path=args.persist)
 
     elif args.cmd == "info":
         print(

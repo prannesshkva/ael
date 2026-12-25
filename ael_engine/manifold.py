@@ -46,8 +46,12 @@ _BUILTIN_NAMES_LOWER: Set[str] = {
 } | {"dict", "list", "tuple", "optional", "union", "any", "set", "sequence", "basemodel", "field"}
 
 import numpy as np
-_IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]{2,}")
+_IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]{1,}|[0-9][0-9A-Za-z_.\-]{1,}")
+_TICKET_OR_VER_RE = re.compile(r"\b(?:[A-Za-z]{1,10}-\d{1,6}(?:-\d{1,6})?|v?\d+\.\d+(?:\.\d+)?)\b")
+_CURRENCY_OR_PCT_RE = re.compile(r"[\$€£₹]\d[\d,.]*|\b\d+(?:\.\d+)?%")
 _PATH_REF_RE = re.compile(r"\b(?:[A-Za-z0-9_\-]+/)+[A-Za-z0-9_\-]+\.[A-Za-z0-9]{1,6}\b")
+_MD_HEADING_RE = re.compile(r"^#{1,4}\s+(.+)$", re.MULTILINE)
+_BOLD_KEY_RE = re.compile(r"(?:^|\n)\s*(?:[-*]\s*)?\*\*([A-Za-z0-9][^*\n]{1,48})\*\*\s*:", re.MULTILINE)
 _CAMEL_SPLIT_RE = re.compile(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|[0-9]+")
 _CAMEL_OR_SNAKE_RE = re.compile(
     r"\b(?:"
@@ -75,18 +79,56 @@ _STOPWORDS: Set[str] = {
     "only", "nothing", "else", "true", "false", "none", "self", "init", "args", "kwargs",
     "import", "python", "concise", "standalone", "block", "defining", "shape", "tensor",
     "when", "triggers", "active", "present", "assigned", "versus", "minimum", "maximum",
+    "in", "on", "at", "to", "of", "by", "or", "an", "as", "is", "it", "be", "we", "do", "if", "so", "no",
 }
 
 
+def _light_stem(word: str) -> Optional[str]:
+    """
+    Deterministic, zero-dependency Porter-lite stemmer for everyday English prose inflections
+    (e.g. retry/retries/retried -> ~retri, migrate/migrated/migration -> ~migrat, cache/caching -> ~cach).
+    Prefixed with `~` so morphological stems never collide with exact code identifiers.
+    """
+    if len(word) < 4 or not word.isalpha() or word in _STOPWORDS:
+        return None
+    w = word.lower()
+    if w.endswith("ies") and len(w) >= 5:
+        w = w[:-3] + "y"
+    elif w.endswith(("sses", "xes", "zes", "ches", "shes")):
+        w = w[:-2]
+    elif w.endswith("s") and not w.endswith(("ss", "us", "is")) and len(w) >= 4:
+        w = w[:-1]
+
+    for suf in ("ation", "ition", "ments", "ment"):
+        if w.endswith(suf) and len(w) - len(suf) >= 4:
+            w = w[: -len(suf)]
+            break
+    else:
+        if w.endswith("ing") and len(w) >= 6:
+            w = w[:-3]
+            if len(w) >= 3 and w[-1] == w[-2]:
+                w = w[:-1]
+        elif w.endswith("ed") and not w.endswith("eed") and len(w) >= 5:
+            w = w[:-2]
+            if len(w) >= 3 and w[-1] == w[-2]:
+                w = w[:-1]
+
+    if w.endswith("e") and len(w) >= 5:
+        w = w[:-1]
+    if w.endswith("y") and len(w) >= 4:
+        w = w[:-1] + "i"
+    return f"~{w}" if len(w) >= 3 else None
+
+
 def _decompose_subwords(identifier: str) -> List[str]:
-    """Splits CamelCase, ACRONYMPrefix, and snake_case into lowercase semantic sub-tokens."""
+    """Splits CamelCase, ACRONYMPrefix, snake_case, and version/date strings into semantic sub-tokens."""
     out: List[str] = []
     for part in identifier.replace("/", "_").replace(".", "_").replace("-", "_").split("_"):
         if not part:
             continue
         for sub in _CAMEL_SPLIT_RE.findall(part):
             low = sub.lower()
-            if len(low) >= 3 and low not in _STOPWORDS:
+            if (len(low) >= 3 or (len(low) == 2 and low.isdigit())) and low not in _STOPWORDS:
                 out.append(low)
     return out
 
@@ -254,11 +296,12 @@ class DualTierISOMR2Manifold:
         self,
         chunk_tokens: int = 2048,
         micro_window_tokens: int = 1536,
-        default_top_k: int = 2,
+        default_top_k: int = 3,
         manifold_dim: int = 16,
         max_context_tokens: int = 10_485_760,
         neural_model: Any = None,
         neural_tokenizer: Any = None,
+        persist_path: Optional[Path | str] = None,
     ) -> None:
         self.chunk_tokens = chunk_tokens
         self.chunk_chars = int(chunk_tokens * 3.6)
@@ -272,12 +315,18 @@ class DualTierISOMR2Manifold:
         self.neural_tokenizer = neural_tokenizer
 
         self.chunks: List[IndexedChunk] = []
+        self._chunk_digests: Set[str] = set()
+        self._memory_digests: Set[str] = set()
+        self.exclude_shared_base: bool = False
         self.doc_freq: Counter = Counter()
         self.def_to_chunks: Dict[str, List[int]] = {}
         self.total_tokens_indexed: int = 0
         self.last_ingest_seconds: float = 0.0
         self.last_cache_hits: int = 0
         self.last_cache_misses: int = 0
+        self.persist_path: Optional[Path] = Path(persist_path).resolve() if persist_path else None
+        if self.persist_path and self.persist_path.is_file():
+            self.load_journal(self.persist_path)
 
     @property
     def active_tier(self) -> str:
@@ -305,18 +354,36 @@ class DualTierISOMR2Manifold:
             return []
         target = self.chunk_chars
         n = len(text)
+        if n <= target:
+            return [(text, source_label)]
+        overlap = min(1000, target // 7)
         out: List[Tuple[str, str]] = []
         pos = 0
         while pos < n:
             end = min(n, pos + target)
             if end < n:
-                nl = text.rfind("\n", pos + (target // 2), end)
-                if nl != -1:
-                    end = nl + 1
+                search_lo = pos + (target // 2)
+                # Prefer splitting before a top-level class/function or Markdown heading so headers stay with bodies
+                best_boundary = -1
+                for marker in ("\nclass ", "\ndef ", "\nasync def ", "\n## ", "\n# "):
+                    idx = text.rfind(marker, search_lo, end)
+                    if idx > best_boundary:
+                        best_boundary = idx
+                if best_boundary != -1:
+                    end = best_boundary + 1
+                else:
+                    nl = text.rfind("\n", search_lo, end)
+                    if nl != -1:
+                        end = nl + 1
             piece = text[pos:end]
             if piece:
                 out.append((piece, source_label))
-            pos = end
+            if end >= n:
+                break
+            # Overlap seam by ~250 tokens aligned to a line boundary so boundary spans are never orphaned
+            raw_next = max(pos + (target // 3), end - overlap)
+            nl_next = text.find("\n", raw_next, end)
+            pos = (nl_next + 1) if nl_next != -1 and (nl_next + 1) < end else end
         return out
 
     def _analyze_chunk_text(
@@ -334,11 +401,26 @@ class DualTierISOMR2Manifold:
             low = tok.lower()
             if low not in _STOPWORDS:
                 counts[low] += 1
-            # Also index CamelCase / snake_case constituent sub-tokens so plain-English queries match CamelCase code!
-            if "_" in tok or (not tok.islower() and not tok.isupper()):
+                stem = _light_stem(low)
+                if stem:
+                    counts[stem] += 1
+            # Decompose CamelCase, snake_case, and hyphenated/dotted numbers/dates (`2026-12-25`, `v2.3.0`)
+            if "_" in tok or "-" in tok or "." in tok or (not tok.islower() and not tok.isupper()):
                 for sub in _decompose_subwords(tok):
                     if sub != low:
                         counts[sub] += 1
+                        sub_stem = _light_stem(sub)
+                        if sub_stem:
+                            counts[sub_stem] += 1
+
+        for tv in _TICKET_OR_VER_RE.findall(text):
+            tv_low = tv.lower()
+            counts[tv_low] += 2
+            if tv_low.startswith("v") and tv_low[1:2].isdigit():
+                counts[tv_low[1:]] += 1
+
+        for cp in _CURRENCY_OR_PCT_RE.findall(text):
+            counts[cp.lower().replace(",", "")] += 2
 
         # Index path segments from `source_label` (e.g. `cloudops-finops-agent/canary.py`)
         if source_label:
@@ -362,6 +444,14 @@ class DualTierISOMR2Manifold:
             for sub in _decompose_subwords(Path(source_label).stem):
                 def_subwords.add(sub)
 
+        # Index Markdown headings & bold PRD/decision labels (`## Auth Spec`, `**Decision**:`) for everyday prose!
+        for hm in _MD_HEADING_RE.finditer(text):
+            for sub in _decompose_subwords(hm.group(1)):
+                def_subwords.add(sub)
+        for bm in _BOLD_KEY_RE.finditer(text):
+            for sub in _decompose_subwords(bm.group(1)):
+                def_subwords.add(sub)
+
         base_vec = self._spectral_feature_hash(counts)
         est_toks = estimate_token_count(text)
         self.radix_cache.put(digest, counts, defs, defs_lower, def_subwords, base_vec, est_toks)
@@ -378,6 +468,8 @@ class DualTierISOMR2Manifold:
 
         if reset:
             self.chunks.clear()
+            self._chunk_digests.clear()
+            self._memory_digests.clear()
             self.doc_freq.clear()
             self.def_to_chunks.clear()
             self.total_tokens_indexed = 0
@@ -387,13 +479,15 @@ class DualTierISOMR2Manifold:
             raw_pieces.extend(self._split_into_chunks(content, source_label=label))
 
         token_cursor = self.total_tokens_indexed
-        start_id = len(self.chunks)
 
-        for idx, (piece, label) in enumerate(raw_pieces):
-            chunk_id = start_id + idx
+        for piece, label in raw_pieces:
             counts, defs, defs_lower, def_subs, base_vec, est_toks, digest = self._analyze_chunk_text(
                 piece, source_label=label
             )
+            if not reset and digest in self._chunk_digests:
+                continue
+            chunk_id = len(self.chunks)
+            self._chunk_digests.add(digest)
             transported_vec = self.manifold.encode_position(base_vec, token_cursor)
             norm_label = label.replace("\\", "/").lower()
 
@@ -437,6 +531,95 @@ class DualTierISOMR2Manifold:
 
     def ingest(self, text: str, source_label: str = "inline_stream", reset: bool = True) -> Dict[str, Any]:
         return self.ingest_documents([(source_label, text)], reset=reset)
+
+    def remember(
+        self,
+        content: str,
+        topic: str = "general",
+        kind: str = "decision",
+        timestamp: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """
+        Appends an everyday conversation memory, product decision, PRD spec, bug root-cause,
+        or note incrementally into the manifold (with optional zero-migration JSONL journaling).
+        """
+        clean_content = content.strip()
+        if not clean_content:
+            raise ValueError("Memory content must not be empty.")
+        ts = timestamp or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        safe_topic = re.sub(r"[^A-Za-z0-9_.\-/ ]+", "", topic).strip() or "general"
+        safe_kind = re.sub(r"[^A-Za-z0-9_\-]+", "", kind).strip() or "note"
+        label = f"memory/{safe_kind}/{safe_topic.replace(' ', '_')}"
+        mem_digest = hashlib.sha256(f"{label}\0{clean_content}".encode("utf-8", errors="ignore")).hexdigest()
+        if mem_digest in self._memory_digests:
+            return {
+                "chunks_indexed": len(self.chunks),
+                "total_tokens": self.total_tokens_indexed,
+                "ingest_seconds": 0.0,
+                "throughput_tokens_per_sec": 0.0,
+                "radix_cache_hits": 0,
+                "radix_cache_misses": 0,
+                "tier": self.active_tier,
+                "memory_label": label,
+                "timestamp": ts,
+                "new_chunks_added": 0,
+                "deduplicated": True,
+                "persisted": False,
+            }
+
+        formatted = f"## [{safe_kind.upper()}] {safe_topic} ({ts})\n{clean_content}\n"
+        before_chunks = len(self.chunks)
+        stats = self.ingest_documents([(label, formatted)], reset=False)
+        added = len(self.chunks) - before_chunks
+        if added > 0:
+            self._memory_digests.add(mem_digest)
+
+        if added > 0 and self.persist_path is not None:
+            import json as _json
+            self.persist_path.parent.mkdir(parents=True, exist_ok=True)
+            record = {"ts": ts, "topic": safe_topic, "kind": safe_kind, "label": label, "text": formatted}
+            with self.persist_path.open("a", encoding="utf-8") as fh:
+                fh.write(_json.dumps(record, ensure_ascii=False) + "\n")
+
+        return {
+            **stats,
+            "memory_label": label,
+            "timestamp": ts,
+            "new_chunks_added": added,
+            "deduplicated": (added == 0),
+            "persisted": bool(added > 0 and self.persist_path is not None),
+        }
+
+    def load_journal(self, journal_path: Path | str) -> Dict[str, Any]:
+        """Replays an append-only JSONL memory journal into the live ISOM-R2 manifold (zero schema migration)."""
+        import json as _json
+        p = Path(journal_path).resolve()
+        if not p.is_file():
+            return {"loaded_records": 0, "total_tokens": self.total_tokens_indexed}
+        docs: List[Tuple[str, str]] = []
+        with p.open("r", encoding="utf-8", errors="ignore") as fh:
+            for raw_ln in fh:
+                ln = raw_ln.strip()
+                if not ln:
+                    continue
+                try:
+                    rec = _json.loads(ln)
+                    txt = str(rec.get("text") or "")
+                    lbl = str(rec.get("label") or "memory/journal")
+                    if txt.strip():
+                        docs.append((lbl, txt))
+                        body_lines = txt.strip().splitlines()
+                        raw_body = "\n".join(body_lines[1:]).strip() if len(body_lines) > 1 and body_lines[0].startswith("## [") else txt.strip()
+                        if raw_body:
+                            self._memory_digests.add(
+                                hashlib.sha256(f"{lbl}\0{raw_body}".encode("utf-8", errors="ignore")).hexdigest()
+                            )
+                except ValueError:
+                    continue
+        if not docs:
+            return {"loaded_records": 0, "total_tokens": self.total_tokens_indexed}
+        stats = self.ingest_documents(docs, reset=False)
+        return {"loaded_records": len(docs), **stats}
 
     def ingest_directory(
         self,
@@ -506,10 +689,25 @@ class DualTierISOMR2Manifold:
             low = tok.lower()
             if low not in _STOPWORDS:
                 all_terms.append(low)
-            if "_" in tok or (not tok.islower() and not tok.isupper()):
+                stem = _light_stem(low)
+                if stem:
+                    all_terms.append(stem)
+            if "_" in tok or "-" in tok or "." in tok or (not tok.islower() and not tok.isupper()):
                 for sub in _decompose_subwords(tok):
                     if sub != low:
                         all_terms.append(sub)
+                        sub_stem = _light_stem(sub)
+                        if sub_stem:
+                            all_terms.append(sub_stem)
+
+        for tv in _TICKET_OR_VER_RE.findall(query):
+            tv_low = tv.lower()
+            all_terms.append(tv_low)
+            if tv_low.startswith("v") and tv_low[1:2].isdigit():
+                all_terms.append(tv_low[1:])
+
+        for cp in _CURRENCY_OR_PCT_RE.findall(query):
+            all_terms.append(cp.lower().replace(",", ""))
 
         return explicit_paths, priority, all_terms
 
@@ -546,11 +744,17 @@ class DualTierISOMR2Manifold:
             low_ln = ln.lower()
             stripped = low_ln.lstrip()
             sc = 0.0
-            is_def_line = stripped.startswith(("class ", "def ", "async def ", "struct ", "fn ", "func "))
+            is_def_line = stripped.startswith(("class ", "def ", "async def ", "struct ", "fn ", "func ", "export "))
+            is_heading_or_decision = stripped.startswith(("#", "- **", "* **", "**", "decision:", "owner:", "status:"))
             is_logic_line = stripped.startswith(("if ", "elif ", "return ")) or ("=" in stripped and not stripped.startswith(("#", '"', "'")))
-            mult = 3.2 if is_def_line else (1.9 if is_logic_line else 0.8)
+            mult = 3.2 if is_def_line else (2.4 if is_heading_or_decision else (1.9 if is_logic_line else 1.2))
             for s in sym_lows:
-                if s in low_ln:
+                if s.startswith("~"):
+                    root = s[1:]
+                    matched_line = (root in low_ln) or (root.endswith("i") and (root[:-1] + "y") in low_ln)
+                    if matched_line:
+                        sc += 0.55 * idf.get(s, 2.0) * mult
+                elif s in low_ln:
                     w = idf.get(s, 3.0)
                     sc += w * mult
             line_scores[idx] = sc
@@ -678,11 +882,12 @@ class DualTierISOMR2Manifold:
                 tf = chunk.term_counts.get(term, 0)
                 if tf > 0:
                     w_idf = idf_map.get(term, 1.0)
+                    stem_scale = 0.55 if term.startswith("~") else 1.0
                     # Quadratic IDF emphasis so rare domain terms ("aurelio", "finops", "canary", "qubo")
                     # decisively outrank generic stdlib words ("length", "value", "error", "string")
                     tf_norm = (tf * 2.2) / (tf + 1.2)
-                    score += (w_idf ** 1.6) * tf_norm * (1.0 + 0.15 * min(q_tf, 3))
-                    if term in chunk.def_subwords:
+                    score += stem_scale * (w_idf ** 1.6) * tf_norm * (1.0 + 0.15 * min(q_tf, 3))
+                    if not term.startswith("~") and term in chunk.def_subwords:
                         matched_def_subwords += 1
                         score += 3.5 * w_idf
 
@@ -719,7 +924,9 @@ class DualTierISOMR2Manifold:
                         entity_best_chunk[ent] = (cid, combined_ent_score)
 
             dense_sim = float(np.dot(chunk.manifold_vec, q_manifold_vec))
-            score += 0.35 * max(0.0, dense_sim)
+            # Tiny chronological tie-breaker (1e-4) prefers newer decisions only when lexical scores tie
+            recency_tiebreak = 1e-4 * (float(cid) / float(max(1, n_chunks))) if score > 0.0 else 0.0
+            score += 0.35 * max(0.0, dense_sim) + recency_tiebreak
             base_scores[cid] = score
 
         selected_ids: List[int] = []
@@ -772,9 +979,10 @@ class DualTierISOMR2Manifold:
                     for qt in unique_q_terms:
                         tf = ch.term_counts.get(qt, 0)
                         if tf > 0:
-                            w_idf = idf_map.get(qt, 1.0) ** 1.8
+                            stem_scale = 0.55 if qt.startswith("~") else 1.0
+                            w_idf = stem_scale * (idf_map.get(qt, 1.0) ** 1.8)
                             if qt not in covered_terms:
-                                cov_gain += w_idf * (2.5 if qt in ch.def_subwords else 1.5)
+                                cov_gain += w_idf * (2.5 if (not qt.startswith("~") and qt in ch.def_subwords) else 1.5)
                                 uncovered_hits += 1
                             else:
                                 cov_gain += 0.12 * w_idf

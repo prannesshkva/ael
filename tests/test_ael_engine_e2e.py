@@ -353,10 +353,131 @@ def run_all_tests() -> None:
     assert claude_plugin["version"] == ael_ver
     assert claude_mkt["version"] == ael_ver and claude_mkt["plugins"][0]["version"] == ael_ver
     assert mcp_manifest["version"] == ael_ver
-    print(f"[PASS 8/8] 1-Command CLI (`ael chat`, `ael claude`), Anthropic SSE bridge & v{ael_ver} manifest sync verified.")
+    print(f"[PASS 8/9] 1-Command CLI (`ael chat`, `ael claude`), Anthropic SSE bridge & v{ael_ver} manifest sync verified.")
+
+    # 9. Everyday Memory (`ael_remember`), JSONL Persistence, Inflected Prose/Numbers, Combined View & SSRF Guard
+    import tempfile
+    from ael_engine.sources import validate_public_https_url
+
+    # 9a. SSRF protection blocks non-HTTPS, localhost, loopback, cloud metadata, and RFC1918 private IPs
+    for blocked_url in (
+        "http://example.com/spec.md",
+        "https://localhost:8000/secret",
+        "https://127.0.0.1/admin",
+        "https://169.254.169.254/latest/meta-data/",
+        "https://10.0.0.5/internal",
+        "https://192.168.1.10/config",
+    ):
+        caught = False
+        try:
+            validate_public_https_url(blocked_url)
+        except (PermissionError, ValueError):
+            caught = True
+        assert caught, f"SSRF guard failed to block `{blocked_url}`!"
+
+    # 9b. `ael_remember` deduplication + zero-migration JSONL journal persistence across engine restart
+    with tempfile.TemporaryDirectory() as tmpdir:
+        journal_file = Path(tmpdir) / "everyday_memory.jsonl"
+        m_day1 = DualTierISOMR2Manifold(persist_path=journal_file)
+        r1 = m_day1.remember(
+            "ADR-42: Enterprise Pro tier priced at $499/month on port 8788 launching 2026-12-18; billing webhook must retry 5 times.",
+            topic="pricing-and-webhooks",
+            kind="decision",
+            timestamp="2026-12-10T09:00:00Z",
+        )
+        assert r1["new_chunks_added"] == 1 and r1["persisted"] is True
+        # Duplicate call at a different timestamp must deduplicate cleanly
+        r_dup = m_day1.remember(
+            "ADR-42: Enterprise Pro tier priced at $499/month on port 8788 launching 2026-12-18; billing webhook must retry 5 times.",
+            topic="pricing-and-webhooks",
+            kind="decision",
+            timestamp="2026-12-11T14:30:00Z",
+        )
+        assert r_dup["deduplicated"] is True and r_dup["new_chunks_added"] == 0
+
+        m_day1.remember(
+            "INC-19 root cause: PgBouncer exhausted 400 connections in v2.3.0; switched pool_mode to transaction.",
+            topic="db-incident",
+            kind="bug",
+            timestamp="2026-12-12T11:15:00Z",
+        )
+
+        # Cold restart into a brand-new manifold pointing at the same JSONL journal (zero migration!)
+        m_restarted = DualTierISOMR2Manifold(persist_path=journal_file)
+        assert len(m_restarted.chunks) == 2
+
+        # Inflected plain-English + date/price/ticket/version retrieval (`retries` -> `retry`, `$499`, `ADR-42`, `v2.3.0`)
+        q_prose = m_restarted.retrieve("How many webhook retries were decided in ADR-42 and what is the $499 launch date?")
+        assert "499" in q_prose.assembled_context and "2026-12-18" in q_prose.assembled_context and "retry 5 times" in q_prose.assembled_context
+
+        q_ver = m_restarted.retrieve("What caused INC-19 in v2.3.0?")
+        assert "PgBouncer" in q_ver.assembled_context and "transaction" in q_ver.assembled_context
+
+    # 9c. Combined `base_manifold + session_manifold` unified-IDF multi-hop retrieval over `/mcp`
+    STATE.manifold.ingest("class SharedTeamKernel:\n    TEAM_EPOCH = 424242\n", source_label="team_repo/kernel.py", reset=True)
+    init_dave = client.post(
+        "/mcp",
+        json={
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "dave", "version": "1.0"}},
+        },
+    )
+    sid_dave = init_dave.headers["mcp-session-id"]
+    rem_dave = client.post(
+        "/mcp",
+        headers={"Mcp-Session-Id": sid_dave},
+        json={
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+                "name": "ael_remember",
+                "arguments": {
+                    "content": "Product rollout deadline for cutoff_quota_9182 is 2027-01-20.",
+                    "topic": "q1-rollout",
+                    "kind": "decision",
+                },
+            },
+        },
+    ).json()["result"]
+    assert rem_dave["isError"] is False
+
+    # Dave can retrieve BOTH his remembered chat decision AND `SharedTeamKernel` from `STATE.manifold` in 1 query!
+    dave_combo = client.post(
+        "/mcp",
+        headers={"Mcp-Session-Id": sid_dave},
+        json={
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+                "name": "ael_retrieve_salient_windows",
+                "arguments": {"query": "Combine SharedTeamKernel with the cutoff_quota_9182 rollout deadline", "top_k": 3},
+            },
+        },
+    ).json()["result"]["content"][0]["text"]
+    assert "424242" in dave_combo and "2027-01-20" in dave_combo, f"Combined base+session retrieval missed a hop: {dave_combo}"
+
+    # Meanwhile, a separate session Eve CANNOT see Dave's private `cutoff_quota_9182` decision!
+    eve_probe = client.post(
+        "/mcp",
+        json={
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {
+                "name": "ael_retrieve_salient_windows",
+                "arguments": {"query": "cutoff_quota_9182 rollout deadline"},
+            },
+        },
+    ).json()["result"]["content"][0]["text"]
+    assert "cutoff_quota_9182" not in eve_probe and "2027-01-20" not in eve_probe, "Private session memory leaked to Eve!"
+    print("[PASS 9/9] Everyday memory (`ael_remember`), JSONL persistence, inflected prose/numbers, combined view & SSRF guard verified.")
 
     print("=" * 78)
-    print("  ALL 8 E2E VERIFICATION SUITES PASSED GREEN!")
+    print("  ALL 9 E2E VERIFICATION SUITES PASSED GREEN!")
     print("=" * 78)
 
 

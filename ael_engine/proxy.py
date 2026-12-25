@@ -34,6 +34,7 @@ from pydantic import BaseModel, Field
 from ael_engine import __version__
 from ael_engine.manifold import DualTierISOMR2Manifold, ManifoldRetrievalResult, estimate_token_count
 from ael_engine.mcp_server import McpSessionPool, handle_mcp_request
+from ael_engine.sources import ingest_remote_source
 from ael_engine.providers import (
     dispatch_chat_completion,
     resolve_upstream_target,
@@ -68,12 +69,13 @@ class EngineState:
         self.manifold = DualTierISOMR2Manifold(
             chunk_tokens=int(os.environ.get("AEL_CHUNK_TOKENS", "2048")),
             micro_window_tokens=int(os.environ.get("AEL_MICRO_WINDOW_TOKENS", "1536")),
-            default_top_k=int(os.environ.get("AEL_TOP_K", "2")),
+            default_top_k=int(os.environ.get("AEL_TOP_K", "3")),
+            persist_path=os.environ.get("AEL_PERSIST_PATH") or None,
         )
         self.inline_manifold = DualTierISOMR2Manifold(
             chunk_tokens=int(os.environ.get("AEL_CHUNK_TOKENS", "2048")),
             micro_window_tokens=int(os.environ.get("AEL_MICRO_WINDOW_TOKENS", "1536")),
-            default_top_k=int(os.environ.get("AEL_TOP_K", "2")),
+            default_top_k=int(os.environ.get("AEL_TOP_K", "3")),
         )
         # Share the O(1) SHA-256 Radix Delta Cache across workspace & inline turns!
         self.inline_manifold.radix_cache = self.manifold.radix_cache
@@ -84,6 +86,7 @@ class EngineState:
             max_sessions=int(os.environ.get("AEL_MCP_MAX_SESSIONS", "128")),
             ttl_seconds=int(os.environ.get("AEL_MCP_SESSION_TTL_SEC", "3600")),
             shared_radix_cache=self.manifold.radix_cache,
+            persist_dir=os.environ.get("AEL_PERSIST_DIR") or None,
         )
         self.allowed_workspace_root = os.environ.get("AEL_ALLOWED_WORKSPACE_ROOT", "/workspace")
         self.gateway_api_key = (os.environ.get("AEL_GATEWAY_API_KEY") or "").strip()
@@ -110,6 +113,18 @@ class IngestTextRequest(BaseModel):
 class IngestDirRequest(BaseModel):
     directory: str
     reset: Optional[bool] = True
+
+
+class RememberRequest(BaseModel):
+    content: str
+    topic: Optional[str] = "general"
+    kind: Optional[str] = "decision"
+
+
+class IngestSourceRequest(BaseModel):
+    source: str
+    ref: Optional[str] = None
+    reset: Optional[bool] = False
 
 
 class RetrieveRequest(BaseModel):
@@ -374,6 +389,36 @@ async def ingest_dir_endpoint(req: IngestDirRequest):
     if not os.path.isdir(req.directory):
         raise HTTPException(status_code=400, detail=f"Directory not found: {req.directory}")
     return STATE.manifold.ingest_directory(req.directory, reset=bool(req.reset))
+
+
+@app.post("/v1/ael/remember")
+async def remember_endpoint(req: RememberRequest):
+    try:
+        return STATE.manifold.remember(
+            content=req.content,
+            topic=req.topic or "general",
+            kind=req.kind or "decision",
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/v1/ael/ingest-source")
+async def ingest_source_endpoint(req: IngestSourceRequest):
+    try:
+        source_kind, docs = ingest_remote_source(
+            source=req.source,
+            ref=req.ref,
+            github_token=os.environ.get("GITHUB_TOKEN") or None,
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    stats = STATE.manifold.ingest_documents(docs, reset=bool(req.reset))
+    stats["source_kind"] = source_kind
+    stats["documents_fetched"] = len(docs)
+    return stats
 
 
 @app.post("/v1/ael/retrieve")

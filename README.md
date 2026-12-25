@@ -113,12 +113,18 @@ for chunk in resp:
 *Remote `POST /mcp` (Streamable-HTTP) provides automatic per-session `Mcp-Session-Id` manifold isolation, realpath `/workspace` directory sandboxing, and zero-migration fallback to the shared team workspace.*
 
 ### 4. Claude Code Plugin, Marketplace & Agent Skill (`/plugin install`)
-Install **Ael** directly inside **Claude Code** with its bundled ISOM-R2 MCP server, skill (`ael-isom-r2`), and slash commands (`/ael:index`, `/ael:retrieve`, `/ael:stats`):
+Install **Ael** directly inside **Claude Code** with its bundled ISOM-R2 MCP server, skill (`ael-isom-r2`), and slash commands (`/ael:remember`, `/ael:ingest`, `/ael:retrieve`, `/ael:index`, `/ael:stats`):
 ```text
 /plugin marketplace add prannesshkva/ael
 /plugin install ael@ael-marketplace
 ```
 Or install the standalone skill via `npx skills add prannesshkva/ael`.
+
+### 5. Everyday Product Memory & Live URL / GitHub Repo Streaming (`v2.3.0`)
+Beyond static local monorepos, Ael acts as continuous, zero-migration working memory across everyday chat, PRDs, ADRs, incident postmortems, live documentation URLs, and remote GitHub repositories:
+- **`ael_remember` (+ `--persist memory.jsonl`):** Incrementally records product decisions, pricing/SLA commitments, API contracts, and bug root-causes with automatic content deduplication and append-only JSONL persistence across sessions and restarts.
+- **`ael_ingest_source` (`reset: false`):** Streams any public `https://...` spec/doc URL or GitHub repository (`owner/repo` or `https://github.com/owner/repo`) directly into RAM with DNS/IP SSRF protection and zero local `git` cloning.
+- **Unbiased `894,712`-Token Everyday Evaluation ([`benchmarks/verify_everyday_unbiased.py`](benchmarks/verify_everyday_unbiased.py)):** Across `309` SHA-256-deduplicated real files (`8` projects: `.py`, `.tsx`, `.ts`, `.md`, `.yaml`, `.toml`, `.js`, zero synthetic padding) + multi-day chat revisions + PRDs/ADRs/postmortems + live streamed GitHub/HTTPS sources, Ael achieved **`9/9` (`100%`, `24/24` exact facts) in `4.3–10.7 ms` (`99.52%–99.76%` token reduction)**. *(Architectural boundary note: Tier-1 CPU spectral/lexical+AST retrieval requires at least morphological stem, numeric, or symbol overlap; pure zero-keyword-overlap paraphrases require attaching a Tier-2 neural embedding model.)*
 
 ---
 

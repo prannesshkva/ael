@@ -1,22 +1,28 @@
 ---
 name: ael-isom-r2
-description: Index and retrieve exact multi-hop architectural code/document slices across massive 500K-10M+ token monorepos in bounded RAM (<200 MB) using the Ael ISOM-R2 MCP tools instead of reading entire repositories into the prompt window.
+description: Use Ael ISOM-R2 MCP tools automatically as persistent working memory and long-context retrieval across everyday chat, product specs/PRDs, architecture decisions, live documentation URLs, GitHub repositories, and multi-million-token codebases.
 ---
 
-# Ael ISOM-R2 Long-Context & Monorepo Acceleration Skill
+# Ael ISOM-R2 — Everyday Product Memory & Long-Context Runtime Skill
 
-Use **Ael (`ael_*` MCP tools)** whenever working on a large repository, multi-service monorepo, or large technical/log bundle where scanning or reading raw files would consume tens of thousands of prompt tokens.
+Treat **Ael (`ael_*` MCP tools)** as your continuous, zero-migration working memory across everyday conversations, product development, documentation, and repositories — not only static monorepos.
 
-## Core Workflow
+## Automatic Everyday Workflow
 
-1. **Check or Initialize the Manifold Index:**
-   - Call `ael_manifold_stats` first to see if the current workspace is already indexed (`total_tokens_indexed > 0`).
-   - If `total_tokens_indexed == 0` (or after major file edits), call `ael_ingest_directory` with the repository root path (`reset: true`). Thanks to Ael's $\mathcal{O}(1)$ SHA-256 Radix delta cache, incremental re-indexing reuses unchanged chunks in milliseconds.
-   - For ad-hoc pasted logs, stack traces, or large text dumps, call `ael_ingest_text`.
+1. **Retrieve Context Before Answering (`ael_retrieve_salient_windows`):**
+   - Whenever a prompt references prior product decisions, PRDs, specs, pricing/dates/SLAs, ticket IDs, bug root-causes, API contracts, indexed URLs, or codebase architecture, call `ael_retrieve_salient_windows` (`top_k: 3`) with the specific terms, symbols, dates, or subsystem names.
+   - Ground your answer strictly in the verbatim anchor windows returned (never guess or pad unverified details).
 
-2. **Multi-Hop Architectural Retrieval (99.8%–99.96% Token Savings):**
-   - Call `ael_retrieve_salient_windows` with a rich query naming the target symbols, classes, constants, or plain-English subsystems you need to trace across modules (default `top_k: 3`).
-   - Ael's $\text{SO}(16)$ Cayley Lie-manifold + submodular IDF-coverage MMR returns **only the exact 1,536-token executable anchor windows** across distant files — preserving 100% verbatim code fidelity while saving ~99.9% of context window tokens.
+2. **Remember Decisions & Specs Automatically (`ael_remember`):**
+   - Whenever a key product decision, architecture choice, API schema, pricing/timeline commitment, or bug root-cause is established in chat, proactively call `ael_remember` with:
+     - `content`: concise verbatim summary including exact numbers, dates, ports, or identifiers
+     - `topic`: short slug (e.g. `pricing-tiers`, `auth-session`, `q1-roadmap`)
+     - `kind`: `"decision"`, `"spec"`, `"bug"`, `"note"`, or `"chat"`
+   - `ael_remember` appends incrementally without overwriting existing repo or URL context and automatically deduplicates repeated notes.
 
-3. **Targeted Follow-Up Edits:**
-   - Use the exact file paths (`# FILE: ...`) and line context returned by `ael_retrieve_salient_windows` to make surgical edits without reading unrelated modules.
+3. **Ingest Live URLs & GitHub Repositories On-Demand (`ael_ingest_source`):**
+   - Whenever the user shares a public `https://...` documentation link, RFC/spec URL, raw file URL, or GitHub repository (`owner/repo` or `https://github.com/owner/repo`), call `ael_ingest_source` (`reset: false` by default so prior memories stay intact) and then query it via `ael_retrieve_salient_windows`.
+
+4. **Ingest Pasted Docs, Transcripts, or Local Workspaces (`ael_ingest_text` / `ael_ingest_directory`):**
+   - For large pasted PRDs, meeting notes, or log dumps, call `ael_ingest_text` (`reset: false`).
+   - On local stdio/sandboxed workspaces, use `ael_ingest_directory` to index or refresh local directories via Ael's $\mathcal{O}(1)$ SHA-256 Radix delta cache.
