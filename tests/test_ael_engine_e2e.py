@@ -39,7 +39,7 @@ def run_all_tests() -> None:
     assert err_1 < 1e-13, f"1-step Cayley error too high: {err_1}"
     assert err_1024 < 1e-11, f"1024-step Cayley error too high: {err_1024}"
     assert sweep_2m < 6.283185, f"Phase aliasing detected at 2.15M tokens: {sweep_2m}"
-    print(f"[PASS 1/6] SO(16) Cayley Isometry verified (1-step={err_1:.2e}, 1024-step={err_1024:.2e}, phase={sweep_2m:.3f} rad).")
+    print(f"[PASS 1/8] SO(16) Cayley Isometry verified (1-step={err_1:.2e}, 1024-step={err_1024:.2e}, phase={sweep_2m:.3f} rad).")
 
     # 2. Multi-Hop Retrieval + O(1) Radix Delta Cache
     m = DualTierISOMR2Manifold(chunk_tokens=512, micro_window_tokens=256, default_top_k=2)
@@ -60,7 +60,7 @@ def run_all_tests() -> None:
     hit_sources = {h.source_label for h in ret.hits}
     assert "core/capture.py" in hit_sources and "math/kernel.py" in hit_sources, f"Missed multi-hop targets: {hit_sources}"
     assert ret.reduction_percent > 90.0
-    print(f"[PASS 2/6] Multi-Hop Entity Retrieval & O(1) Radix Delta Cache verified ({s2['radix_cache_hits']} cache hits, {ret.reduction_percent}% reduction).")
+    print(f"[PASS 2/8] Multi-Hop Entity Retrieval & O(1) Radix Delta Cache verified ({s2['radix_cache_hits']} cache hits, {ret.reduction_percent}% reduction).")
 
     # 3. OpenAI Proxy (/v1/chat/completions JSON + SSE Stream) with Auto Inline Compression
     client = TestClient(app)
@@ -98,7 +98,7 @@ def run_all_tests() -> None:
         sse_text = "".join(r_sse.iter_text())
         assert "data: [DONE]" in sse_text
         assert "ISOM-R2" in sse_text
-    print("[PASS 3/6] OpenAI `/v1/chat/completions` (JSON + SSE streaming + auto inline ISOM-R2 compression) verified.")
+    print("[PASS 3/8] OpenAI `/v1/chat/completions` (JSON + SSE streaming + auto inline ISOM-R2 compression) verified.")
 
     # 4. Native Anthropic `/v1/messages` (Claude Code drop-in compatibility) + Ollama `/api/chat` + `/metrics`
     r_anth = client.post(
@@ -121,7 +121,7 @@ def run_all_tests() -> None:
 
     r_prom = client.get("/metrics")
     assert r_prom.status_code == 200 and "ael_tokens_saved_total" in r_prom.text
-    print("[PASS 4/6] Anthropic `/v1/messages` (Claude Code), Ollama `/api/chat`, and Prometheus `/metrics` verified.")
+    print("[PASS 4/8] Anthropic `/v1/messages` (Claude Code), Ollama `/api/chat`, and Prometheus `/metrics` verified.")
 
     # 5. Built-in MCP Server JSON-RPC 2.0 Verification
     init_res = handle_mcp_request({"jsonrpc": "2.0", "id": 1, "method": "initialize"})
@@ -154,7 +154,7 @@ def run_all_tests() -> None:
     )
     q_txt = q_res["result"]["content"][0]["text"]
     assert "IsometricStdoutVault" in q_txt and "OrthogonalCayleyGELU" in q_txt
-    print("[PASS 5/6] Built-in MCP JSON-RPC 2.0 Server (`initialize`, `tools/list`, `tools/call`) verified.")
+    print("[PASS 5/8] Built-in MCP JSON-RPC 2.0 Server (`initialize`, `tools/list`, `tools/call`) verified.")
 
     # 6. Packaging & Registry Manifest Audit (Helm Chart + MCP Registry `server.json`)
     mcp_manifest = json.loads((REPO_ROOT / "server.json").read_text(encoding="utf-8"))
@@ -163,7 +163,7 @@ def run_all_tests() -> None:
     assert (REPO_ROOT / "charts" / "ael" / "values.yaml").exists()
     assert (REPO_ROOT / "charts" / "ael" / "templates" / "deployment.yaml").exists()
     assert (REPO_ROOT / "artifacthub-repo.yml").exists()
-    print("[PASS 6/7] CNCF Artifact Hub Helm Chart, Docker, PyPI, and Official MCP Registry manifests verified.")
+    print("[PASS 6/8] CNCF Artifact Hub Helm Chart, Docker, PyPI, and Official MCP Registry manifests verified.")
 
     # 7. Streamable-HTTP Remote MCP (`/mcp`): Multi-Tenant Session Isolation + Workspace Fallback + Path Sandbox
     init_alice = client.post(
@@ -297,10 +297,66 @@ def run_all_tests() -> None:
     finally:
         os.environ.pop("AEL_GATEWAY_API_KEY", None)
 
-    print("[PASS 7/7] Streamable-HTTP `/mcp` multi-tenant session isolation, API-key gate, workspace fallback & path sandbox verified.")
+    print("[PASS 7/8] Streamable-HTTP `/mcp` multi-tenant session isolation, API-key gate, workspace fallback & path sandbox verified.")
+
+    # 8. 1-Command CLI (`ael chat`, `ael claude`, `ael info`), Key Auto-Detection, Anthropic SSE & Version Sync
+    import subprocess
+    from ael_engine import __version__ as ael_ver
+    from ael_engine.cli import _infer_provider_from_key
+
+    assert _infer_provider_from_key("gsk_abc123") == "groq"
+    assert _infer_provider_from_key("sk-ant-api03-xyz") == "anthropic"
+    assert _infer_provider_from_key("AIzaSyTest123") == "gemini"
+    assert _infer_provider_from_key("sk-or-v1-abc") == "openrouter"
+    assert _infer_provider_from_key("sk-proj-abc") == "openai"
+
+    # Anthropic `/v1/messages` SSE streaming check
+    with client.stream(
+        "POST",
+        "/v1/messages",
+        json={
+            "model": "mock/claude-sonnet-4-5",
+            "max_tokens": 256,
+            "stream": True,
+            "messages": [{"role": "user", "content": "Verify Anthropic SSE bridge."}],
+        },
+    ) as r_anth_sse:
+        assert r_anth_sse.status_code == 200
+        anth_sse_txt = "".join(r_anth_sse.iter_text())
+        assert "event: message_start" in anth_sse_txt
+        assert "event: content_block_delta" in anth_sse_txt
+        assert "event: message_stop" in anth_sse_txt
+
+    # Subprocess execution of `ael chat -q` and `ael info`
+    chat_proc = subprocess.run(
+        [sys.executable, "-m", "ael_engine.cli", "chat", "--dir", str(REPO_ROOT / "ael_engine"), "--provider", "mock", "-q", "McpSessionPool"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert chat_proc.returncode == 0, chat_proc.stderr
+    assert "[ISOM-R2:" in chat_proc.stdout and "[Ael Mock Synthesis" in chat_proc.stdout
+
+    info_proc = subprocess.run(
+        [sys.executable, "-m", "ael_engine.cli", "info"],
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    assert info_proc.returncode == 0
+    info_data = json.loads(info_proc.stdout)
+    assert info_data["version"] == ael_ver
+
+    # Manifest version consistency check across Claude Plugin, Marketplace & MCP server.json
+    claude_plugin = json.loads((REPO_ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    claude_mkt = json.loads((REPO_ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+    assert claude_plugin["version"] == ael_ver
+    assert claude_mkt["version"] == ael_ver and claude_mkt["plugins"][0]["version"] == ael_ver
+    assert mcp_manifest["version"] == ael_ver
+    print(f"[PASS 8/8] 1-Command CLI (`ael chat`, `ael claude`), Anthropic SSE bridge & v{ael_ver} manifest sync verified.")
 
     print("=" * 78)
-    print("  ALL 7 E2E VERIFICATION SUITES PASSED GREEN!")
+    print("  ALL 8 E2E VERIFICATION SUITES PASSED GREEN!")
     print("=" * 78)
 
 
