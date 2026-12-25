@@ -1,0 +1,26 @@
+{
+  "name": "ael",
+  "displayName": "Ael — ISOM-R2 Context Accelerator",
+  "version": "2.1.0",
+  "description": "ISOM-R2 Hybrid Frontier Context & API Accelerator — stream and search 2M-10M+ codebase tokens locally in <200 MB RAM with 99.9% prompt-token reduction.",
+  "author": {
+    "name": "Prannessh K. V. A.",
+    "email": "prannesshkva@gmail.com",
+    "url": "https://github.com/prannesshkva"
+  },
+  "homepage": "https://github.com/prannesshkva/ael",
+  "repository": "https://github.com/prannesshkva/ael",
+  "license": "AGPL-3.0-or-later",
+  "keywords": [
+    "context-compression",
+    "long-context",
+    "isom-r2",
+    "code-search",
+    "multi-hop",
+    "mcp",
+    "monorepo"
+  ],
+  "commands": "./commands",
+  "skills": "./skills",
+  "mcpServers": "./.mcp.json"
+}

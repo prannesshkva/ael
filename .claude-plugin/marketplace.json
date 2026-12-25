@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "ael-marketplace",
+  "version": "2.1.0",
+  "description": "Official Claude Code Plugin Marketplace for Ael — ISOM-R2 10M-Token Hybrid Frontier Context & API Accelerator.",
+  "owner": {
+    "name": "Prannessh K. V. A.",
+    "email": "prannesshkva@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "ael",
+      "version": "2.1.0",
+      "description": "Stream and retrieve multi-hop anchor slices across 2M-10M+ codebase tokens locally in <200 MB RAM via ISOM-R2 (99.9% prompt-token reduction).",
+      "author": {
+        "name": "Prannessh K. V. A.",
+        "email": "prannesshkva@gmail.com",
+        "url": "https://github.com/prannesshkva"
+      },
+      "homepage": "https://github.com/prannesshkva/ael",
+      "repository": "https://github.com/prannesshkva/ael",
+      "license": "AGPL-3.0-or-later",
+      "category": "development",
+      "tags": [
+        "context-compression",
+        "long-context",
+        "isom-r2",
+        "code-search",
+        "monorepo",
+        "mcp"
+      ],
+      "source": "./"
+    }
+  ]
+}

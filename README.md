@@ -106,6 +106,14 @@ for chunk in resp:
 ```
 *Remote `POST /mcp` (Streamable-HTTP) provides automatic per-session `Mcp-Session-Id` manifold isolation, realpath `/workspace` directory sandboxing, and zero-migration fallback to the shared team workspace.*
 
+### 4. Claude Code Plugin, Marketplace & Agent Skill (`/plugin install`)
+Install **Ael** directly inside **Claude Code** with its bundled ISOM-R2 MCP server, skill (`ael-isom-r2`), and slash commands (`/ael:index`, `/ael:retrieve`, `/ael:stats`):
+```text
+/plugin marketplace add prannesshkva/ael
+/plugin install ael@ael-marketplace
+```
+Or install the standalone skill via `npx skills add prannesshkva/ael`.
+
 ---
 
 ## Live Third-Party Frontier Verification (`10,511,410` Unmodified Real Tokens on Groq — 3-Split Blind Audit)

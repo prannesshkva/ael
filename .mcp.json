@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "ael": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "ael-engine",
+        "ael",
+        "mcp"
+      ]
+    }
+  }
+}
