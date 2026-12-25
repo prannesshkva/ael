@@ -34,7 +34,13 @@ brew install prannesshkva/tap/ael
 # Or anywhere via PyPI
 pip install ael-engine
 
-# Start the universal OpenAI + Anthropic + Ollama accelerator on port 8000
+# Simplest 1-command interactive codebase chat (auto-detects Groq gsk_ / OpenAI sk- / Claude sk-ant- / Gemini / Ollama)
+ael chat --key YOUR_API_KEY
+
+# Or 1-command Claude Code launcher (zero Claude subscription needed with Groq/Ollama)
+ael claude --key YOUR_API_KEY
+
+# Or start the universal OpenAI + Anthropic + Ollama + Remote MCP gateway on port 8000
 ael serve --port 8000 --dir /path/to/your/monorepo
 
 # Reproduce the 2.14M-token analytical benchmark on your own machine in ~2 seconds
