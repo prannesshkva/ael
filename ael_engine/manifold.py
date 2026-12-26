@@ -208,6 +208,7 @@ class IndexedChunk:
     manifold_vec: np.ndarray
     source_label: str = ""
     source_label_lower: str = ""
+    ingested_at: str = ""
 
 
 @dataclass
@@ -461,10 +462,12 @@ class DualTierISOMR2Manifold:
         self,
         documents: Sequence[Tuple[str, str]],
         reset: bool = True,
+        ingested_at: Optional[str] = None,
     ) -> Dict[str, Any]:
         t0 = time.perf_counter()
         hits_before = self.radix_cache.cache_hits
         misses_before = self.radix_cache.cache_misses
+        stamp = ingested_at or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
         if reset:
             self.chunks.clear()
@@ -504,6 +507,7 @@ class DualTierISOMR2Manifold:
                 manifold_vec=transported_vec,
                 source_label=label,
                 source_label_lower=norm_label,
+                ingested_at=stamp,
             )
             self.chunks.append(chunk)
             token_cursor += est_toks
@@ -571,7 +575,7 @@ class DualTierISOMR2Manifold:
 
         formatted = f"## [{safe_kind.upper()}] {safe_topic} ({ts})\n{clean_content}\n"
         before_chunks = len(self.chunks)
-        stats = self.ingest_documents([(label, formatted)], reset=False)
+        stats = self.ingest_documents([(label, formatted)], reset=False, ingested_at=ts)
         added = len(self.chunks) - before_chunks
         if added > 0:
             self._memory_digests.add(mem_digest)
@@ -593,6 +597,224 @@ class DualTierISOMR2Manifold:
             "already_persisted": False,
             "persisted": bool(added > 0 and self.persist_path is not None),
         }
+
+    def _reassemble_source_text(self, chunks_for_label: Sequence[IndexedChunk]) -> str:
+        """Joins consecutive chunks of the same source label while stripping overlap-seam duplicates."""
+        ordered = sorted(chunks_for_label, key=lambda c: c.chunk_id)
+        if not ordered:
+            return ""
+        merged_lines: List[str] = ordered[0].text.splitlines()
+        for ch in ordered[1:]:
+            nxt_lines = ch.text.splitlines()
+            max_ov = min(len(merged_lines), len(nxt_lines), 80)
+            overlap = 0
+            for k in range(max_ov, 0, -1):
+                if merged_lines[-k:] == nxt_lines[:k]:
+                    overlap = k
+                    break
+            merged_lines.extend(nxt_lines[overlap:])
+        return "\n".join(merged_lines)
+
+    def list_sources(self, limit: int = 50) -> Dict[str, Any]:
+        """
+        Returns live provenance grouped by memory topic, HTTPS URL, or repository/workspace prefix,
+        including exact file/chunk/token counts and UTC ingestion timestamps.
+        """
+        groups: Dict[str, Dict[str, Any]] = {}
+        unique_labels: Set[str] = set()
+        _ts_re = re.compile(r"\((\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\)")
+
+        for ch in self.chunks:
+            lbl = ch.source_label or "inline_stream"
+            low = lbl.replace("\\", "/").lower()
+            unique_labels.add(low)
+            parts = lbl.replace("\\", "/").split("/")
+
+            if low.startswith("memory/"):
+                g_key = lbl
+                g_kind = "memory"
+            elif low.startswith("url/"):
+                g_key = lbl
+                g_kind = "https_url"
+            elif len(parts) >= 3:
+                g_key = f"{parts[0]}/{parts[1]}"
+                g_kind = "repository_or_dir"
+            elif len(parts) == 2:
+                g_key = parts[0]
+                g_kind = "workspace_dir"
+            else:
+                g_key = lbl
+                g_kind = "stream_or_file"
+
+            rec = groups.get(g_key)
+            if rec is None:
+                rec = {
+                    "source": g_key,
+                    "kind": g_kind,
+                    "files": set(),
+                    "chunks": 0,
+                    "tokens": 0,
+                    "latest_ingested_at": "",
+                }
+                groups[g_key] = rec
+            rec["files"].add(low)
+            rec["chunks"] += 1
+            rec["tokens"] += ch.est_tokens
+            ts_val = ch.ingested_at
+            if not ts_val and g_kind == "memory":
+                m_ts = _ts_re.search(ch.text[:160])
+                if m_ts:
+                    ts_val = m_ts.group(1)
+            if ts_val and ts_val > rec["latest_ingested_at"]:
+                rec["latest_ingested_at"] = ts_val
+
+        formatted: List[Dict[str, Any]] = []
+        for rec in groups.values():
+            formatted.append(
+                {
+                    "source": rec["source"],
+                    "kind": rec["kind"],
+                    "files_or_revisions": len(rec["files"]) if rec["kind"] != "memory" else rec["chunks"],
+                    "chunks": rec["chunks"],
+                    "tokens": rec["tokens"],
+                    "latest_ingested_at": rec["latest_ingested_at"] or "session-memory",
+                }
+            )
+        # Memories first (chronological), then largest code/doc sources
+        formatted.sort(
+            key=lambda x: (0 if x["kind"] == "memory" else 1, -x["tokens"], x["source"])
+        )
+        return {
+            "total_tokens_indexed": self.total_tokens_indexed,
+            "total_chunks": len(self.chunks),
+            "unique_entries": len(unique_labels),
+            "source_groups_count": len(formatted),
+            "sources": formatted[: max(1, min(limit, 200))],
+        }
+
+    def read_span(
+        self,
+        source_contains: Optional[str] = None,
+        symbol_or_query: Optional[str] = None,
+        start_line: Optional[int] = None,
+        end_line: Optional[int] = None,
+        context_lines: int = 25,
+        max_matches: int = 3,
+    ) -> Dict[str, Any]:
+        """
+        Surgical verbatim reader over the indexed ISOM-R2 manifold (zero disk I/O).
+        Lets agents inspect a specific missing helper function (e.g. `_is_https_redirect`)
+        or exact 1-indexed line range inside any indexed file in milliseconds.
+        """
+        src_filter = (source_contains or "").replace("\\", "/").strip().lower()
+        sym = (symbol_or_query or "").strip()
+        ctx = max(1, min(int(context_lines), 120))
+        limit_hits = max(1, min(int(max_matches), 6))
+
+        if not src_filter and not sym:
+            raise ValueError("Provide at least `source_contains` or `symbol_or_query`.")
+
+        # Group matching chunks by exact source_label
+        by_label: Dict[str, List[IndexedChunk]] = {}
+        for ch in self.chunks:
+            if src_filter and src_filter not in ch.source_label_lower:
+                continue
+            by_label.setdefault(ch.source_label, []).append(ch)
+
+        if not by_label:
+            return {"matches": [], "note": f"No indexed source matched `{source_contains}`."}
+
+        def_re = (
+            re.compile(rf"^\s*(?:async\s+def|def|class|struct|fn|func|export\s+(?:async\s+)?function)\s+{re.escape(sym)}\b")
+            if sym
+            else None
+        )
+        sym_low = sym.lower()
+        matches: List[Dict[str, Any]] = []
+
+        # Case A: Explicit line range requested on matched source file(s)
+        if start_line is not None or end_line is not None:
+            for lbl in sorted(by_label.keys())[:limit_hits]:
+                full_text = self._reassemble_source_text(by_label[lbl])
+                lines = full_text.splitlines()
+                s_idx = max(0, (int(start_line) - 1) if start_line else 0)
+                e_idx = min(len(lines), int(end_line) if end_line else (s_idx + 120))
+                if e_idx <= s_idx:
+                    e_idx = min(len(lines), s_idx + 120)
+                if e_idx - s_idx > 240:
+                    e_idx = s_idx + 240
+                numbered = "\n".join(f"{i + 1:5d}: {lines[i]}" for i in range(s_idx, e_idx))
+                matches.append(
+                    {
+                        "source": lbl,
+                        "ingested_at": by_label[lbl][-1].ingested_at,
+                        "line_range": [s_idx + 1, e_idx],
+                        "total_lines": len(lines),
+                        "match_type": "line_range",
+                        "content": numbered,
+                    }
+                )
+            return {"matches": matches, "total_matched_sources": len(by_label)}
+
+        # Case B: Exact symbol definition search first, then substring fallback
+        candidates: List[Tuple[int, str, int, int, str]] = []  # (priority, label, hit_line_idx, total_lines, lines_text)
+        for lbl, chs in by_label.items():
+            # Fast pre-filter before reassembling large multi-chunk files
+            if sym and not any(sym_low in c.text.lower() for c in chs):
+                continue
+            full_text = self._reassemble_source_text(chs)
+            lines = full_text.splitlines()
+            if not sym:
+                e_idx = min(len(lines), 120)
+                numbered = "\n".join(f"{i + 1:5d}: {lines[i]}" for i in range(0, e_idx))
+                matches.append(
+                    {
+                        "source": lbl,
+                        "ingested_at": chs[-1].ingested_at,
+                        "line_range": [1, e_idx],
+                        "total_lines": len(lines),
+                        "match_type": "file_head",
+                        "content": numbered,
+                    }
+                )
+                if len(matches) >= limit_hits:
+                    break
+                continue
+
+            found_def_idx = -1
+            found_ref_idx = -1
+            for idx, ln in enumerate(lines):
+                if def_re and def_re.search(ln):
+                    found_def_idx = idx
+                    break
+                if found_ref_idx == -1 and sym_low in ln.lower():
+                    found_ref_idx = idx
+            if found_def_idx != -1:
+                candidates.append((0, lbl, found_def_idx, len(lines), full_text))
+            elif found_ref_idx != -1:
+                candidates.append((1, lbl, found_ref_idx, len(lines), full_text))
+
+        if not sym:
+            return {"matches": matches, "total_matched_sources": len(by_label)}
+
+        candidates.sort(key=lambda item: (item[0], item[1]))
+        for prio, lbl, hit_idx, total_ln, full_text in candidates[:limit_hits]:
+            lines = full_text.splitlines()
+            s_idx = max(0, hit_idx - (5 if prio == 0 else ctx // 2))
+            e_idx = min(total_ln, hit_idx + (ctx * 2 if prio == 0 else ctx))
+            numbered = "\n".join(f"{i + 1:5d}: {lines[i]}" for i in range(s_idx, e_idx))
+            matches.append(
+                {
+                    "source": lbl,
+                    "ingested_at": by_label[lbl][-1].ingested_at,
+                    "line_range": [s_idx + 1, e_idx],
+                    "matched_line": hit_idx + 1,
+                    "total_lines": total_ln,
+                    "match_type": "definition" if prio == 0 else "reference",
+                    "content": numbered,
+                }
+            )
+        return {"matches": matches, "total_matched_sources": len(candidates)}
 
     def load_journal(self, journal_path: Path | str) -> Dict[str, Any]:
         """Replays an append-only JSONL memory journal into the live ISOM-R2 manifold (zero schema migration)."""

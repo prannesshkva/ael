@@ -135,8 +135,39 @@ MCP_TOOLS = [
         },
     },
     {
+        "name": "ael_list_sources",
+        "description": (
+            "Lists exact provenance for all indexed GitHub repositories, HTTPS URLs, workspace directories, "
+            "and persistent `memory/*` decision/spec/bug records, including file counts, token counts, and UTC timestamps."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "limit": {"type": "integer", "description": "Maximum source groups to return (default 50).", "default": 50},
+            },
+        },
+    },
+    {
+        "name": "ael_read_span",
+        "description": (
+            "Surgically reads a verbatim line-numbered function definition, symbol reference, or exact line range "
+            "directly from the indexed ISOM-R2 manifold (zero disk I/O). Use this immediately when a retrieved "
+            "window calls a helper function whose body wasn't included (e.g. `_is_https_redirect`)."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "source_contains": {"type": "string", "description": "Optional file path or label substring (e.g. `httpx/_client.py`)."},
+                "symbol_or_query": {"type": "string", "description": "Optional exact symbol name or substring to locate (prefers definitions)."},
+                "start_line": {"type": "integer", "description": "Optional 1-indexed start line when reading a range."},
+                "end_line": {"type": "integer", "description": "Optional 1-indexed end line when reading a range."},
+                "context_lines": {"type": "integer", "description": "Lines of surrounding context (default 25, max 120).", "default": 25},
+            },
+        },
+    },
+    {
         "name": "ael_manifold_stats",
-        "description": "Returns ISOM-R2 indexed token count, Radix delta cache hits, memory persistence status, and SO(16) Cayley orthogonality telemetry.",
+        "description": "Returns ISOM-R2 indexed token count, scope/provenance summary, Radix delta cache hits, memory persistence status, and SO(16) Cayley orthogonality telemetry.",
         "inputSchema": {"type": "object", "properties": {}},
     },
 ]
@@ -417,6 +448,32 @@ def handle_mcp_request(
                     f"{res.assembled_context}"
                 )
                 text_out = summary
+            elif name == "ael_list_sources":
+                read_manifold, _ = _resolve_read_manifold(active_manifold, base_manifold)
+                listing = read_manifold.list_sources(limit=int(args.get("limit", 50)))
+                text_out = json.dumps(listing, indent=2)
+            elif name == "ael_read_span":
+                read_manifold, _ = _resolve_read_manifold(active_manifold, base_manifold)
+                span_res = read_manifold.read_span(
+                    source_contains=(str(args["source_contains"]) if args.get("source_contains") else None),
+                    symbol_or_query=(str(args["symbol_or_query"]) if args.get("symbol_or_query") else None),
+                    start_line=(int(args["start_line"]) if args.get("start_line") is not None else None),
+                    end_line=(int(args["end_line"]) if args.get("end_line") is not None else None),
+                    context_lines=int(args.get("context_lines", 25)),
+                )
+                if not span_res.get("matches"):
+                    text_out = json.dumps(span_res, indent=2)
+                else:
+                    parts = []
+                    for m_item in span_res["matches"]:
+                        lr = m_item["line_range"]
+                        hdr = (
+                            f"// [Ael ReadSpan | Source: {m_item['source']} | "
+                            f"Lines {lr[0]}..{lr[1]}/{m_item['total_lines']} | "
+                            f"Match: {m_item['match_type']} | Ingested: {m_item['ingested_at'] or 'n/a'}]"
+                        )
+                        parts.append(f"{hdr}\n{m_item['content']}")
+                    text_out = "\n\n---\n\n".join(parts)
             elif name == "ael_manifold_stats":
                 read_manifold, using_shared = _resolve_read_manifold(active_manifold, base_manifold)
                 persisted = bool(
@@ -427,10 +484,17 @@ def handle_mcp_request(
                         and base_manifold.persist_path is not None
                     )
                 )
+                scope_label = (
+                    "personal-persistent"
+                    if persisted
+                    else ("shared-workspace-fallback" if using_shared else "isolated-session")
+                )
+                prov = read_manifold.list_sources(limit=8)
                 text_out = json.dumps(
                     {
                         "version": __version__,
                         "transport": "streamable-http" if remote_mode else "stdio",
+                        "scope": scope_label,
                         "isolated_session": remote_mode,
                         "using_shared_workspace_fallback": using_shared,
                         "persistent_memory_enabled": persisted,
@@ -438,6 +502,11 @@ def handle_mcp_request(
                         "tier": read_manifold.active_tier,
                         "total_tokens_indexed": read_manifold.total_tokens_indexed,
                         "chunks_indexed": len(read_manifold.chunks),
+                        "source_groups_count": prov["source_groups_count"],
+                        "top_sources": [
+                            f"{s['source']} ({s['kind']}, {s['tokens']:,} tok, {s['latest_ingested_at']})"
+                            for s in prov["sources"]
+                        ],
                         "radix_cache_entries": read_manifold.radix_cache.size,
                         "radix_cache_hits": read_manifold.radix_cache.cache_hits,
                         "cayley_orthogonality_error": read_manifold.manifold.orthogonality_error(),

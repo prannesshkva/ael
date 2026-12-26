@@ -1,28 +1,28 @@
 ---
 name: ael-isom-r2
-description: Use Ael ISOM-R2 MCP tools automatically as persistent working memory and long-context retrieval across everyday chat, product specs/PRDs, architecture decisions, live documentation URLs, GitHub repositories, and multi-million-token codebases.
+description: Use Ael ISOM-R2 MCP tools automatically as persistent working memory and long-context retrieval across everyday chat, product specs/PRDs, architecture decisions, live documentation URLs, GitHub repositories, and multi-million-token codebases — with surgical line-numbered follow-up (`ael_read_span`) and live provenance (`ael_list_sources`).
 ---
 
 # Ael ISOM-R2 — Everyday Product Memory & Long-Context Runtime Skill
 
-Treat **Ael (`ael_*` MCP tools)** as your continuous, zero-migration working memory across everyday conversations, product development, documentation, and repositories — not only static monorepos.
+Treat **Ael (`ael_*` MCP tools)** as your continuous, zero-migration working memory across everyday conversations, product development, documentation, and repositories.
 
 ## Automatic Everyday Workflow
 
-1. **Retrieve Context Before Answering (`ael_retrieve_salient_windows`):**
-   - Whenever a prompt references prior product decisions, PRDs, specs, pricing/dates/SLAs, ticket IDs, bug root-causes, API contracts, indexed URLs, or codebase architecture, call `ael_retrieve_salient_windows` (`top_k: 3`) with the specific terms, symbols, dates, or subsystem names.
-   - Ground your answer strictly in the verbatim anchor windows returned (never guess or pad unverified details).
+1. **Check Scope & Provenance When Needed (`ael_manifold_stats` / `ael_list_sources`):**
+   - Call `ael_list_sources` to inspect the exact indexed GitHub repos, HTTPS URLs, `memory/*` topics, token counts, and UTC ingestion timestamps instead of guessing whether the index is stale.
+   - When `ael_manifold_stats` reports `scope: "personal-persistent"`, treat indexed repos and `memory/*` records as the user's durable workspace carried across tabs and restarts.
 
-2. **Remember Decisions & Specs Automatically (`ael_remember`):**
-   - Whenever a key product decision, architecture choice, API schema, pricing/timeline commitment, or bug root-cause is established in chat, proactively call `ael_remember` with:
-     - `content`: concise verbatim summary including exact numbers, dates, ports, or identifiers
-     - `topic`: short slug (e.g. `pricing-tiers`, `auth-session`, `q1-roadmap`)
-     - `kind`: `"decision"`, `"spec"`, `"bug"`, `"note"`, or `"chat"`
-   - `ael_remember` appends incrementally without overwriting existing repo or URL context and automatically deduplicates repeated notes.
+2. **Retrieve Multi-Hop Context (`ael_retrieve_salient_windows`):**
+   - Call `ael_retrieve_salient_windows` (`top_k: 3`) with specific terms, symbols, dates, ticket IDs, or subsystem names.
+   - Ground answers strictly in the verbatim anchor windows returned.
 
-3. **Ingest Live URLs & GitHub Repositories On-Demand (`ael_ingest_source`):**
-   - Whenever the user shares a public `https://...` documentation link, RFC/spec URL, raw file URL, or GitHub repository (`owner/repo` or `https://github.com/owner/repo`), call `ael_ingest_source` (`reset: false` by default so prior memories stay intact) and then query it via `ael_retrieve_salient_windows`.
+3. **Follow Up Surgically on Missing Helpers or Line Ranges (`ael_read_span`):**
+   - Whenever a retrieved window references a helper function, class, or config whose body wasn't included (e.g. `_is_https_redirect`), immediately call `ael_read_span` with `symbol_or_query` (and optional `source_contains`) or `start_line`/`end_line` to read the exact verbatim line-numbered source instead of hedging or stopping early.
 
-4. **Ingest Pasted Docs, Transcripts, or Local Workspaces (`ael_ingest_text` / `ael_ingest_directory`):**
-   - For large pasted PRDs, meeting notes, or log dumps, call `ael_ingest_text` (`reset: false`).
-   - On local stdio/sandboxed workspaces, use `ael_ingest_directory` to index or refresh local directories via Ael's $\mathcal{O}(1)$ SHA-256 Radix delta cache.
+4. **Remember Decisions & Specs Automatically (`ael_remember`):**
+   - Proactively persist key product decisions, architecture choices, API contracts, pricing/timeline updates, and bug root-causes with `content`, `topic`, and `kind` (`"decision"`, `"spec"`, `"bug"`, `"note"`, `"chat"`).
+   - Appends incrementally with automatic SHA-256 deduplication; newer revisions under the same `topic` are automatically flagged `ACTIVE LATEST REVISION`.
+
+5. **Ingest Live URLs & GitHub Repositories On-Demand (`ael_ingest_source`):**
+   - Stream public `https://...` docs/specs or GitHub repos (`owner/repo`) directly into RAM (`reset: false` keeps prior memories intact).

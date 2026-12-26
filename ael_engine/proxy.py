@@ -127,6 +127,14 @@ class IngestSourceRequest(BaseModel):
     reset: Optional[bool] = False
 
 
+class ReadSpanRequest(BaseModel):
+    source_contains: Optional[str] = None
+    symbol_or_query: Optional[str] = None
+    start_line: Optional[int] = None
+    end_line: Optional[int] = None
+    context_lines: int = 25
+
+
 class RetrieveRequest(BaseModel):
     query: str
     top_k: Optional[int] = None
@@ -419,6 +427,25 @@ async def ingest_source_endpoint(req: IngestSourceRequest):
     stats["source_kind"] = source_kind
     stats["documents_fetched"] = len(docs)
     return stats
+
+
+@app.get("/v1/ael/sources")
+async def list_sources_endpoint(limit: int = 50):
+    return STATE.manifold.list_sources(limit=limit)
+
+
+@app.post("/v1/ael/read-span")
+async def read_span_endpoint(req: ReadSpanRequest):
+    try:
+        return STATE.manifold.read_span(
+            source_contains=req.source_contains,
+            symbol_or_query=req.symbol_or_query,
+            start_line=req.start_line,
+            end_line=req.end_line,
+            context_lines=req.context_lines,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.post("/v1/ael/retrieve")

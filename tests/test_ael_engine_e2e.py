@@ -501,10 +501,95 @@ def run_all_tests() -> None:
     res_auth = m_auth.retrieve("What is the latest Team Pro price, seat count, and effective date?", top_k=2)
     assert "$89/month" in res_auth.assembled_context and "2027-03-01" in res_auth.assembled_context, res_auth.assembled_context
     assert "ACTIVE LATEST REVISION" in res_auth.assembled_context, res_auth.assembled_context
-    print("[PASS 9/9] Everyday memory (`ael_remember`), JSONL persistence, revision authority, inflected prose/numbers, combined view & SSRF guard verified.")
+    print("[PASS 9/10] Everyday memory (`ael_remember`), JSONL persistence, revision authority, inflected prose/numbers, combined view & SSRF guard verified.")
+
+    # 10. Provenance (`ael_list_sources`), Surgical Follow-Up (`ael_read_span`), Overlap-Seam Reassembly & Clear Scope
+    with tempfile.TemporaryDirectory() as tmpdir:
+        owner_journal = Path(tmpdir) / "owner_v232.jsonl"
+        base_v = DualTierISOMR2Manifold(chunk_tokens=160, persist_path=owner_journal)
+        # Multi-chunk file so `_is_https_redirect` lands in a later chunk past the overlap seam!
+        filler = "\n".join(f"def helper_pad_{i}(x): return x * {i}" for i in range(90))
+        big_client = (
+            "class BaseClient:\n"
+            "    def _redirect_headers(self, url):\n"
+            "        if self._is_https_redirect(url):\n"
+            "            return {'keep': True}\n"
+            "        return {}\n\n"
+            f"{filler}\n\n"
+            "def _is_https_redirect(src, dst):\n"
+            "    return src.scheme == 'http' and dst.scheme == 'https'\n"
+        )
+        base_v.ingest_documents(
+            [("encode/httpx/httpx/_client.py", big_client)],
+            reset=False,
+            ingested_at="2026-12-26T12:00:00Z",
+        )
+        base_v.remember(
+            "Launch window confirmed for 2027-06-02.",
+            topic="kestrel-date",
+            kind="decision",
+            timestamp="2026-12-26T12:01:00Z",
+        )
+
+        # 10a. `ael_list_sources` returns exact repo grouping, memory topic, and UTC timestamps
+        src_mcp = handle_mcp_request(
+            {"jsonrpc": "2.0", "id": 20, "method": "tools/call", "params": {"name": "ael_list_sources", "arguments": {}}},
+            manifold=DualTierISOMR2Manifold(),
+            remote_mode=True,
+            base_manifold=base_v,
+        )
+        src_data = json.loads(src_mcp["result"]["content"][0]["text"])
+        src_names = {s["source"]: s for s in src_data["sources"]}
+        assert "encode/httpx" in src_names and src_names["encode/httpx"]["latest_ingested_at"] == "2026-12-26T12:00:00Z"
+        assert "memory/decision/kestrel-date" in src_names
+
+        # 10b. `ael_read_span` finds exact definition of `_is_https_redirect` across reassembled chunks
+        span_mcp = handle_mcp_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 21,
+                "method": "tools/call",
+                "params": {
+                    "name": "ael_read_span",
+                    "arguments": {"source_contains": "httpx/_client.py", "symbol_or_query": "_is_https_redirect", "context_lines": 5},
+                },
+            },
+            manifold=DualTierISOMR2Manifold(),
+            remote_mode=True,
+            base_manifold=base_v,
+        )
+        span_txt = span_mcp["result"]["content"][0]["text"]
+        assert "Match: definition" in span_txt and "src.scheme == 'http' and dst.scheme == 'https'" in span_txt, span_txt
+
+        # 10c. `ael_read_span` exact line-range mode & zero duplicate seam lines
+        range_res = base_v.read_span(source_contains="httpx/_client.py", start_line=1, end_line=6)
+        assert range_res["matches"][0]["line_range"] == [1, 6]
+        assert "class BaseClient:" in range_res["matches"][0]["content"]
+        # Ensure `helper_pad_0` appears exactly once across reassembled file
+        reassembled = base_v._reassemble_source_text(base_v.chunks[: base_v.chunks.index(base_v.chunks[-1])])
+        assert reassembled.count("def helper_pad_45(") == 1
+
+        # 10d. `ael_manifold_stats` exposes `scope: "personal-persistent"` + `top_sources`
+        st_mcp = handle_mcp_request(
+            {"jsonrpc": "2.0", "id": 22, "method": "tools/call", "params": {"name": "ael_manifold_stats", "arguments": {}}},
+            manifold=DualTierISOMR2Manifold(),
+            remote_mode=True,
+            base_manifold=base_v,
+        )
+        st_data = json.loads(st_mcp["result"]["content"][0]["text"])
+        assert st_data["scope"] == "personal-persistent" and st_data["source_groups_count"] == 2
+        assert any("encode/httpx" in x for x in st_data["top_sources"])
+
+    # HTTP REST endpoints check (`/v1/ael/sources`, `/v1/ael/read-span`)
+    STATE.manifold.ingest("def probe_span_fn():\n    return 'SPAN_OK_314'\n", source_label="demo/span.py", reset=True)
+    r_srcs = client.get("/v1/ael/sources")
+    assert r_srcs.status_code == 200 and r_srcs.json()["source_groups_count"] >= 1
+    r_span = client.post("/v1/ael/read-span", json={"source_contains": "demo/span.py", "symbol_or_query": "probe_span_fn"})
+    assert r_span.status_code == 200 and "SPAN_OK_314" in r_span.json()["matches"][0]["content"]
+    print("[PASS 10/10] Provenance (`ael_list_sources`), surgical follow-up (`ael_read_span`), overlap reassembly & `personal-persistent` scope verified.")
 
     print("=" * 78)
-    print("  ALL 9 E2E VERIFICATION SUITES PASSED GREEN!")
+    print("  ALL 10 E2E VERIFICATION SUITES PASSED GREEN!")
     print("=" * 78)
 
 
