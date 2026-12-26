@@ -1,7 +1,7 @@
 {
   "name": "ael",
   "displayName": "Ael — ISOM-R2 Context Accelerator",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "ISOM-R2 Universal Long-Context & Everyday Product Memory Engine — remember chat decisions, stream live docs/GitHub repos, and retrieve across 2M-10M+ tokens in <200 MB RAM.",
   "author": {
     "name": "Prannessh K. V. A.",

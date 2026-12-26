@@ -564,7 +564,9 @@ class DualTierISOMR2Manifold:
                 "timestamp": ts,
                 "new_chunks_added": 0,
                 "deduplicated": True,
-                "persisted": False,
+                "written_this_call": False,
+                "already_persisted": bool(self.persist_path is not None),
+                "persisted": bool(self.persist_path is not None),
             }
 
         formatted = f"## [{safe_kind.upper()}] {safe_topic} ({ts})\n{clean_content}\n"
@@ -587,6 +589,8 @@ class DualTierISOMR2Manifold:
             "timestamp": ts,
             "new_chunks_added": added,
             "deduplicated": (added == 0),
+            "written_this_call": bool(added > 0),
+            "already_persisted": False,
             "persisted": bool(added > 0 and self.persist_path is not None),
         }
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "ael-marketplace",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "Official Claude Code Plugin Marketplace for Ael — ISOM-R2 10M-Token Hybrid Frontier Context & API Accelerator.",
   "owner": {
     "name": "Prannessh K. V. A.",
@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "ael",
-      "version": "2.3.0",
+      "version": "2.3.1",
       "description": "Persistent everyday product memory, live URL/GitHub repo streaming, and multi-hop anchor retrieval across 2M-10M+ tokens in <200 MB RAM via ISOM-R2.",
       "author": {
         "name": "Prannessh K. V. A.",

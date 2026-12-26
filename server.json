@@ -8,11 +8,11 @@
     "url": "https://github.com/Prannesshkva/ael",
     "source": "github"
   },
-  "version": "2.3.0",
+  "version": "2.3.1",
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/prannesshkva/ael:2.3.0",
+      "identifier": "ghcr.io/prannesshkva/ael:2.3.1",
       "runtimeHint": "docker",
       "transport": {
         "type": "stdio"
@@ -27,7 +27,7 @@
     {
       "registryType": "pypi",
       "identifier": "ael-engine",
-      "version": "2.3.0",
+      "version": "2.3.1",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
