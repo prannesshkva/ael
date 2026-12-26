@@ -175,15 +175,19 @@ Reproducible directly via `ael benchmark --tokens 2150000` (audited JSON telemet
 | `Q4_2Hop_Consensus_Crypto` | 2-Hop | `1,215,489` tokens | **100%** (`2/2`) | `2,223` | **99.90%** (`961.2×`) | `12.48 ms` |
 | `Q5_3Hop_Full_Stack_Synthesis` | 3-Hop | `1,809,791` tokens | **100%** (`3/3`) | `290` | **99.99%** (`7,368×`) | `5.54 ms` |
 
-### 3. Enterprise Frontier API Cost Savings (Per `1,000` Monorepo Queries at `2.14M` Tokens)
+### 3. Enterprise Frontier API Cost Savings (Per `1,000` Monorepo Queries at `2.14M` Tokens — Dec 2026 Flagships)
 
-| Upstream Frontier Model | Raw API Cost (1,000 Queries) | With `Ael` ISOM-R2 | Net Enterprise Savings |
+| Upstream Frontier Model *(Latest, Dec 2026)* | Raw API Cost (1,000 Queries) | With `Ael` ISOM-R2 | Net Enterprise Savings |
 | :--- | :---: | :---: | :---: |
-| **Claude Opus 4.5 / 4.6** (\$15.00 / 1M) | \$32,050.76 | **\$42.15** | **\$32,008.60 saved (99.87%)** |
-| **Claude Sonnet 4.5** (\$3.00 / 1M) | \$6,410.15 | **\$8.43** | **\$6,401.72 saved (99.87%)** |
-| **Google Gemini 2.5 Pro** (\$2.50 / 1M) | \$5,341.79 | **\$7.03** | **\$5,334.77 saved (99.87%)** |
-| **OpenAI GPT-4.1 / GPT-5** (\$2.00 / 1M) | \$4,273.43 | **\$5.62** | **\$4,267.81 saved (99.87%)** |
-| **DeepSeek V3 / V4** (\$0.27 / 1M) | \$576.91 | **\$0.76** | **\$576.15 saved (99.87%)** |
+| **OpenAI GPT-6.3 Astra** (\$8.00 / 1M)* | \$17,093.74 | **\$22.48** | **\$17,071.26 saved (99.87%)** |
+| **Claude Opus 5.6** (\$4.00 / 1M) | \$8,546.87 | **\$11.24** | **\$8,535.63 saved (99.87%)** |
+| **Google Gemini 4 Carbon** (\$4.00 / 1M) | \$8,546.87 | **\$11.24** | **\$8,535.63 saved (99.87%)** |
+| **Google Gemini 4 Neon** (\$3.00 / 1M) | \$6,410.15 | **\$8.43** | **\$6,401.72 saved (99.87%)** |
+| **Claude Sonnet 5.6** (\$2.00 / 1M) | \$4,273.43 | **\$5.62** | **\$4,267.81 saved (99.87%)** |
+| **DeepSeek-V4-Pro** (\$1.32 / 1M peak) | \$2,820.47 | **\$3.71** | **\$2,816.76 saved (99.87%)** |
+| **DeepSeek-V4.1-Flash** (\$0.30 / 1M peak) | \$641.02 | **\$0.84** | **\$640.17 saved (99.87%)** |
+
+*\*Standard uncached input-token rates as of December 2026 (excludes output tokens and provider prompt-caching discounts). GPT-6.3 Astra's \$8.00/1M rate is its short-context tier (≤272K tokens); raw 2.14M+ prompts exceed native window limits and long-context surcharge thresholds. DeepSeek off-peak input rates are half of peak (\$0.66/1M Pro, \$0.15/1M Flash). At our live `10.99M`-token Claude Web run (`10,988,430 → 4,292` avg tokens, `99.96%` reduction), 1,000 queries save **\$87,873.10** (GPT-6.3 Astra), **\$43,936.55** (Opus 5.6 / Gemini 4 Carbon), **\$32,952.41** (Gemini 4 Neon), **\$21,968.28** (Sonnet 5.6), **\$14,499.06** (DeepSeek-V4-Pro peak), or **\$3,295.24** (DeepSeek-V4.1-Flash peak).*
 
 ---
 
