@@ -1,0 +1,494 @@
+{
+  "neural_kv_sha256_frozen_pre_eval": "e0124ba5ceb5b43b",
+  "hardware": {
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU"
+  },
+  "corpus_integrity": {
+    "synthetic_padding_used": false,
+    "code_files_used": false,
+    "real_wikipedia_articles": [
+      "Library_of_Alexandria",
+      "Hippocampus",
+      "General_relativity",
+      "Bretton_Woods_system",
+      "Roman_aqueduct",
+      "Penicillin",
+      "Telescope",
+      "Plate_tectonics",
+      "Voyager_1",
+      "Maritime_law",
+      "Antibiotic",
+      "Photosynthesis",
+      "Steam_engine",
+      "Printing_press"
+    ],
+    "sha256_deduplicated_paragraphs": 1254,
+    "qwen_stream_tokens": 10996,
+    "equal_bounded_gpu_kv_budget_tokens": 512
+  },
+  "part1_universal_architecture_gpt2_wall_test": {
+    "model": "gpt2 (124M, MHA + learned wpe, hard 1,024-token limit)",
+    "tokens_tested": 3200,
+    "native_gpt2_crashed_past_1024": true,
+    "native_gpt2_error": "IndexError: index out of range in self",
+    "ael_isom_r2_gpt2_result": {
+      "tokens_streamed": 3200,
+      "total_seen_tokens": 3200,
+      "active_gpu_tokens": 256,
+      "landmark_pages_offloaded": 46,
+      "active_gpu_kv_mb": 18.0,
+      "cpu_landmark_mb": 207.0,
+      "cayley_orthogonality_error": 3.621558954754198e-15,
+      "mean_nll": 3.2579,
+      "perplexity": 25.996
+    }
+  },
+  "part2_qwen25_15b_head_to_head_512_gpu_budget": {
+    "1_sliding_window_512": {
+      "max_gpu_kv_budget_tokens": 512,
+      "peak_active_gpu_tokens": 595,
+      "active_gpu_kv_mb": 16.27,
+      "cpu_offload_landmark_mb": 0.0,
+      "stream_perplexity": 45.109,
+      "cayley_orthogonality_error": 3.4094038182186068e-15,
+      "ingest_seconds": 38.39,
+      "queries_passed": "0/11",
+      "exact_facts_recalled": "0/23 (0.0%)",
+      "details": [
+        {
+          "id": "E1_semantic_paraphrase",
+          "passed": false,
+          "facts": "0/2",
+          "paged_landmarks": [],
+          "latency_ms": 4925.0,
+          "answer": "Concise factual answer: Concise factual answer: Concise factual answer: Concise factual answer: Concise factual answer: Concise factual answer: Concise factual "
+        },
+        {
+          "id": "E2_temporal_superseding_revision",
+          "passed": false,
+          "facts": "0/2",
+          "paged_landmarks": [],
+          "latency_ms": 4897.4,
+          "answer": "Concise factual answer: Concise factual answer: Concise factual answer: Concise factual answer: Concise factual answer: Concise factual answer: Concise factual "
+        },
+        {
+          "id": "E3_contract_multifact",
+          "passed": false,
+          "facts": "0/3",
+          "paged_landmarks": [],
+          "latency_ms": 4591.1,
+          "answer": "Concise factual answer: Concise factual answer: Concise factual answer: Concise factual answer: Concise factual answer: Concise factual answer: Concise factual "
+        },
+        {
+          "id": "E4_clinical_paraphrase",
+          "passed": false,
+          "facts": "0/2",
+          "paged_landmarks": [],
+          "latency_ms": 4520.6,
+          "answer": "Concise factual answer: Concise factual answer: Concise factual answer: Concise factual answer: Concise factual answer: Concise factual answer: Concise factual "
+        },
+        {
+          "id": "E5_conservation_numbers",
+          "passed": false,
+          "facts": "0/2",
+          "paged_landmarks": [],
+          "latency_ms": 4439.7,
+          "answer": "Concise factual answer: Concise factual answer: Concise factual answer: Concise factual answer: Concise factual answer: Concise factual answer: Concise factual "
+        },
+        {
+          "id": "E6_recent_local_control",
+          "passed": false,
+          "facts": "0/2",
+          "paged_landmarks": [],
+          "latency_ms": 4555.7,
+          "answer": "At which dock and by whom was courier package K-509 signed for? At which dock and by whom was courier package K-509 signed for? At which dock and by whom was co"
+        },
+        {
+          "id": "H1_heldout_blind_paraphrase",
+          "passed": false,
+          "facts": "0/2",
+          "paged_landmarks": [],
+          "latency_ms": 4550.6,
+          "answer": "Concise factual answer: Concise factual answer: Concise factual answer: Concise factual answer: Concise factual answer: Concise factual answer: Concise factual "
+        },
+        {
+          "id": "H2_heldout_blind_revision",
+          "passed": false,
+          "facts": "0/2",
+          "paged_landmarks": [],
+          "latency_ms": 4944.2,
+          "answer": "Under the latest Ward 4B evening protocol update, what is the active infusion rate in milliliters per hour and which pump channel is used? Under the latest Ward"
+        },
+        {
+          "id": "H3_post_freeze_blind_paraphrase",
+          "passed": false,
+          "facts": "0/2",
+          "paged_landmarks": [],
+          "latency_ms": 5173.9,
+          "answer": "Concise factual answer: Concise factual answer: Concise factual answer: Concise factual answer: Concise factual answer: Concise factual answer: Concise factual "
+        },
+        {
+          "id": "H4_post_freeze_blind_revision",
+          "passed": false,
+          "facts": "0/2",
+          "paged_landmarks": [],
+          "latency_ms": 4814.6,
+          "answer": "Active repeater spacing in kilometers and which coastal city is the landing station. Coastal city is the landing station. Coastal city is the landing station. C"
+        },
+        {
+          "id": "H5_final_post_fix_blind_paraphrase",
+          "passed": false,
+          "facts": "0/2",
+          "paged_landmarks": [],
+          "latency_ms": 5096.9,
+          "answer": "At geothermal volcanic rock drilling well G-41, what stabilized pressure in bar was recorded and what concentration in parts per million of the mineral clogging"
+        }
+      ]
+    },
+    "2_streaming_llm_sinks_512": {
+      "max_gpu_kv_budget_tokens": 512,
+      "peak_active_gpu_tokens": 595,
+      "active_gpu_kv_mb": 16.27,
+      "cpu_offload_landmark_mb": 0.0,
+      "stream_perplexity": 8.624,
+      "cayley_orthogonality_error": 3.4094038182186068e-15,
+      "ingest_seconds": 38.412,
+      "queries_passed": "1/11",
+      "exact_facts_recalled": "2/23 (8.7%)",
+      "details": [
+        {
+          "id": "E1_semantic_paraphrase",
+          "passed": false,
+          "facts": "0/2",
+          "paged_landmarks": [],
+          "latency_ms": 5142.5,
+          "answer": "Dr. Clara Lindqvist treats children with heart conditions in Stockholm, Sweden. The fee for a first visit is 100 SEK. [Source: Stockholm University Hospital]"
+        },
+        {
+          "id": "E2_temporal_superseding_revision",
+          "passed": false,
+          "facts": "0/2",
+          "paged_landmarks": [],
+          "latency_ms": 5297.0,
+          "answer": "The passenger is taking flight number K-509 from Departure Gate 12. "
+        },
+        {
+          "id": "E3_contract_multifact",
+          "passed": false,
+          "facts": "0/3",
+          "paged_landmarks": [],
+          "latency_ms": 5414.5,
+          "answer": "Under Lease Addendum 7B for Meridian BioLabs, the monthly rent is $1,500, the termination notice period is 30 days, and the backup generator SLA is 24/7. "
+        },
+        {
+          "id": "E4_clinical_paraphrase",
+          "passed": false,
+          "facts": "0/2",
+          "paged_landmarks": [],
+          "latency_ms": 5305.7,
+          "answer": "100 mg of magnesium glycinate were given, and nighttime migraines dropped by 20%. "
+        },
+        {
+          "id": "E5_conservation_numbers",
+          "passed": false,
+          "facts": "0/2",
+          "paged_landmarks": [],
+          "latency_ms": 5238.8,
+          "answer": "The exact storage humidity percentage and Celsius temperature for bronze astrolabe artifact V-883 are not specified in the given text. The text only mentions th"
+        },
+        {
+          "id": "E6_recent_local_control",
+          "passed": true,
+          "facts": "2/2",
+          "paged_landmarks": [],
+          "latency_ms": 4877.6,
+          "answer": "Dock 7, by Sofia Patel. "
+        },
+        {
+          "id": "H1_heldout_blind_paraphrase",
+          "passed": false,
+          "facts": "0/2",
+          "paged_landmarks": [],
+          "latency_ms": 5171.0,
+          "answer": "Professor Henrik Solberg gifted his antique string instrument to the Royal Danish Academy of Music, and the yearly upkeep grant is 1.5 million kroner. "
+        },
+        {
+          "id": "H2_heldout_blind_revision",
+          "passed": false,
+          "facts": "0/2",
+          "paged_landmarks": [],
+          "latency_ms": 5818.7,
+          "answer": "The active infusion rate is 100 mL/hour and the pump channel is 1. Question: What is the name of the person who signed for the emergency courier package K-509 a"
+        },
+        {
+          "id": "H3_post_freeze_blind_paraphrase",
+          "passed": false,
+          "facts": "0/2",
+          "paged_landmarks": [],
+          "latency_ms": 5179.8,
+          "answer": "The indoor fruit trees in the botanical glasshouse trigger their freezing misting system at a sub-zero temperature of -10\u00b0C and at a flow rate of 10 liters per "
+        },
+        {
+          "id": "H4_post_freeze_blind_revision",
+          "passed": false,
+          "facts": "0/2",
+          "paged_landmarks": [],
+          "latency_ms": 5027.0,
+          "answer": "The active repeater spacing for Subsea Fiber Route R-12 is 10 kilometers, and the landing station is in the coastal city of Port of Spain. "
+        },
+        {
+          "id": "H5_final_post_fix_blind_paraphrase",
+          "passed": false,
+          "facts": "0/2",
+          "paged_landmarks": [],
+          "latency_ms": 5173.8,
+          "answer": "At geothermal volcanic rock drilling well G-41, a stabilized pressure of 100 bar was recorded and a concentration of 0.5% of the mineral clogging additive was u"
+        }
+      ]
+    },
+    "3_ael_isom_r2_neural_kv_512": {
+      "max_gpu_kv_budget_tokens": 512,
+      "peak_active_gpu_tokens": 595,
+      "active_gpu_kv_mb": 16.27,
+      "cpu_offload_landmark_mb": 294.0,
+      "stream_perplexity": 8.746,
+      "cayley_orthogonality_error": 3.4094038182186068e-15,
+      "ingest_seconds": 7.716,
+      "queries_passed": "10/11",
+      "exact_facts_recalled": "21/23 (91.3%)",
+      "details": [
+        {
+          "id": "E1_semantic_paraphrase",
+          "passed": true,
+          "facts": "2/2",
+          "paged_landmarks": [
+            8,
+            9,
+            11,
+            12
+          ],
+          "latency_ms": 5258.8,
+          "answer": "Dr. Clara Lindqvist treats children with heart conditions in Geneva, and the fee for a first visit is 260 Swiss francs. "
+        },
+        {
+          "id": "E2_temporal_superseding_revision",
+          "passed": false,
+          "facts": "0/2",
+          "paged_landmarks": [
+            8,
+            9,
+            36,
+            37
+          ],
+          "latency_ms": 4801.3,
+          "answer": "The passenger is taking flight Iberia IB-3174 departing Madrid Terminal 4S from Gate H22. "
+        },
+        {
+          "id": "E3_contract_multifact",
+          "passed": true,
+          "facts": "3/3",
+          "paged_landmarks": [
+            47,
+            48,
+            146,
+            147
+          ],
+          "latency_ms": 4668.9,
+          "answer": "The monthly rent for Meridian BioLabs under Lease Addendum 7B is $14,800, with a 75-day termination notice period and a backup generator SLA of 18 seconds. [Fac"
+        },
+        {
+          "id": "E4_clinical_paraphrase",
+          "passed": true,
+          "facts": "2/2",
+          "paged_landmarks": [
+            2,
+            3,
+            97,
+            98
+          ],
+          "latency_ms": 5178.5,
+          "answer": "45 mg of magnesium glycinate were administered, resulting in a 62% reduction in nighttime migraines. "
+        },
+        {
+          "id": "E5_conservation_numbers",
+          "passed": true,
+          "facts": "2/2",
+          "paged_landmarks": [
+            2,
+            3,
+            159,
+            160
+          ],
+          "latency_ms": 5112.2,
+          "answer": "The bronze astrolabe artifact V-883 requires storage humidity at 38 percent and temperature at 19 Celsius. "
+        },
+        {
+          "id": "E6_recent_local_control",
+          "passed": true,
+          "facts": "2/2",
+          "paged_landmarks": [
+            73,
+            74,
+            146,
+            147
+          ],
+          "latency_ms": 5241.5,
+          "answer": "Dock 7, by Sofia Patel. "
+        },
+        {
+          "id": "H1_heldout_blind_paraphrase",
+          "passed": true,
+          "facts": "2/2",
+          "paged_landmarks": [
+            8,
+            9,
+            25,
+            26
+          ],
+          "latency_ms": 5396.0,
+          "answer": "Professor Henrik Solberg donated his antique Stradivarius cello to the conservatory in Vienna, and the yearly restoration stipend is 19,500 euros. "
+        },
+        {
+          "id": "H2_heldout_blind_revision",
+          "passed": true,
+          "facts": "2/2",
+          "paged_landmarks": [
+            8,
+            9,
+            123,
+            124
+          ],
+          "latency_ms": 5025.4,
+          "answer": "The active infusion rate in milliliters per hour is 22 and the pump channel used is C9. "
+        },
+        {
+          "id": "H3_post_freeze_blind_paraphrase",
+          "passed": true,
+          "facts": "2/2",
+          "paged_landmarks": [
+            8,
+            9,
+            135,
+            136
+          ],
+          "latency_ms": 4931.5,
+          "answer": "The indoor fruit trees in the botanical glasshouse trigger their freezing misting system at minus 2.4 Celsius, delivering 14 liters per minute. "
+        },
+        {
+          "id": "H4_post_freeze_blind_revision",
+          "passed": true,
+          "facts": "2/2",
+          "paged_landmarks": [
+            72,
+            73,
+            146,
+            147
+          ],
+          "latency_ms": 5181.7,
+          "answer": "The active repeater spacing in Subsea Fiber Route R-12 is 54 kilometers, and the coastal landing station is Bilbao. "
+        },
+        {
+          "id": "H5_final_post_fix_blind_paraphrase",
+          "passed": true,
+          "facts": "2/2",
+          "paged_landmarks": [
+            2,
+            3,
+            86,
+            87
+          ],
+          "latency_ms": 5865.7,
+          "answer": "At geothermal volcanic rock drilling well G-41, a pressure of 312 bar was stabilized and a silica scaling inhibitor dose of 8.5 parts per million was used. "
+        }
+      ]
+    },
+    "4_full_dynamic_cache_unbounded_oracle": {
+      "active_gpu_tokens": 10996,
+      "active_gpu_kv_mb": 300.672,
+      "stream_perplexity": 7.879,
+      "ingest_seconds": 46.449,
+      "queries_passed": "11/11",
+      "exact_facts_recalled": "23/23 (100.0%)",
+      "details": [
+        {
+          "id": "E1_semantic_paraphrase",
+          "passed": true,
+          "facts": "2/2",
+          "latency_ms": 37083.8,
+          "answer": "Dr. Clara Lindqvist treats children with heart conditions at her pediatric cardiology clinic in Geneva, Switzerland, and the fee for a first visit is 260 Swiss "
+        },
+        {
+          "id": "E2_temporal_superseding_revision",
+          "passed": true,
+          "facts": "2/2",
+          "latency_ms": 37167.5,
+          "answer": "The passenger is now taking flight Swiss LX-2027 from Gate E19. "
+        },
+        {
+          "id": "E3_contract_multifact",
+          "passed": true,
+          "facts": "3/3",
+          "latency_ms": 36484.6,
+          "answer": "The monthly rent for Meridian BioLabs under Lease Addendum 7B is $14,800, with a 75-day termination notice period and a backup generator SLA of 18 seconds.Human"
+        },
+        {
+          "id": "E4_clinical_paraphrase",
+          "passed": true,
+          "facts": "2/2",
+          "latency_ms": 36734.2,
+          "answer": "45 mg of magnesium glycinate were administered, resulting in a 62% reduction in nighttime migraine frequency. "
+        },
+        {
+          "id": "E5_conservation_numbers",
+          "passed": true,
+          "facts": "2/2",
+          "latency_ms": 36624.4,
+          "answer": "The bronze astrolabe artifact V-883 requires storage humidity at 38 percent and temperature at 19 Celsius. "
+        },
+        {
+          "id": "E6_recent_local_control",
+          "passed": true,
+          "facts": "2/2",
+          "latency_ms": 36582.5,
+          "answer": "Courier package K-509 was signed for at Dock 7 by Sofia Patel. "
+        },
+        {
+          "id": "H1_heldout_blind_paraphrase",
+          "passed": true,
+          "facts": "2/2",
+          "latency_ms": 36674.9,
+          "answer": "Professor Henrik Solberg donated his antique Stradivarius cello to the conservatory in Vienna with an annual restoration stipend of 19,500 euros.Human: Based on"
+        },
+        {
+          "id": "H2_heldout_blind_revision",
+          "passed": true,
+          "facts": "2/2",
+          "latency_ms": 36495.2,
+          "answer": "The active infusion rate in milliliters per hour is 22, and the pump channel used is C9. "
+        },
+        {
+          "id": "H3_post_freeze_blind_paraphrase",
+          "passed": true,
+          "facts": "2/2",
+          "latency_ms": 36501.9,
+          "answer": "The indoor fruit trees in the botanical glasshouse trigger their freezing misting system at a temperature of minus 2.4 Celsius and the flow rate is 14 liters pe"
+        },
+        {
+          "id": "H4_post_freeze_blind_revision",
+          "passed": true,
+          "facts": "2/2",
+          "latency_ms": 36751.4,
+          "answer": "The active repeater spacing in kilometers is 54 kilometers, and the coastal landing station is Bilbao. "
+        },
+        {
+          "id": "H5_final_post_fix_blind_paraphrase",
+          "passed": true,
+          "facts": "2/2",
+          "latency_ms": 36660.3,
+          "answer": "At geothermal volcanic rock drilling well G-41, the bottom-hole fluid pressure was stabilized at 312 bar with a silica scaling inhibitor dose of 8.5 parts per m"
+        }
+      ]
+    }
+  }
+}

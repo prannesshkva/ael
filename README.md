@@ -4,10 +4,12 @@
 **10.51M Unique Real Tokens Streamed in 179.6 MB RAM &bull; 99.96% Live Groq Prompt-Token Reduction &bull; 100% Fresh Held-Out Blind Recall & Factual Accuracy &bull; Drop-In for OpenAI, Claude Code, Gemini, Groq, Azure Foundry, Ollama & vLLM**
 
 [![License](https://img.shields.io/badge/License-AGPL_3.0-blue.svg)](LICENSE)
-[![Architecture](https://img.shields.io/badge/Manifold-ISOM--R2_SO(16)_Cayley-6d28d9.svg)](#mathematical-foundation-isom-r2)
+[![PyPI](https://img.shields.io/pypi/v/ael-engine.svg)](https://pypi.org/project/ael-engine/)
+[![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/ael)](https://artifacthub.io/packages/helm/ael/ael)
+[![Architecture](https://img.shields.io/badge/Manifold-ISOM--R2_SO(d)_Cayley-6d28d9.svg)](#mathematical-foundation-isom-r2)
 [![Throughput](https://img.shields.io/badge/Throughput-965%2C438_tok%2Fs-16a34a.svg)](#reproducible-local-cli-benchmark-ael-benchmark)
 [![Memory](https://img.shields.io/badge/Peak_RAM-29.58_MB_(Zero_GPU_Required)-ea580c.svg)](#reproducible-local-cli-benchmark-ael-benchmark)
-[![Protocols](https://img.shields.io/badge/APIs-OpenAI_%7C_Anthropic_%7C_Ollama_%7C_MCP-0f172a.svg)](#drop-in-integrations-works-with-every-model--ide-agent)
+[![Protocols](https://img.shields.io/badge/APIs-OpenAI_%7C_Anthropic_%7C_Ollama_%7C_MCP_%7C_PyTorch_KV-0f172a.svg)](#drop-in-integrations-works-with-every-model--ide-agent)
 
 ---
 
@@ -112,6 +114,8 @@ for chunk in resp:
 ```
 *Remote `POST /mcp` (Streamable-HTTP) provides automatic per-session `Mcp-Session-Id` manifold isolation, realpath `/workspace` directory sandboxing, and zero-migration fallback to the shared team workspace.*
 
+[![Ael — ISOM-R2 Hybrid Frontier Context & API Accelerator MCP server](https://mcprush.com/badge/ael-isom-r2-hybrid-frontier-context-api-accel-mcp/card.svg)](https://mcprush.com/to/ael-isom-r2-hybrid-frontier-context-api-accel-mcp?ref=badge)
+
 ### 4. Claude Code Plugin, Marketplace & Agent Skill (`/plugin install`)
 Install **Ael** directly inside **Claude Code** with its bundled ISOM-R2 MCP server, skill (`ael-isom-r2`), and slash commands (`/ael:remember`, `/ael:ingest`, `/ael:retrieve`, `/ael:index`, `/ael:stats`):
 ```text
@@ -124,7 +128,35 @@ Or install the standalone skill via `npx skills add prannesshkva/ael`.
 Beyond static local monorepos, Ael acts as continuous, zero-migration working memory across everyday chat, PRDs, ADRs, incident postmortems, live documentation URLs, and remote GitHub repositories:
 - **`ael_remember` (+ `--persist memory.jsonl`):** Incrementally records product decisions, pricing/SLA commitments, API contracts, and bug root-causes with automatic content deduplication and append-only JSONL persistence across sessions and restarts.
 - **`ael_ingest_source` (`reset: false`):** Streams any public `https://...` spec/doc URL or GitHub repository (`owner/repo` or `https://github.com/owner/repo`) directly into RAM with DNS/IP SSRF protection and zero local `git` cloning.
-- **Unbiased `894,712`-Token Everyday Evaluation ([`benchmarks/verify_everyday_unbiased.py`](benchmarks/verify_everyday_unbiased.py)):** Across `309` SHA-256-deduplicated real files (`8` projects: `.py`, `.tsx`, `.ts`, `.md`, `.yaml`, `.toml`, `.js`, zero synthetic padding) + multi-day chat revisions + PRDs/ADRs/postmortems + live streamed GitHub/HTTPS sources, Ael achieved **`9/9` (`100%`, `24/24` exact facts) in `4.3–10.7 ms` (`99.52%–99.76%` token reduction)**. *(Architectural boundary note: Tier-1 CPU spectral/lexical+AST retrieval requires at least morphological stem, numeric, or symbol overlap; pure zero-keyword-overlap paraphrases require attaching a Tier-2 neural embedding model.)*
+- **Unbiased `894,712`-Token Everyday Evaluation ([`benchmarks/verify_everyday_unbiased.py`](benchmarks/verify_everyday_unbiased.py)):** Across `309` SHA-256-deduplicated real files (`8` projects: `.py`, `.tsx`, `.ts`, `.md`, `.yaml`, `.toml`, `.js`, zero synthetic padding) + multi-day chat revisions + PRDs/ADRs/postmortems + live streamed GitHub/HTTPS sources, Ael achieved **`9/9` (`100%`, `24/24` exact facts) in `4.3–10.7 ms` (`99.52%–99.76%` token reduction)**. *(Architectural boundary note: Tier-1 CPU spectral/lexical+AST retrieval requires at least morphological stem, numeric, or symbol overlap; pure zero-keyword-overlap paraphrases are resolved natively in hidden space by the `v2.4.0` in-model PyTorch `ISOMR2KVMemory` router below, or by attaching a Tier-2 neural embedder.)*
+
+### 6. Universal In-Model PyTorch KV-Cache Memory Architecture (`ISOMR2KVMemory` — `v2.4.0`)
+`ael_engine.neural_kv` brings ISOM-R2 directly **inside** any HuggingFace Transformer (`Qwen`, `Llama`, `Mistral`, `Gemma`, `Phi`, `DeepSeek`, `GPT-2`, `OPT`) with zero weight changes and zero external embedding models (`pip install "ael-engine[gpu]"`):
+- **3-Zone Bounded GPU KV (`Zone 1: Sinks` + `Zone 2: Paged Canonical Pre-RoPE Landmarks` + `Zone 3: Local Window`):** Un-rotates post-RoPE keys via exact $2\times 2$ algebraic determinant inverse ($4.77\times 10^{-7}$ error), stores offloaded KV blocks in CPU RAM with differentiable $\text{SO}(32)$ Cayley descriptors ($2.77\times 10^{-15}$ orthogonality error, full autograd support), and pages the top-$K$ blocks back onto GPU using the model's own deep GQA `Q/K` heads + symmetric non-negative CSLS hubness whitening + directional sub-span causal seam pairing (`0.00e+00` causal future-token leakage).
+- **Breaks Hard Architectural Context Walls (`gpt2` `124M`, `n_positions = 1,024`):** Streams `3,200` real Wikipedia prose tokens cleanly (`PPL = 25.996`, `256` active GPU tokens / `18.0 MB`), whereas native `gpt2` crashes past token `1,024` (`IndexError`).
+- **Unbiased Non-Code 4-Way GPU Evaluation ([`benchmarks/verify_phase_b_neural_kv_unbiased.py`](benchmarks/verify_phase_b_neural_kv_unbiased.py) &bull; [`benchmarks/phase_b_neural_kv_unbiased_audit.json`](benchmarks/phase_b_neural_kv_unbiased_audit.json), Frozen `SHA-256: e0124ba5ceb5b43b`):** Evaluated on `Qwen/Qwen2.5-1.5B-Instruct` (FP16 on a 4 GB NVIDIA RTX 3050 Laptop GPU) across **14 live Wikipedia articles (`1,254` SHA-256-deduplicated paragraphs, `10,996` tokens, zero code, zero synthetic padding)** interleaved with human episodic memories, zero-keyword-overlap semantic paraphrases, and superseding temporal revisions under an equal `512`-token (`16.27 MB`) GPU KV budget:
+
+| KV Architecture (`Qwen2.5-1.5B` FP16, `10,996` Real Prose Tokens) | Active GPU KV Budget | Active GPU KV VRAM | Stream PPL | Overall Queries (`11`) | Blind Held-Out Split (`H1–H5`) | Exact Facts Recalled | Avg Query Latency (4 GB RTX 3050) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `SlidingWindow-512` | `512` | `16.27 MB` | `45.109` | `0 / 11` (`0.0%`) | `0 / 5` (`0.0%`) | `0 / 23` (`0.0%`) | `4.77 s` |
+| `StreamingLLM-512` *(Attention Sinks)* | `512` | `16.27 MB` | `8.624` | `1 / 11` (`9.1%`) | `0 / 5` (`0.0%`) | `2 / 23` (`8.7%`) | `5.24 s` |
+| **Ael `ISOMR2KVMemory-512`** *(`v2.4.0`)* | **`512`** | **`16.27 MB` (`18.5×` smaller)** | **`8.746`** | **`10 / 11` (`90.9%`)** | **`5 / 5` (`100.0%`)** | **`21 / 23` (`91.3%`, `10.5×` vs Sinks)** | **`5.43 s` (`6.8×` faster vs Full KV)** |
+| `Full DynamicCache` *(Unbounded $\mathcal{O}(N)$ Oracle)* | `10,996` | `300.67 MB` (`1.0×`) | `7.879` | `11 / 11` (`100.0%`) | `5 / 5` (`100.0%`) | `23 / 23` (`100.0%`) | `36.71 s` |
+
+*(Transparent failure-mode note: `ISOMR2KVMemory-512` resolved `5/5` (`100%`) zero-overlap semantic paraphrases and `2/3` temporal superseding revisions (`H2`, `H4`), missing only `E2` where the earlier flight draft ranked ahead of the rebooking note.)*
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from ael_engine.neural_kv import UniversalISOMR2Streamer
+
+tok = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-1.5B-Instruct")
+model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2.5-1.5B-Instruct", torch_dtype=torch.float16).cuda().eval()
+
+streamer = UniversalISOMR2Streamer(model, sink_tokens=16, page_tokens=64, local_window_tokens=240, top_k_pages=4)
+streamer.ingest_stream(tok(long_text, return_tensors="pt").input_ids)
+gen_ids, telemetry = streamer.generate_with_memory(tok("Question: ...\nAnswer:", return_tensors="pt").input_ids)
+```
 
 ---
 

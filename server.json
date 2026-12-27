@@ -3,17 +3,18 @@
   "name": "io.github.prannesshkva/ael",
   "title": "Ael — ISOM-R2 Hybrid Frontier Context & API Accelerator",
   "description": "Stream 10M+ codebase tokens in <200 MB RAM via ISOM-R2, cutting Frontier API prompt costs 99.9%.",
-  "websiteUrl": "https://github.com/Prannesshkva/ael",
+  "websiteUrl": "https://github.com/prannesshkva/ael",
   "repository": {
-    "url": "https://github.com/Prannesshkva/ael",
+    "url": "https://github.com/prannesshkva/ael",
     "source": "github"
   },
-  "version": "2.3.2",
+  "version": "2.4.0",
   "packages": [
     {
-      "registryType": "oci",
-      "identifier": "ghcr.io/prannesshkva/ael:2.3.2",
-      "runtimeHint": "docker",
+      "registryType": "pypi",
+      "identifier": "ael-engine",
+      "version": "2.4.0",
+      "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
       },
@@ -25,10 +26,9 @@
       ]
     },
     {
-      "registryType": "pypi",
-      "identifier": "ael-engine",
-      "version": "2.3.2",
-      "runtimeHint": "uvx",
+      "registryType": "oci",
+      "identifier": "ghcr.io/prannesshkva/ael:2.4.0",
+      "runtimeHint": "docker",
       "transport": {
         "type": "stdio"
       },

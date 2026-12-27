@@ -159,6 +159,7 @@ def run_all_tests() -> None:
     # 6. Packaging & Registry Manifest Audit (Helm Chart + MCP Registry `server.json`)
     mcp_manifest = json.loads((REPO_ROOT / "server.json").read_text(encoding="utf-8"))
     assert mcp_manifest["name"] == "io.github.prannesshkva/ael"
+    assert mcp_manifest["packages"][0]["registryType"] == "pypi" and mcp_manifest["packages"][0]["identifier"] == "ael-engine"
     assert (REPO_ROOT / "charts" / "ael" / "Chart.yaml").exists()
     assert (REPO_ROOT / "charts" / "ael" / "values.yaml").exists()
     assert (REPO_ROOT / "charts" / "ael" / "templates" / "deployment.yaml").exists()
