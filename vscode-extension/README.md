@@ -1,4 +1,4 @@
-# Ael Engine — ISOM-R2 10M-Token Memory & MCP
+# Ael ISOM-R2: 10M-Token Neural Memory & MCP
 
 **Bounded `O(1)` long-context working memory (`9M–10M+` real tokens in `<256 MB` RAM) for VS Code GitHub Copilot Agent Mode, Cursor, Windsurf, and VSCodium.**
 
