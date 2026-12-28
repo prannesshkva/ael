@@ -545,6 +545,14 @@ class ISOMR2KVMemory(Cache):
     def is_linear(self) -> List[bool]:
         return list(self._is_linear_layer)
 
+    @property
+    def is_dummy(self) -> List[bool]:
+        return [bool(p) and not bool(l) for p, l in zip(self._is_passive_layer, self._is_linear_layer)]
+
+    @property
+    def batch_size(self) -> int:
+        return 1 if self.active_resident_tokens() > 0 else -1
+
     def active_gpu_kv_bytes(self) -> int:
         """Exact active GPU bytes held across Sinks + Paged Landmarks + Local Window."""
         total = 0
@@ -689,10 +697,13 @@ class ISOMR2KVMemory(Cache):
         value_states: torch.Tensor,
         layer_idx: int,
         cache_kwargs: Optional[Dict[str, Any]] = None,
+        *args: Any,
+        **extra_kwargs: Any,
     ) -> Tuple[torch.Tensor, torch.Tensor]:
         """
-        Standard HuggingFace `Cache.update` hook called inside every attention layer.
-        1. Un-rotates incoming `key_states` using `cache_kwargs['cos'/'sin']` to store canonical pre-RoPE keys.
+        Standard HuggingFace `Cache.update` hook called inside every attention layer
+        (supports `transformers 4.x` `cache_kwargs=...`, `5.0-5.20` positional, and `5.27+` `kwargs=kwargs`).
+        1. Un-rotates incoming `key_states` using `cos`/`sin` to store canonical pre-RoPE keys.
         2. Appends new tokens to Zone 3 (Local Window) — or Zone 1 (Sink) during initial bootstrap.
         3. Returns `[active_past_K, current_K]` matching `_update_causal_mask` 100% column-for-column.
         """
@@ -701,10 +712,12 @@ class ISOMR2KVMemory(Cache):
         past_v = self._last_assembled_v[layer_idx]
 
         # Recover canonical un-rotated Key states for position-agnostic Landmark storage
-        # (`transformers 4.x` passes `cos, sin` in `cache_kwargs`; `transformers 5.x` omits `cache_kwargs`,
-        #  so we fall back cleanly to `self._compute_rope_cos_sin(value_states, self._step_pos_ids)`!)
-        cos = cache_kwargs.get("cos") if cache_kwargs else None
-        sin = cache_kwargs.get("sin") if cache_kwargs else None
+        eff_kwargs = cache_kwargs
+        if not eff_kwargs and extra_kwargs:
+            nested = extra_kwargs.get("kwargs")
+            eff_kwargs = nested if isinstance(nested, dict) else extra_kwargs
+        cos = eff_kwargs.get("cos") if isinstance(eff_kwargs, dict) else None
+        sin = eff_kwargs.get("sin") if isinstance(eff_kwargs, dict) else None
         if self._layer_uses_rope[layer_idx]:
             if (cos is None or sin is None) and self.rotary_emb_module is not None and self._step_pos_ids is not None:
                 step_pos = self._step_pos_ids
@@ -1319,10 +1332,12 @@ class UniversalISOMR2Streamer:
         fwd_sig = inspect.signature(model.forward)
         fwd_params = fwd_sig.parameters
         has_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in fwd_params.values())
-        pkv_ann = str(fwd_params.get("past_key_values", ""))
-        # Detect whether model uses modern `Cache` (`transformers 4.x` `cache_position`, or `transformers 5.x` `Cache` annotation / `**kwargs` RoPE models)
+        pkv_ann = str(fwd_params.get("past_key_values", "")) + str(fwd_params.get("cache", ""))
+        self._cache_kwarg = "cache" if "cache" in fwd_params else "past_key_values"
+        # Detect whether model uses modern `Cache` (`transformers 4.x` `cache_position`, or `transformers 5.x` `cache` / `Cache` annotation / `**kwargs` RoPE models)
         self.accepts_cache_object = (
-            ("cache_position" in fwd_params)
+            ("cache" in fwd_params)
+            or ("cache_position" in fwd_params)
             or ("Cache" in pkv_ann)
             or (has_var_kw and self.memory.uses_rope)
         )
@@ -1364,18 +1379,19 @@ class UniversalISOMR2Streamer:
                     input_ids=chunk,
                     position_ids=pos_ids,
                     cache_position=cache_pos,
-                    past_key_values=self.memory,
                     use_cache=True,
+                    **{self._cache_kwarg: self.memory},
                 )
             else:
                 legacy_past = self.memory.to_legacy_tuple()
                 out = self.model(
                     input_ids=chunk,
                     position_ids=pos_ids,
-                    past_key_values=legacy_past,
                     use_cache=True,
+                    **{self._cache_kwarg: legacy_past},
                 )
-                self._ingest_from_legacy_present(out.past_key_values, c_len, device=device)
+                present_leg = getattr(out, "cache", None) or getattr(out, "past_key_values", None)
+                self._ingest_from_legacy_present(present_leg, c_len, device=device)
 
             logits = out.logits  # `[1, c_len, V]`
             if compute_nll:
@@ -1452,8 +1468,8 @@ class UniversalISOMR2Streamer:
         all_ids = torch.cat(parts_ids, dim=1).to(device)
         tot = int(all_ids.shape[1])
         pos_ids = torch.arange(0, tot, device=device, dtype=torch.long).unsqueeze(0)
-        out = self.model(input_ids=all_ids, position_ids=pos_ids, past_key_values=None, use_cache=True)
-        present = out.past_key_values
+        out = self.model(input_ids=all_ids, position_ids=pos_ids, use_cache=True, **{self._cache_kwarg: None})
+        present = getattr(out, "cache", None) or getattr(out, "past_key_values", None)
 
         for l_idx in range(self.memory.num_layers):
             if hasattr(present, "layers") and l_idx < len(present.layers):
@@ -1544,18 +1560,19 @@ class UniversalISOMR2Streamer:
                         input_ids=cur_input,
                         position_ids=pos_ids,
                         cache_position=cache_pos,
-                        past_key_values=self.memory,
                         use_cache=True,
+                        **{self._cache_kwarg: self.memory},
                     )
                 else:
                     legacy_past = self.memory.to_legacy_tuple()
                     out = self.model(
                         input_ids=cur_input,
                         position_ids=pos_ids,
-                        past_key_values=legacy_past,
                         use_cache=True,
+                        **{self._cache_kwarg: legacy_past},
                     )
-                    self._ingest_from_legacy_present(out.past_key_values, c_len, device=device)
+                    present_leg = getattr(out, "cache", None) or getattr(out, "past_key_values", None)
+                    self._ingest_from_legacy_present(present_leg, c_len, device=device)
 
                 next_tok = int(out.logits[:, -1, :].argmax(dim=-1).item())
                 generated.append(next_tok)
@@ -2042,7 +2059,12 @@ class ISOMR2SSMMemoryStreamer:
         )
         import inspect
         fwd_params = inspect.signature(model.forward).parameters
-        self._cache_kwarg = "cache_params" if "cache_params" in fwd_params else "past_key_values"
+        if "cache" in fwd_params:
+            self._cache_kwarg = "cache"
+        elif "cache_params" in fwd_params:
+            self._cache_kwarg = "cache_params"
+        else:
+            self._cache_kwarg = "past_key_values"
         self._accepts_cache_pos = "cache_position" in fwd_params or any(
             p.kind == inspect.Parameter.VAR_KEYWORD for p in fwd_params.values()
         )
@@ -2138,7 +2160,12 @@ class ISOMR2SSMMemoryStreamer:
             if self.ssm_cache is not None and self._accepts_cache_pos:
                 kw["cache_position"] = torch.arange(pos, pos + c_len, device=device, dtype=torch.long)
             out = self.model(**kw)
-            self.ssm_cache = getattr(out, "cache_params", None) or getattr(out, "past_key_values", None) or self.ssm_cache
+            self.ssm_cache = (
+                getattr(out, "cache", None)
+                or getattr(out, "cache_params", None)
+                or getattr(out, "past_key_values", None)
+                or self.ssm_cache
+            )
 
             logits = out.logits
             if compute_nll:
@@ -2204,7 +2231,12 @@ class ISOMR2SSMMemoryStreamer:
                 if self.ssm_cache is not None and self._accepts_cache_pos:
                     kw["cache_position"] = torch.arange(cursor, cursor + c_len, device=device, dtype=torch.long)
                 out = self.model(**kw)
-                self.ssm_cache = getattr(out, "cache_params", None) or getattr(out, "past_key_values", None) or self.ssm_cache
+                self.ssm_cache = (
+                getattr(out, "cache", None)
+                or getattr(out, "cache_params", None)
+                or getattr(out, "past_key_values", None)
+                or self.ssm_cache
+            )
                 cursor += c_len
                 nxt = int(out.logits[:, -1, :].argmax(dim=-1).item())
                 generated.append(nxt)
