@@ -3,20 +3,72 @@ entries:
   ael:
   - annotations:
       artifacthub.io/category: ai-machine-learning
-      artifacthub.io/images: "- name: ael\n  image: ghcr.io/prannesshkva/ael:2.4.0\n\
-        - name: ael-quay\n  image: quay.io/prannessh_kva/ael:2.4.0\n"
+      artifacthub.io/images: |
+        - name: ael
+          image: ghcr.io/prannesshkva/ael:2.5.0
+        - name: ael-quay
+          image: quay.io/prannessh_kva/ael:2.5.0
       artifacthub.io/license: AGPL-3.0-or-later
-      artifacthub.io/links: "- name: Source & Audited 10.51M-Token Benchmarks\n  url:\
-        \ https://github.com/Prannesshkva/ael\n- name: Red Hat Quay.io Container\n\
-        \  url: https://quay.io/repository/prannessh_kva/ael\n- name: Official MCP\
-        \ Registry\n  url: https://registry.modelcontextprotocol.io\n"
-      artifacthub.io/operator: 'false'
+      artifacthub.io/links: |
+        - name: Source & Audited 10.51M-Token Benchmarks
+          url: https://github.com/Prannesshkva/ael
+        - name: Red Hat Quay.io Container
+          url: https://quay.io/repository/prannessh_kva/ael
+        - name: Official MCP Registry
+          url: https://registry.modelcontextprotocol.io
+      artifacthub.io/operator: "false"
+    apiVersion: v2
+    appVersion: 2.5.0
+    created: "2026-12-28T13:06:54.520925852Z"
+    description: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2
+      — stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI, Claude,
+      Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%.
+    digest: 7a1639aa548fca44f4a5e24aaeb738a021a05f4524de4a55d0c4e8093140bdb5
+    home: https://github.com/prannesshkva/ael
+    keywords:
+    - ai
+    - llm
+    - inference
+    - context-compression
+    - isom-r2
+    - frontier-accelerator
+    - vllm
+    - ollama
+    - openai
+    - anthropic
+    - mcp
+    maintainers:
+    - name: Prannessh K. V. A.
+      url: https://github.com/Prannesshkva
+    name: ael
+    sources:
+    - https://github.com/prannesshkva/ael
+    type: application
+    urls:
+    - https://prannesshkva.github.io/ael/ael-2.5.0.tgz
+    version: 2.5.0
+  - annotations:
+      artifacthub.io/category: ai-machine-learning
+      artifacthub.io/images: |
+        - name: ael
+          image: ghcr.io/prannesshkva/ael:2.4.0
+        - name: ael-quay
+          image: quay.io/prannessh_kva/ael:2.4.0
+      artifacthub.io/license: AGPL-3.0-or-later
+      artifacthub.io/links: |
+        - name: Source & Audited 10.51M-Token Benchmarks
+          url: https://github.com/Prannesshkva/ael
+        - name: Red Hat Quay.io Container
+          url: https://quay.io/repository/prannessh_kva/ael
+        - name: Official MCP Registry
+          url: https://registry.modelcontextprotocol.io
+      artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 2.4.0
-    created: '2026-12-27T14:55:24.744287444Z'
-    description: "Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2\
-      \ \u2014 stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI,\
-      \ Claude, Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%."
+    created: "2026-12-28T13:06:54.520463155Z"
+    description: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2
+      — stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI, Claude,
+      Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%.
     digest: 9512690b377d182b0f25ca2c5a6780fb8a4deb45b4f46b0fe98c340f52cc9b13
     home: https://github.com/prannesshkva/ael
     keywords:
@@ -43,20 +95,26 @@ entries:
     version: 2.4.0
   - annotations:
       artifacthub.io/category: ai-machine-learning
-      artifacthub.io/images: "- name: ael\n  image: ghcr.io/prannesshkva/ael:2.3.2\n\
-        - name: ael-quay\n  image: quay.io/prannessh_kva/ael:2.3.2\n"
+      artifacthub.io/images: |
+        - name: ael
+          image: ghcr.io/prannesshkva/ael:2.3.2
+        - name: ael-quay
+          image: quay.io/prannessh_kva/ael:2.3.2
       artifacthub.io/license: AGPL-3.0-or-later
-      artifacthub.io/links: "- name: Source & Audited 10.51M-Token Benchmarks\n  url:\
-        \ https://github.com/Prannesshkva/ael\n- name: Red Hat Quay.io Container\n\
-        \  url: https://quay.io/repository/prannessh_kva/ael\n- name: Official MCP\
-        \ Registry\n  url: https://registry.modelcontextprotocol.io\n"
-      artifacthub.io/operator: 'false'
+      artifacthub.io/links: |
+        - name: Source & Audited 10.51M-Token Benchmarks
+          url: https://github.com/Prannesshkva/ael
+        - name: Red Hat Quay.io Container
+          url: https://quay.io/repository/prannessh_kva/ael
+        - name: Official MCP Registry
+          url: https://registry.modelcontextprotocol.io
+      artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 2.3.2
-    created: '2026-12-27T14:55:24.743952997Z'
-    description: "Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2\
-      \ \u2014 stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI,\
-      \ Claude, Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%."
+    created: "2026-12-28T13:06:54.520041571Z"
+    description: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2
+      — stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI, Claude,
+      Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%.
     digest: 930fbd766366705b7fb51d5ea15113ea315c2f1c5d370a0a642a1a9b4cd03f20
     home: https://github.com/Prannesshkva/ael
     keywords:
@@ -83,20 +141,26 @@ entries:
     version: 2.3.2
   - annotations:
       artifacthub.io/category: ai-machine-learning
-      artifacthub.io/images: "- name: ael\n  image: ghcr.io/prannesshkva/ael:2.3.1\n\
-        - name: ael-quay\n  image: quay.io/prannessh_kva/ael:2.3.1\n"
+      artifacthub.io/images: |
+        - name: ael
+          image: ghcr.io/prannesshkva/ael:2.3.1
+        - name: ael-quay
+          image: quay.io/prannessh_kva/ael:2.3.1
       artifacthub.io/license: AGPL-3.0-or-later
-      artifacthub.io/links: "- name: Source & Audited 10.51M-Token Benchmarks\n  url:\
-        \ https://github.com/Prannesshkva/ael\n- name: Red Hat Quay.io Container\n\
-        \  url: https://quay.io/repository/prannessh_kva/ael\n- name: Official MCP\
-        \ Registry\n  url: https://registry.modelcontextprotocol.io\n"
-      artifacthub.io/operator: 'false'
+      artifacthub.io/links: |
+        - name: Source & Audited 10.51M-Token Benchmarks
+          url: https://github.com/Prannesshkva/ael
+        - name: Red Hat Quay.io Container
+          url: https://quay.io/repository/prannessh_kva/ael
+        - name: Official MCP Registry
+          url: https://registry.modelcontextprotocol.io
+      artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 2.3.1
-    created: '2026-12-27T14:55:24.743614475Z'
-    description: "Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2\
-      \ \u2014 stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI,\
-      \ Claude, Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%."
+    created: "2026-12-28T13:06:54.51954898Z"
+    description: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2
+      — stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI, Claude,
+      Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%.
     digest: 0a093f66dcd375e068a19287ac48aa7fdd132bd7ae48b7225871613c5b071422
     home: https://github.com/Prannesshkva/ael
     keywords:
@@ -123,20 +187,26 @@ entries:
     version: 2.3.1
   - annotations:
       artifacthub.io/category: ai-machine-learning
-      artifacthub.io/images: "- name: ael\n  image: ghcr.io/prannesshkva/ael:2.3.0\n\
-        - name: ael-quay\n  image: quay.io/prannessh_kva/ael:2.3.0\n"
+      artifacthub.io/images: |
+        - name: ael
+          image: ghcr.io/prannesshkva/ael:2.3.0
+        - name: ael-quay
+          image: quay.io/prannessh_kva/ael:2.3.0
       artifacthub.io/license: AGPL-3.0-or-later
-      artifacthub.io/links: "- name: Source & Audited 10.51M-Token Benchmarks\n  url:\
-        \ https://github.com/Prannesshkva/ael\n- name: Red Hat Quay.io Container\n\
-        \  url: https://quay.io/repository/prannessh_kva/ael\n- name: Official MCP\
-        \ Registry\n  url: https://registry.modelcontextprotocol.io\n"
-      artifacthub.io/operator: 'false'
+      artifacthub.io/links: |
+        - name: Source & Audited 10.51M-Token Benchmarks
+          url: https://github.com/Prannesshkva/ael
+        - name: Red Hat Quay.io Container
+          url: https://quay.io/repository/prannessh_kva/ael
+        - name: Official MCP Registry
+          url: https://registry.modelcontextprotocol.io
+      artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 2.3.0
-    created: '2026-12-27T14:55:24.743218956Z'
-    description: "Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2\
-      \ \u2014 stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI,\
-      \ Claude, Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%."
+    created: "2026-12-28T13:06:54.519055197Z"
+    description: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2
+      — stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI, Claude,
+      Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%.
     digest: cbbea8acb625a2e82cd5425b1f3a1a5a9405525bcf79a461efdc1fe2eb5a34d3
     home: https://github.com/Prannesshkva/ael
     keywords:
@@ -163,20 +233,26 @@ entries:
     version: 2.3.0
   - annotations:
       artifacthub.io/category: ai-machine-learning
-      artifacthub.io/images: "- name: ael\n  image: ghcr.io/prannesshkva/ael:2.2.0\n\
-        - name: ael-quay\n  image: quay.io/prannessh_kva/ael:2.2.0\n"
+      artifacthub.io/images: |
+        - name: ael
+          image: ghcr.io/prannesshkva/ael:2.2.0
+        - name: ael-quay
+          image: quay.io/prannessh_kva/ael:2.2.0
       artifacthub.io/license: AGPL-3.0-or-later
-      artifacthub.io/links: "- name: Source & Audited 10.51M-Token Benchmarks\n  url:\
-        \ https://github.com/Prannesshkva/ael\n- name: Red Hat Quay.io Container\n\
-        \  url: https://quay.io/repository/prannessh_kva/ael\n- name: Official MCP\
-        \ Registry\n  url: https://registry.modelcontextprotocol.io\n"
-      artifacthub.io/operator: 'false'
+      artifacthub.io/links: |
+        - name: Source & Audited 10.51M-Token Benchmarks
+          url: https://github.com/Prannesshkva/ael
+        - name: Red Hat Quay.io Container
+          url: https://quay.io/repository/prannessh_kva/ael
+        - name: Official MCP Registry
+          url: https://registry.modelcontextprotocol.io
+      artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 2.2.0
-    created: '2026-12-27T14:55:24.742904189Z'
-    description: "Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2\
-      \ \u2014 stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI,\
-      \ Claude, Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%."
+    created: "2026-12-28T13:06:54.518579922Z"
+    description: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2
+      — stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI, Claude,
+      Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%.
     digest: e07e3d395bc645cb552f40f13b9c435baa9726979c7132ed1bca66ce1d25e7c3
     home: https://github.com/Prannesshkva/ael
     keywords:
@@ -203,20 +279,26 @@ entries:
     version: 2.2.0
   - annotations:
       artifacthub.io/category: ai-machine-learning
-      artifacthub.io/images: "- name: ael\n  image: ghcr.io/prannesshkva/ael:2.1.0\n\
-        - name: ael-quay\n  image: quay.io/prannessh_kva/ael:2.1.0\n"
+      artifacthub.io/images: |
+        - name: ael
+          image: ghcr.io/prannesshkva/ael:2.1.0
+        - name: ael-quay
+          image: quay.io/prannessh_kva/ael:2.1.0
       artifacthub.io/license: AGPL-3.0-or-later
-      artifacthub.io/links: "- name: Source & Audited 10.51M-Token Benchmarks\n  url:\
-        \ https://github.com/Prannesshkva/ael\n- name: Red Hat Quay.io Container\n\
-        \  url: https://quay.io/repository/prannessh_kva/ael\n- name: Official MCP\
-        \ Registry\n  url: https://registry.modelcontextprotocol.io\n"
-      artifacthub.io/operator: 'false'
+      artifacthub.io/links: |
+        - name: Source & Audited 10.51M-Token Benchmarks
+          url: https://github.com/Prannesshkva/ael
+        - name: Red Hat Quay.io Container
+          url: https://quay.io/repository/prannessh_kva/ael
+        - name: Official MCP Registry
+          url: https://registry.modelcontextprotocol.io
+      artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 2.1.0
-    created: '2026-12-27T14:55:24.742578934Z'
-    description: "Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2\
-      \ \u2014 stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI,\
-      \ Claude, Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%."
+    created: "2026-12-28T13:06:54.518111488Z"
+    description: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2
+      — stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI, Claude,
+      Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%.
     digest: 58788d204df89f880bc684c85821549415c7c3826474148f0b2558d846d9095c
     home: https://github.com/Prannesshkva/ael
     keywords:
@@ -243,20 +325,26 @@ entries:
     version: 2.1.0
   - annotations:
       artifacthub.io/category: ai-machine-learning
-      artifacthub.io/images: "- name: ael\n  image: ghcr.io/prannesshkva/ael:2.0.2\n\
-        - name: ael-quay\n  image: quay.io/prannessh_kva/ael:2.0.2\n"
+      artifacthub.io/images: |
+        - name: ael
+          image: ghcr.io/prannesshkva/ael:2.0.2
+        - name: ael-quay
+          image: quay.io/prannessh_kva/ael:2.0.2
       artifacthub.io/license: AGPL-3.0-or-later
-      artifacthub.io/links: "- name: Source & Audited 10.51M-Token Benchmarks\n  url:\
-        \ https://github.com/Prannesshkva/ael\n- name: Red Hat Quay.io Container\n\
-        \  url: https://quay.io/repository/prannessh_kva/ael\n- name: Official MCP\
-        \ Registry\n  url: https://registry.modelcontextprotocol.io\n"
-      artifacthub.io/operator: 'false'
+      artifacthub.io/links: |
+        - name: Source & Audited 10.51M-Token Benchmarks
+          url: https://github.com/Prannesshkva/ael
+        - name: Red Hat Quay.io Container
+          url: https://quay.io/repository/prannessh_kva/ael
+        - name: Official MCP Registry
+          url: https://registry.modelcontextprotocol.io
+      artifacthub.io/operator: "false"
     apiVersion: v2
     appVersion: 2.0.2
-    created: '2026-12-27T14:55:24.74216458Z'
-    description: "Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2\
-      \ \u2014 stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI,\
-      \ Claude, Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%."
+    created: "2026-12-28T13:06:54.517319646Z"
+    description: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2
+      — stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI, Claude,
+      Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%.
     digest: 17beaa79f2bd3a3a4bac21bb0cfab49bd15746b81c42c18f1b732faa95424c43
     home: https://github.com/Prannesshkva/ael
     keywords:
@@ -281,4 +369,4 @@ entries:
     urls:
     - https://prannesshkva.github.io/ael/ael-2.0.5.tgz
     version: 2.0.5
-generated: '2026-12-27T14:55:24.739305382Z'
+generated: "2026-12-28T13:06:54.515990662Z"
