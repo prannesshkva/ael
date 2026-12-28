@@ -1,6 +1,6 @@
 {
-  "name": "ael",
-  "displayName": "Ael — ISOM-R2 Long-Context Memory & MCP",
+  "name": "ael-engine",
+  "displayName": "Ael Engine — ISOM-R2 10M-Token Memory & MCP",
   "description": "Bounded O(1) long-context memory (9M-10M+ tokens in <256 MB RAM) via Model Context Protocol for VS Code Copilot Agent Mode, Cursor, and Windsurf.",
   "version": "2.5.2",
   "publisher": "prannesshkva",
