@@ -24,7 +24,10 @@ if str(REPO_ROOT) not in sys.path:
 
 from ael_engine.neural_kv import (
     DifferentiableCayleyManifold,
+    HiddenStateISOMR2Bank,
+    ISOMR2DiffusionLLMStreamer,
     ISOMR2KVMemory,
+    ISOMR2SSMMemoryStreamer,
     UniversalISOMR2Streamer,
     apply_rope_forward,
     apply_rope_inverse,
@@ -198,10 +201,85 @@ def run_phase_b_tests() -> None:
     q_qwen = qwen_tok("Question: What license is Ael released under?\nAnswer:", return_tensors="pt").input_ids
     gen_qw, tel_qw = leak_streamer.generate_with_memory(q_qwen, max_new_tokens=12, eos_token_id=qwen_tok.eos_token_id)
     assert gen_qw.shape[1] >= 1 and len(tel_qw["paged_landmark_ids"]) == 2
-    print(f"[PASS 5/5] Strict Zero Causal Future-Token Leakage (diff={causal_leak_diff:.2e}) & Qwen2.5 landmark paging verified.")
+    print(f"[PASS 5/7] Strict Zero Causal Future-Token Leakage (diff={causal_leak_diff:.2e}) & Qwen2.5 landmark paging verified.")
+
+    del qwen_mod, eq_streamer, leak_streamer
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+    # 6. Partial-RoPE Exact Inverse Recovery (`rot_dim = 32 < head_dim = 128`, e.g. Qwen 3.5 / Gemma 4)
+    k_part_orig = torch.randn(1, 4, 24, 128, dtype=torch.float32)
+    part_half = torch.randn(1, 24, 16, dtype=torch.float32)
+    part_ang = torch.cat([part_half, part_half], dim=-1)  # rot_dim = 32
+    p_rot = apply_rope_forward(k_part_orig, torch.cos(part_ang), torch.sin(part_ang))
+    p_rec = apply_rope_inverse(p_rot, torch.cos(part_ang), torch.sin(part_ang))
+    part_err = float((k_part_orig - p_rec).abs().max().item())
+    assert part_err < 1e-5, f"Partial-RoPE inverse error too high: {part_err}"
+    assert torch.equal(p_rot[..., 32:], k_part_orig[..., 32:]), "Non-rotated partial-RoPE channels must pass through untouched!"
+    print(f"[PASS 6/7] Partial-RoPE (`rot_dim=32 < head_dim=128`) exact inverse & pass-through verified (err={part_err:.2e}).")
+
+    # 7. Pure SSM (`Mamba2`) State Refocusing + Bidirectional & Continuous Diffusion LLM (`LLaDA`/`Dream`/`Sigma`) Condensation
+    from transformers import Mamba2Config, Mamba2ForCausalLM
+
+    m2_cfg = Mamba2Config(
+        vocab_size=2048,
+        hidden_size=128,
+        state_size=32,
+        num_hidden_layers=4,
+        head_dim=32,
+        num_heads=8,
+        n_groups=1,
+        expand=2,
+    )
+    m2_mod = Mamba2ForCausalLM(m2_cfg).to(device).eval()
+    ssm_streamer = ISOMR2SSMMemoryStreamer(
+        m2_mod,
+        sink_tokens=8,
+        page_tokens=32,
+        local_window_tokens=64,
+        top_k_pages=2,
+    )
+    ssm_ids = (raw_gpt2_ids[:, :512] % 2000).to(device)
+    ssm_stats = ssm_streamer.ingest_stream(ssm_ids, chunk_size=128, compute_nll=True)
+    assert ssm_stats["landmark_pages_offloaded"] >= 10
+    gen_ssm, tel_ssm = ssm_streamer.generate_with_memory((q_gpt2 % 2000).to(device), max_new_tokens=8)
+    assert gen_ssm.shape == (1, 8) and len(tel_ssm["paged_landmark_ids"]) == 2
+
+    # Discrete Masked dLLM (`LLaDA` / `Dream` style with `n_layers` & `d_model`) + Continuous `Sigma` style
+    class _MiniLLaDADreamModel(torch.nn.Module):
+        def __init__(self) -> None:
+            super().__init__()
+            self.config = type("LLaDACfg", (), {"n_layers": 4, "d_model": 128, "mask_token_id": 2047, "model_type": "dream"})()
+            self.emb = torch.nn.Embedding(2048, 128)
+            self.blocks = torch.nn.ModuleList([torch.nn.TransformerEncoderLayer(128, 4, 256, batch_first=True) for _ in range(4)])
+            self.head = torch.nn.Linear(128, 2048, bias=False)
+
+        def forward(self, input_ids: torch.LongTensor) -> Any:
+            h = self.emb(input_ids)
+            for b in self.blocks:
+                h = b(h)
+            return type("Out", (), {"logits": self.head(h), "hidden_states": None})()
+
+    dllm_mod = _MiniLLaDADreamModel().to(device).eval()
+    dllm_streamer = ISOMR2DiffusionLLMStreamer(
+        dllm_mod,
+        sink_tokens=8,
+        page_tokens=32,
+        local_window_tokens=64,
+        top_k_pages=2,
+    )
+    d_stats = dllm_streamer.ingest_stream(ssm_ids, chunk_size=128)
+    assert d_stats["landmark_pages_offloaded"] >= 10
+    d_canvas, d_tel = dllm_streamer.denoise_with_memory((q_gpt2 % 2000).to(device), gen_length=12, denoising_steps=6)
+    assert d_canvas.shape == (1, 12) and int((d_canvas == 2047).sum().item()) == 0
+    assert d_tel["per_step_quadratic_attn_reduction_x"] > 4.0
+    print(
+        f"[PASS 7/7] Pure SSM (`Mamba2` CoW refocusing) + Diffusion LLM (`LLaDA`/`Dream` hook-trajectory + "
+        f"{d_tel['per_step_quadratic_attn_reduction_x']}x per-step quadratic attention reduction) verified."
+    )
 
     print("=" * 80)
-    print("  ALL 5 PHASE-B NEURAL KV INVARIANT SUITES PASSED GREEN!")
+    print("  ALL 7 PHASE-B 4-PARADIGM NEURAL MEMORY INVARIANT SUITES PASSED GREEN!")
     print("=" * 80)
 
 

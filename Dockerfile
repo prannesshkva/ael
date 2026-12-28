@@ -40,8 +40,8 @@ FROM python:3.12-alpine AS runtime
 LABEL org.opencontainers.image.title="Ael — Hybrid Frontier Context & API Accelerator (ISOM-R2)" \
       org.opencontainers.image.description="Streams 2M-10M+ codebase/document tokens in bounded O(1) memory (<200 MB RAM) and slashes Frontier API prompt costs by 99.9% across OpenAI, Claude, Gemini, Groq, Azure Foundry, Ollama & vLLM." \
       org.opencontainers.image.licenses="AGPL-3.0-or-later" \
-      org.opencontainers.image.source="https://github.com/Prannesshkva/ael" \
-      org.opencontainers.image.version="2.3.2" \
+      org.opencontainers.image.source="https://github.com/prannesshkva/ael" \
+      org.opencontainers.image.version="2.5.0" \
       io.modelcontextprotocol.server.name="io.github.prannesshkva/ael"
 
 # Apply latest Alpine security patches, strip base pip/setuptools/wheel, and create non-root user 10001
