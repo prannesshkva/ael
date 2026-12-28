@@ -1,0 +1,67 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+annotations:
+  artifacthub.io/category: ai-machine-learning
+  artifacthub.io/images: |
+    - name: ael
+      image: ghcr.io/prannesshkva/ael:2.5.1
+    - name: ael-quay
+      image: quay.io/prannessh_kva/ael:2.5.1
+  artifacthub.io/license: AGPL-3.0-or-later
+  artifacthub.io/links: |
+    - name: Source & Audited 10.51M-Token Benchmarks
+      url: https://github.com/Prannesshkva/ael
+    - name: Red Hat Quay.io Container
+      url: https://quay.io/repository/prannessh_kva/ael
+    - name: Official MCP Registry
+      url: https://registry.modelcontextprotocol.io
+  artifacthub.io/operator: "false"
+apiVersion: v2
+appVersion: 2.5.1
+description: Universal Hybrid Frontier Context & API Accelerator powered by ISOM-R2
+  — stream 2M-10M+ codebase/document tokens in <200 MB RAM and cut OpenAI, Claude,
+  Gemini, Azure Foundry, Ollama & vLLM prompt tokens by 99.9%.
+home: https://github.com/prannesshkva/ael
+keywords:
+- - ai
+- - llm
+- - inference
+- - context-compression
+- - isom-r2
+- - frontier-accelerator
+- - vllm
+- - ollama
+- - openai
+- - anthropic
+- - mcp
+maintainers:
+- - name: Prannessh K. V. A.
+  url: https://github.com/Prannesshkva
+name: ael
+sources:
+- - https://github.com/prannesshkva/ael
+type: application
+version: 2.5.1
+
+...
+files:
+  ael-2.5.1.tgz: sha256:5523e875cd861ef438c2e4df312edc0096dd02ccc86979cbe83b5c497b5310ac
+
+-----BEGIN PGP SIGNATURE-----
+
+wsG5BAEBCgBtBYJrMn0LCRA/PMPsiV5BN0UUAAAAAAAcACBzYWx0QG5vdGF0aW9u
+cy5vcGVucGdwanMub3Jnl7cqf0ajuei3HFHw8pygIndWntJM4C3Jm1HGNVBZBuUW
+IQQ3FoN1+gs6itM4+K0/PMPsiV5BNwAAK0gQAIeGlrtQZb6lYSVCYAZS3yH9qk7e
+gnCvxRsFUl6yjr5ahrhzLkXkWqO6vJusZgaiAWi0ce5ZkPMe0gRf1b7O2hxuSyRt
+k8yolEdAA8LBO0tW16cu2V7tREpsX8ZS5IzuRmqJrlliwEbLARFlFyZ6sJobs7TS
+SWTXQJ+yT3Wd2G9qOXUo58QCyQ/LZmkbKsMzvahtThshuNazGewrYoaQ/Sr2knj7
+T2u4ds+dSK9zsBxccFPB6/kh8+9DLbf9N5QsAhLnhdgNNP/z7zRF+E1dNqWZ1cYL
+9vgw9im3uqfKgV6GFgdBj8mRbzkTYcIeHEROb8iwv3wM99+tTT1skeRBm/wGadCn
+A4v8yZLWnmDarhEC3m2ujGopMwu46Ix6pmDEqJBYFfP/OcWmndFITcn39AFLCWFG
+qrEOAXEtMTmWhPbhCzkaRfym4pTD/PsNmg/rlNL9C7Q+O48AS76/mSve7uiP5otS
+2VdFaW0Q5zJS0DohWkEwtYCwKb7xsL0opdyqbQoA4uQme2ur5nZ7q5kBu1F+WivN
+wUbs9Vn8+I3SwG9a/+cW4UfsdmvEGF1/2P72LiR+z8r8f+an7zRm168NqcBQXPfL
+OFCIiUyyISAh/RvP+nGBqNzVx+prHVSQ8wwRhDo4H3lQ2x+/KXMErEHDvDp0r53l
+XdSL1NWQgybF0hiT
+-----END PGP SIGNATURE-----
