@@ -69,6 +69,27 @@ def _safe_cfg_attr(cfg: Any, name: str, default: Any = None) -> Any:
         return default
 
 
+def _resolve_model_eos_set(model: nn.Module, eos_token_id: Any = None) -> set[int]:
+    """Collects all EOS / turn-end token IDs from explicit `eos_token_id`, `generation_config`, and `config`."""
+    eos_set: set[int] = set()
+    gen_cfg = getattr(model, "generation_config", None)
+    cfg = getattr(model, "config", None)
+    t_cfg = _safe_cfg_attr(cfg, "text_config", None) if cfg is not None else None
+    for src in (
+        eos_token_id,
+        getattr(gen_cfg, "eos_token_id", None) if gen_cfg is not None else None,
+        _safe_cfg_attr(cfg, "eos_token_id", None) if cfg is not None else None,
+        _safe_cfg_attr(t_cfg, "eos_token_id", None) if t_cfg is not None else None,
+    ):
+        if isinstance(src, int):
+            eos_set.add(src)
+        elif isinstance(src, (list, tuple, set)):
+            for x in src:
+                if isinstance(x, int):
+                    eos_set.add(x)
+    return eos_set
+
+
 def _rotate_half(x: torch.Tensor) -> torch.Tensor:
     x1 = x[..., : x.shape[-1] // 2]
     x2 = x[..., x.shape[-1] // 2 :]
@@ -248,6 +269,7 @@ class ISOMR2KVMemory(Cache):
         num_q_heads: Optional[int] = None,
         num_kv_heads: Optional[int] = None,
         head_dim: int = 64,
+        sliding_window: Optional[int] = None,
         revision_topic_threshold: float = 0.86,
         enable_landmark_paging: bool = True,
     ) -> None:
@@ -301,6 +323,8 @@ class ISOMR2KVMemory(Cache):
         self.num_q_heads = num_q_heads
         self.num_kv_heads = num_kv_heads
         self.head_dim = head_dim
+        self.sliding_window = sliding_window
+        self._has_sliding_attention = any(lt == "sliding_attention" for lt in self._layer_types)
         self.revision_topic_threshold = revision_topic_threshold
         self.enable_landmark_paging = enable_landmark_paging
         self._step_pos_ids: Optional[torch.LongTensor] = None
@@ -463,6 +487,7 @@ class ISOMR2KVMemory(Cache):
                     flag = bool(no_rope_cfg[l_i])
             layer_rope_flags.append(flag)
 
+        sliding_win_cfg = _safe_cfg_attr(cfg, "sliding_window", None)
         return cls(
             num_layers=num_layers,
             sink_tokens=sink_tokens,
@@ -482,6 +507,7 @@ class ISOMR2KVMemory(Cache):
             num_q_heads=num_q_heads,
             num_kv_heads=num_kv_heads,
             head_dim=head_dim,
+            sliding_window=int(sliding_win_cfg) if sliding_win_cfg is not None else None,
             enable_landmark_paging=enable_landmark_paging,
         )
 
@@ -687,6 +713,13 @@ class ISOMR2KVMemory(Cache):
     def _needs_virtual_positions(self, incoming_seq_len: int = 1) -> bool:
         if not self.uses_rope:
             return True
+        # Hybrid sliding-attention models (e.g. Gemma 3 / Gemma 4 with 28/35 `sliding_attention` layers at
+        # `sliding_window=512, rope_theta=10000`) never saw relative RoPE distances `> sliding_window` in
+        # their sliding layers during pretraining. Once tokens are evicted past `sliding_window`, contiguous
+        # virtual positions `[0 .. L_active - 1]` keep all active zones inside the trained RoPE horizon!
+        if self._has_sliding_attention and self.sliding_window is not None:
+            if len(self.landmark_pages) > 0 or (self.total_seen_tokens + incoming_seq_len) > self.sliding_window:
+                return True
         if self.max_position_embeddings is None:
             return False
         return (self.total_seen_tokens + incoming_seq_len) > int(self.max_position_embeddings * 0.95)
@@ -1539,6 +1572,7 @@ class UniversalISOMR2Streamer:
                 )
 
         try:
+            eos_set = _resolve_model_eos_set(self.model, eos_token_id)
             paged_ids = self.memory.route_and_page_landmarks(self.model, query_ids)
             if not self.memory.uses_rope and paged_ids:
                 # Re-align monotonic `wpe` positions across `[sink + newly_paged_landmarks + local]`!
@@ -1576,7 +1610,7 @@ class UniversalISOMR2Streamer:
 
                 next_tok = int(out.logits[:, -1, :].argmax(dim=-1).item())
                 generated.append(next_tok)
-                if eos_token_id is not None and next_tok == eos_token_id:
+                if next_tok in eos_set:
                     break
                 cur_input = torch.tensor([[next_tok]], device=device, dtype=torch.long)
 
@@ -2220,6 +2254,7 @@ class ISOMR2SSMMemoryStreamer:
             else:
                 cur_input = query_ids
 
+            eos_set = _resolve_model_eos_set(self.model, eos_token_id)
             generated: List[int] = []
             for _ in range(max_new_tokens):
                 c_len = int(cur_input.shape[1])
@@ -2240,7 +2275,7 @@ class ISOMR2SSMMemoryStreamer:
                 cursor += c_len
                 nxt = int(out.logits[:, -1, :].argmax(dim=-1).item())
                 generated.append(nxt)
-                if eos_token_id is not None and nxt == eos_token_id:
+                if nxt in eos_set:
                     break
                 cur_input = torch.tensor([[nxt]], device=device, dtype=torch.long)
 
