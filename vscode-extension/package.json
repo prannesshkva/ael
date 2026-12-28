@@ -1,0 +1,110 @@
+{
+  "name": "ael",
+  "displayName": "Ael — ISOM-R2 Long-Context Memory & MCP",
+  "description": "Bounded O(1) long-context memory (9M-10M+ tokens in <256 MB RAM) via Model Context Protocol for VS Code Copilot Agent Mode, Cursor, and Windsurf.",
+  "version": "2.5.2",
+  "publisher": "prannesshkva",
+  "license": "AGPL-3.0-or-later",
+  "icon": "icon.png",
+  "homepage": "https://github.com/prannesshkva/ael",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/prannesshkva/ael.git"
+  },
+  "bugs": {
+    "url": "https://github.com/prannesshkva/ael/issues"
+  },
+  "qna": "https://github.com/prannesshkva/ael/discussions",
+  "categories": [
+    "AI",
+    "Machine Learning",
+    "Other"
+  ],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai",
+    "memory",
+    "long-context",
+    "rag",
+    "cursor",
+    "copilot",
+    "isom-r2",
+    "ael"
+  ],
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "ael.mcpServerProvider",
+        "label": "Ael ISOM-R2 Memory (MCP)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "ael.configureVscodeMcp",
+        "title": "Ael: Configure MCP for VS Code (.vscode/mcp.json)"
+      },
+      {
+        "command": "ael.configureCursorMcp",
+        "title": "Ael: Configure MCP for Cursor (.cursor/mcp.json)"
+      },
+      {
+        "command": "ael.startProxyServer",
+        "title": "Ael: Start Local Proxy & Remote /mcp Server"
+      },
+      {
+        "command": "ael.openDocs",
+        "title": "Ael: Open Documentation & 4-Paradigm Benchmarks"
+      }
+    ],
+    "configuration": {
+      "title": "Ael ISOM-R2 Memory",
+      "properties": {
+        "ael.launcher": {
+          "type": "string",
+          "enum": [
+            "uvx",
+            "ael",
+            "python",
+            "remote"
+          ],
+          "enumDescriptions": [
+            "Zero-install launch via `uvx --from ael-engine ael mcp` (Recommended)",
+            "Use globally installed `ael` CLI (`pip install ael-engine`)",
+            "Use `python -m ael_engine.cli mcp`",
+            "Connect to a running Ael Streamable-HTTP `/mcp` server"
+          ],
+          "default": "uvx",
+          "description": "How Ael launches its local or remote MCP server."
+        },
+        "ael.remoteUrl": {
+          "type": "string",
+          "default": "http://localhost:8000/mcp",
+          "description": "Streamable-HTTP `/mcp` endpoint used when `ael.launcher` is set to `remote`."
+        },
+        "ael.autoIndexWorkspace": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically pass `--dir <workspaceFolder>` so Ael indexes the active workspace on startup."
+        },
+        "ael.showStatusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the Ael quick-action item in the status bar."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "package": "npx -y @vscode/vsce package",
+    "publish:vscode": "npx -y @vscode/vsce publish",
+    "publish:openvsx": "npx -y ovsx publish"
+  }
+}

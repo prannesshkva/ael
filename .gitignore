@@ -9,3 +9,4 @@ venv/
 mcp-publisher.exe
 mcp-publisher
 *.tar.gz
+*.vsix
