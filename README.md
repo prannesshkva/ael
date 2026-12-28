@@ -1,28 +1,53 @@
 # Ael (`ael`) ⚡
-### Universal Hybrid Frontier Context & API Accelerator Powered by ISOM-R2
+### Universal Post-Transformer Neural Memory & 10M-Token Context Runtime Powered by ISOM-R2
 
-**10.51M Unique Real Tokens Streamed in 179.6 MB RAM &bull; 99.96% Live Groq Prompt-Token Reduction &bull; 100% Fresh Held-Out Blind Recall & Factual Accuracy &bull; Drop-In for OpenAI, Claude Code, Gemini, Groq, Azure Foundry, Ollama & vLLM**
+**One Open-Source Memory Runtime Across All 4 Post-Transformer Paradigms (Transformers, Hybrid Gated-DeltaNet SSMs, Pure `0%`-Attention SSMs & Continuous Diffusion LLMs) &bull; `9.24M–10.51M` Real Tokens in `<256 MB` RAM &bull; `99.93%–99.98%` Prompt Compression &bull; Drop-In for OpenAI, Claude Code, Gemini, Groq, Ollama, vLLM & PyTorch**
 
 [![License](https://img.shields.io/badge/License-AGPL_3.0-blue.svg)](LICENSE)
 [![PyPI](https://img.shields.io/pypi/v/ael-engine.svg)](https://pypi.org/project/ael-engine/)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/prannesshkva/ael/blob/main/benchmarks/Evaluation_Ael_4Paradigm_SEC_2026.ipynb)
 [![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/ael)](https://artifacthub.io/packages/helm/ael/ael)
 [![Architecture](https://img.shields.io/badge/Manifold-ISOM--R2_SO(d)_Cayley-6d28d9.svg)](#mathematical-foundation-isom-r2)
-[![Throughput](https://img.shields.io/badge/Throughput-965%2C438_tok%2Fs-16a34a.svg)](#reproducible-local-cli-benchmark-ael-benchmark)
-[![Memory](https://img.shields.io/badge/Peak_RAM-29.58_MB_(Zero_GPU_Required)-ea580c.svg)](#reproducible-local-cli-benchmark-ael-benchmark)
+[![Paradigms](https://img.shields.io/badge/Paradigms-Gemma4_%7C_Qwen3.5_%7C_Mamba_%7C_Sigma3B-0891b2.svg)](#live-4-paradigm-post-transformer-gpu-showcase-924m-real-20252026-sec-tokens-on-1-free-tesla-t4)
 [![Protocols](https://img.shields.io/badge/APIs-OpenAI_%7C_Anthropic_%7C_Ollama_%7C_MCP_%7C_PyTorch_KV-0f172a.svg)](#drop-in-integrations-works-with-every-model--ide-agent)
 
 ---
 
-## Why Ael Exists (Where `Ael` Sits Alongside `Ollama` & `vLLM`)
+## Why Ael Exists (Where `Ael` Sits Alongside `Ollama`, `vLLM`, `LMCache` & `Mem0`)
 
-Modern AI engineering teams hit a brutal wall at repository and enterprise-document scale (`500K – 10M+` tokens):
+Modern AI engineering stacks split long-context memory across incompatible silos—and still hit a hard $\mathcal{O}(N)$ or $\mathcal{O}(S \cdot N^2)$ wall at `1M–10M+` tokens:
 
 | Infrastructure Layer | What It Solves | Where It Hits a Wall at 1M–10M Tokens |
 | :--- | :--- | :--- |
 | **`Ollama`** | Frictionless local GGUF runner | KV cache grows linearly $\mathcal{O}(N)$, crashing laptop GPUs past `32K–128K` tokens |
-| **`vLLM`** | High-throughput PagedAttention serving | Still $\mathcal{O}(N)$ KV memory (`57+ GiB` VRAM at 2M tokens); serves open weights only |
-| **`LiteLLM`** | Multi-provider API router | Forwards **100% of raw tokens** to cloud APIs (\$6–\$32 per 2M-token query, slow TTFT, leaks full codebase) |
-| **`Ael` (`ael`)** | **Universal Hybrid Frontier Context & API Accelerator** | Streams & indexes **2M–10M+ tokens locally** inside your laptop or Kubernetes VPC in **<30–180 MB RAM** via **ISOM-R2**, then forwards **only ~2,810–4,019 verbatim multi-hop anchor tokens** to **any** Frontier API or local `Ollama` / `vLLM` model |
+| **`vLLM` / `LMCache`** | High-throughput PagedAttention & KV offload | Still $\mathcal{O}(N)$ KV growth per sequence (`57+ GiB` VRAM at 2M tokens); Transformer-only; does not accelerate closed cloud APIs |
+| **`Mem0` / `Letta` / Vector RAG** | External chat memory & vector DB lookup | Requires external embedding models + vector/graph DBs; never plugs inside a model's pre-RoPE KV cache or hidden trajectories |
+| **`LiteLLM`** | Multi-provider API router | Forwards **100% of raw tokens** to cloud APIs (`$6–$32` per 2M-token query, slow TTFT, leaks full corpus) |
+| **`Ael` (`ael`)** | **Universal Post-Transformer Neural Memory & Context Runtime** | Unifies **zero-GPU `9M–10M+` token indexing** (`<256 MB` RAM, zero vector DB) **and** **in-model bounded $\mathcal{O}(1)$ PyTorch KV/state paging** across Transformers, Hybrid SSMs, Pure SSMs & Diffusion LLMs |
+
+---
+
+## Live 4-Paradigm Post-Transformer GPU Showcase (`9.24M` Real `2025–2026` SEC Tokens on 1 Free Tesla T4)
+
+Executed Notebook (18 cells, `0` errors, embedded outputs): [`benchmarks/Evaluation_Ael_4Paradigm_SEC_2026.ipynb`](benchmarks/Evaluation_Ael_4Paradigm_SEC_2026.ipynb) &bull; [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/prannesshkva/ael/blob/main/benchmarks/Evaluation_Ael_4Paradigm_SEC_2026.ipynb)
+
+<p align="center">
+  <img src="benchmarks/ael_v2_5_2_4paradigm_linkedin.png" alt="Ael v2.5.2 4-Paradigm Live Tesla T4 GPU Benchmark across Gemma 4, Qwen 3.5, Falcon-Mamba 7B, and NVIDIA Sigma-3B" width="100%" />
+</p>
+
+- **Zero Synthetic Padding, Zero Cloud APIs, Zero Vector DB:** Streamed **`96` live `2025–2026` SEC EDGAR `10-K`/`10-Q` filings** (`24` public tech/AI leaders, filed up to **December 4, 2026** — **`9,238,478` real non-code tokens**, `4,777` chunks) in **`255.83 MB` peak heap RAM** (`SO(16)` Cayley orthogonality error = **`1.17e-15`**), and evaluated **4 frontier post-Transformer architectures** from **4 different labs** locally on a **single free `14.56 GiB` Google Colab Tesla T4 GPU** (`PyTorch 2.14.1+cu130`, `ael-engine v2.5.2`).
+- **Zero-Contamination Control:** Without Ael, `google/gemma-4-E2B-it` explicitly refused all 4 late-2026 SEC queries (*"My knowledge is current only up to January 2025"*).
+
+| Paradigm Pillar | Lab & Model (`gated=False`) | Live SEC Corpus | Avg Forwarded | Avg Compression | Avg Ael 3-Hop CPU Latency | Avg Local T4 Decode (`0` APIs) | Verified Live Outcome |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **1. Shared-KV Transformer** | **Google** `gemma-4-E2B-it` | `9,238,478` tok (`24` cos) | `6,107` tok | **`1,513×`** (`99.934%`) | **`189.9 ms`** | **`30.61 s`** | Cited **`22/22`** exact 2026 filings (`SNOW $4.7B`, `META $42,621M` NI, `AMD $13.4B` Q3 / `$11.5B` Q2 + `MI450` GPUs, `CRWD $5.9B` backlog) |
+| **2A. Hybrid SSM (`3:1` DeltaNet)** | **Alibaba** `Qwen3.5-2B` | `9,238,478` tok (`24` cos) | `6,107` tok | **`1,513×`** (`99.934%`) | **`210.5 ms`** | **`33.71 s`** | Zero cross-bleed across all 12 companies (`ANET $2,709.0M` `+34.6%`, `INTC` Foundry `$174M`/`$31M`, `PANW $2,594M` / `73.6%` GM, `CRM` EPS `$6.67`) |
+| **2B. Pure SSM (`0%` Attention)** | **TII** `falcon-mamba-7b-instruct` *(4-bit)* | `9,238,478` tok (`24` cos) | `6,107` tok | **`1,513×`** (`99.934%`) | **`226.1 ms`** | **`125.14 s`** | Exact on cleaner excerpts (`CRM $11,133M`, `PLTR Assets $10,199,183`), empirically exposing pure `0%`-attention SSM tabular decay vs `3:1` Hybrid DeltaNet |
+| **3. Continuous 16D Block-Diffusion** | **NVIDIA** `Nemotron-Labs-Sigma-3B` *(32-step DDIM)* | `5,624,054` tok (`12` cos) | `2,913` tok | **`1,936×`** (`99.948%`) | **`136.6 ms`** | **`246.27 s`** | Exact decimal match (`AMD $11.5B` `+50%` / `54%` GM / `$2.0B` OpInc / `$2.3B` NI; `ANET $2,709M` / `61.7%` GM / `$1,158M` OpInc; `SNOW $4.7B` + zero-hallucination abstention) |
+
+> **Honest Engineering Boundaries:**
+> 1. **Sparse/Multi-Hop vs Dense MapReduce:** Ael replaces unbounded $\mathcal{O}(N)$ KV growth and SSM/dLLM prefix walls for episodic, multi-hop, and document/code reasoning—not single-pass dense global aggregation over every token simultaneously (e.g., counting word frequencies across 10,000 pages).
+> 2. **Small `2B` Entity Binding:** When 3 raw multi-company SEC tables (`~6K` tokens) are concatenated flat into a `2B` model, small models can cross-bind adjacent tables; isolating per-company hops eliminated cross-bleed cleanly.
 
 ---
 
@@ -130,9 +155,10 @@ Beyond static local monorepos, Ael acts as continuous, zero-migration working me
 - **`ael_ingest_source` (`reset: false`):** Streams any public `https://...` spec/doc URL or GitHub repository (`owner/repo` or `https://github.com/owner/repo`) directly into RAM with DNS/IP SSRF protection and zero local `git` cloning.
 - **Unbiased `894,712`-Token Everyday Evaluation ([`benchmarks/verify_everyday_unbiased.py`](benchmarks/verify_everyday_unbiased.py)):** Across `309` SHA-256-deduplicated real files (`8` projects: `.py`, `.tsx`, `.ts`, `.md`, `.yaml`, `.toml`, `.js`, zero synthetic padding) + multi-day chat revisions + PRDs/ADRs/postmortems + live streamed GitHub/HTTPS sources, Ael achieved **`9/9` (`100%`, `24/24` exact facts) in `4.3–10.7 ms` (`99.52%–99.76%` token reduction)**. *(Architectural boundary note: Tier-1 CPU spectral/lexical+AST retrieval requires at least morphological stem, numeric, or symbol overlap; pure zero-keyword-overlap paraphrases are resolved natively in hidden space by the `v2.4.0` in-model PyTorch `ISOMR2KVMemory` router below, or by attaching a Tier-2 neural embedder.)*
 
-### 6. Universal 4-Paradigm In-Model PyTorch Neural Memory Architecture (`ISOMR2KVMemory` — `v2.5.0`)
-`ael_engine.neural_kv` brings ISOM-R2 directly **inside** all four major post-Transformer neural paradigms (`transformers 4.x` & `5.x` compatible, zero weight changes, zero external embedding models; `pip install "ael-engine[gpu]"`):
-1. **Frontier Shared-KV & Per-Layer-Config Transformers (`UniversalISOMR2Streamer`):** Supports `Gemma 4` (`google/gemma-4-E2B-it` / `E4B-it` heterogeneous sliding/global `head_dim`, `attention_k_eq_v`, passive KV-shared layers), `Qwen`, `Llama`, `Mistral`, `Phi`, `DeepSeek`, `GPT-2`, `OPT`.
+### 6. Universal 4-Paradigm In-Model PyTorch Neural Memory Architecture (`ISOMR2KVMemory` — `v2.5.2`)
+`ael_engine.neural_kv` brings ISOM-R2 directly **inside** all four major post-Transformer neural paradigms (`transformers 4.x` & `5.27+` compatible, zero weight changes, zero external embedding models; `pip install "ael-engine[gpu]"`):
+1. **Frontier Shared-KV & Per-Layer-Config Transformers (`UniversalISOMR2Streamer`):** Supports `Gemma 4` (`google/gemma-4-E2B-it` / `E4B-it` heterogeneous sliding/global `head_dim`, `attention_k_eq_v`, passive KV-shared layers, automatic sliding-window virtual RoPE horizon guard), `Qwen`, `Llama`, `Mistral`, `Phi`, `DeepSeek`, `GPT-2`, `OPT`.
+   - *Live Colab T4 Proof on `google/gemma-4-E2B-it` (`bfloat16`, equal `400`-token active KV budget inside Gemma 4's `512` sliding window):* **`StreamingLLM-400`** scored **`0/6` (`0%`)** (`6.91 MB` stream KV), while **Ael `ISOMR2KVMemory-400`** scored **`6/6` (`100%`)** (`3/3` zero-keyword-overlap paraphrase + `3/3` superseding temporal revision, **`0` drift**) in **`2.41 MB` active GPU KV** (`3.26 s` decode).
 2. **Hybrid SSM + Attention (`UniversalISOMR2Streamer`):** Supports `Qwen 3.5` (`Qwen/Qwen3.5-2B` / `4B` `3:1` Gated DeltaNet linear recurrence + gated `2x` `q_proj` full attention + 3D partial M-RoPE) with non-destructive recurrent/conv state snapshotting.
 3. **Pure State-Space Models (`ISOMR2SSMMemoryStreamer`, `0%` Attention):** Supports `Mamba-2` (`AntonV/mamba2-1.3b-hf`), `Mamba`, `FalconMamba`, `RWKV` — keeps $\mathcal{O}(1)$ GPU recurrent state while eliminating exponential long-horizon recurrent decay via Copy-on-Write Episodic State Refocusing.
 4. **Iterative Bidirectional & Continuous Block-Diffusion LLMs (`ISOMR2DiffusionLLMStreamer`):** Supports discrete masked dLLMs (`GSAI-ML/LLaDA-8B-Instruct`, `Dream-org/Dream-v0-Instruct-7B`) and continuous Gaussian block-diffusion (`nvidia/Nemotron-Labs-Sigma-3B`) — condenses long $N$-token contexts once into an isometric `512`-token active manifold before all $S$ iterative denoising passes, eliminating the $\mathcal{O}(S \cdot (N + L_{\text{gen}})^2)$ denoising bottleneck.
