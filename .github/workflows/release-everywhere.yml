@@ -66,6 +66,7 @@ jobs:
 
       - name: Build & Push Multi-Arch Image (linux/amd64 + linux/arm64)
         env:
+          QUAY_USERNAME: ${{ secrets.QUAY_USERNAME }}
           QUAY_PASSWORD: ${{ secrets.QUAY_PASSWORD }}
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
@@ -77,7 +78,8 @@ jobs:
           TAGS="-t ghcr.io/${OWNER}/ael:latest -t ghcr.io/${OWNER}/ael:${VER}"
           if [ -n "$QUAY_PASSWORD" ]; then
             QUAY_USER="${QUAY_USERNAME:-prannessh_kva}"
-            TAGS="$TAGS -t quay.io/${QUAY_USER}/ael:latest -t quay.io/${QUAY_USER}/ael:${VER}"
+            QUAY_NS="${QUAY_USER%%+*}"
+            TAGS="$TAGS -t quay.io/${QUAY_NS}/ael:latest -t quay.io/${QUAY_NS}/ael:${VER}"
           fi
           if [ -n "$DOCKERHUB_TOKEN" ]; then
             TAGS="$TAGS -t ${OWNER}/ael:latest -t ${OWNER}/ael:${VER}"
