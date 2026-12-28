@@ -1,15 +1,32 @@
-# Ael (`ael`) ⚡
-### Universal Post-Transformer Neural Memory & 10M-Token Context Runtime Powered by ISOM-R2
+<div align="center">
 
-**One Open-Source Memory Runtime Across All 4 Post-Transformer Paradigms (Transformers, Hybrid Gated-DeltaNet SSMs, Pure `0%`-Attention SSMs & Continuous Diffusion LLMs) &bull; `9.24M–10.51M` Real Tokens in `<256 MB` RAM &bull; `99.93%–99.98%` Prompt Compression &bull; Drop-In for OpenAI, Claude Code, Gemini, Groq, Ollama, vLLM & PyTorch**
+<h1>Ael</h1>
 
-[![License](https://img.shields.io/badge/License-AGPL_3.0-blue.svg)](LICENSE)
-[![PyPI](https://img.shields.io/pypi/v/ael-engine.svg)](https://pypi.org/project/ael-engine/)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/prannesshkva/ael/blob/main/benchmarks/Evaluation_Ael_4Paradigm_SEC_2026.ipynb)
-[![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/ael)](https://artifacthub.io/packages/helm/ael/ael)
-[![Architecture](https://img.shields.io/badge/Manifold-ISOM--R2_SO(d)_Cayley-6d28d9.svg)](#mathematical-foundation-isom-r2)
-[![Paradigms](https://img.shields.io/badge/Paradigms-Gemma4_%7C_Qwen3.5_%7C_Mamba_%7C_Sigma3B-0891b2.svg)](#live-4-paradigm-post-transformer-gpu-showcase-924m-real-20252026-sec-tokens-on-1-free-tesla-t4)
-[![Protocols](https://img.shields.io/badge/APIs-OpenAI_%7C_Anthropic_%7C_Ollama_%7C_MCP_%7C_PyTorch_KV-0f172a.svg)](#drop-in-integrations-works-with-every-model--ide-agent)
+<h3>Universal Post-Transformer Neural Memory &amp; 10M-Token Context Runtime</h3>
+
+<p>
+  Bounded <code>O(1)</code> memory powered by <strong>ISOM-R2</strong> across Transformers, Hybrid Gated-DeltaNet SSMs, Pure SSMs &amp; Diffusion LLMs.<br />
+  Stream <strong>9.24M–10.51M real tokens</strong> in <strong>&lt;256 MB RAM</strong> with <strong>99.93%–99.98% prompt compression</strong> — drop-in for OpenAI, Claude Code, Gemini, Groq, Ollama, vLLM &amp; PyTorch.
+</p>
+
+<p>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL_3.0-blue.svg" alt="License" /></a>
+  <a href="https://pypi.org/project/ael-engine/"><img src="https://img.shields.io/pypi/v/ael-engine.svg" alt="PyPI" /></a>
+  <a href="https://colab.research.google.com/github/prannesshkva/ael/blob/main/benchmarks/Evaluation_Ael_4Paradigm_SEC_2026.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" /></a>
+  <a href="https://artifacthub.io/packages/helm/ael/ael"><img src="https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/ael" alt="Artifact Hub" /></a>
+  <a href="#mathematical-foundation-isom-r2"><img src="https://img.shields.io/badge/Manifold-ISOM--R2_SO(d)_Cayley-6d28d9.svg" alt="ISOM-R2" /></a>
+  <a href="#live-4-paradigm-post-transformer-gpu-showcase-924m-real-20252026-sec-tokens-on-1-free-tesla-t4"><img src="https://img.shields.io/badge/Paradigms-Gemma4_%7C_Qwen3.5_%7C_Mamba_%7C_Sigma3B-0891b2.svg" alt="4 Paradigms" /></a>
+</p>
+
+<p>
+  <a href="#60-second-quickstart"><strong>Quickstart</strong></a> &nbsp;&bull;&nbsp;
+  <a href="#live-4-paradigm-post-transformer-gpu-showcase-924m-real-20252026-sec-tokens-on-1-free-tesla-t4"><strong>4-Paradigm Benchmarks</strong></a> &nbsp;&bull;&nbsp;
+  <a href="#drop-in-integrations-works-with-every-model--ide-agent"><strong>Integrations &amp; MCP</strong></a> &nbsp;&bull;&nbsp;
+  <a href="#mathematical-foundation-isom-r2"><strong>ISOM-R2 Math</strong></a> &nbsp;&bull;&nbsp;
+  <a href="benchmarks/Evaluation_Ael_4Paradigm_SEC_2026.ipynb"><strong>Executed Notebook</strong></a>
+</p>
+
+</div>
 
 ---
 
