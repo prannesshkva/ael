@@ -1,4 +1,4 @@
-                                          # Ael (`ael`) ⚡
+# Ael (`ael`) ⚡
 ### Universal Hybrid Frontier Context & API Accelerator Powered by ISOM-R2
 
 **10.51M Unique Real Tokens Streamed in 179.6 MB RAM &bull; 99.96% Live Groq Prompt-Token Reduction &bull; 100% Fresh Held-Out Blind Recall & Factual Accuracy &bull; Drop-In for OpenAI, Claude Code, Gemini, Groq, Azure Foundry, Ollama & vLLM**
