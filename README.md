@@ -15,15 +15,15 @@
 
 ## Why Ael Exists (Where `Ael` Sits Alongside `Ollama`, `vLLM`, `LMCache` & `Mem0`)
 
-Modern AI engineering stacks split long-context memory across incompatible silos—and still hit a hard $\mathcal{O}(N)$ or $\mathcal{O}(S \cdot N^2)$ wall at `1M–10M+` tokens:
+Modern AI engineering stacks split long-context memory across incompatible silos—and still hit a hard `O(N)` or `O(S · N²)` wall at `1M–10M+` tokens:
 
 | Infrastructure Layer | What It Solves | Where It Hits a Wall at 1M–10M Tokens |
 | :--- | :--- | :--- |
-| **`Ollama`** | Frictionless local GGUF runner | KV cache grows linearly $\mathcal{O}(N)$, crashing laptop GPUs past `32K–128K` tokens |
-| **`vLLM` / `LMCache`** | High-throughput PagedAttention & KV offload | Still $\mathcal{O}(N)$ KV growth per sequence (`57+ GiB` VRAM at 2M tokens); Transformer-only; does not accelerate closed cloud APIs |
+| **`Ollama`** | Frictionless local GGUF runner | KV cache grows linearly (`O(N)`), crashing laptop GPUs past `32K–128K` tokens |
+| **`vLLM` / `LMCache`** | High-throughput PagedAttention & KV offload | Still `O(N)` KV growth per sequence (`57+ GiB` VRAM at 2M tokens); Transformer-only; does not accelerate closed cloud APIs |
 | **`Mem0` / `Letta` / Vector RAG** | External chat memory & vector DB lookup | Requires external embedding models + vector/graph DBs; never plugs inside a model's pre-RoPE KV cache or hidden trajectories |
 | **`LiteLLM`** | Multi-provider API router | Forwards **100% of raw tokens** to cloud APIs (`$6–$32` per 2M-token query, slow TTFT, leaks full corpus) |
-| **`Ael` (`ael`)** | **Universal Post-Transformer Neural Memory & Context Runtime** | Unifies **zero-GPU `9M–10M+` token indexing** (`<256 MB` RAM, zero vector DB) **and** **in-model bounded $\mathcal{O}(1)$ PyTorch KV/state paging** across Transformers, Hybrid SSMs, Pure SSMs & Diffusion LLMs |
+| **`Ael` (`ael`)** | **Universal Post-Transformer Neural Memory & Context Runtime** | Unifies **zero-GPU `9M–10M+` token indexing** (`<256 MB` RAM, zero vector DB) **and** **in-model bounded `O(1)` PyTorch KV/state paging** across Transformers, Hybrid SSMs, Pure SSMs & Diffusion LLMs |
 
 ---
 
@@ -46,7 +46,7 @@ Executed Notebook (18 cells, `0` errors, embedded outputs): [`benchmarks/Evaluat
 | **3. Continuous 16D Block-Diffusion** | **NVIDIA** `Nemotron-Labs-Sigma-3B` *(32-step DDIM)* | `5,624,054` tok (`12` cos) | `2,913` tok | **`1,936×`** (`99.948%`) | **`136.6 ms`** | **`246.27 s`** | Exact decimal match (`AMD $11.5B` `+50%` / `54%` GM / `$2.0B` OpInc / `$2.3B` NI; `ANET $2,709M` / `61.7%` GM / `$1,158M` OpInc; `SNOW $4.7B` + zero-hallucination abstention) |
 
 > **Honest Engineering Boundaries:**
-> 1. **Sparse/Multi-Hop vs Dense MapReduce:** Ael replaces unbounded $\mathcal{O}(N)$ KV growth and SSM/dLLM prefix walls for episodic, multi-hop, and document/code reasoning—not single-pass dense global aggregation over every token simultaneously (e.g., counting word frequencies across 10,000 pages).
+> 1. **Sparse/Multi-Hop vs Dense MapReduce:** Ael replaces unbounded `O(N)` KV growth and SSM/dLLM prefix walls for episodic, multi-hop, and document/code reasoning—not single-pass dense global aggregation over every token simultaneously (e.g., counting word frequencies across 10,000 pages).
 > 2. **Small `2B` Entity Binding:** When 3 raw multi-company SEC tables (`~6K` tokens) are concatenated flat into a `2B` model, small models can cross-bind adjacent tables; isolating per-company hops eliminated cross-bleed cleanly.
 
 ---
@@ -160,9 +160,9 @@ Beyond static local monorepos, Ael acts as continuous, zero-migration working me
 1. **Frontier Shared-KV & Per-Layer-Config Transformers (`UniversalISOMR2Streamer`):** Supports `Gemma 4` (`google/gemma-4-E2B-it` / `E4B-it` heterogeneous sliding/global `head_dim`, `attention_k_eq_v`, passive KV-shared layers, automatic sliding-window virtual RoPE horizon guard), `Qwen`, `Llama`, `Mistral`, `Phi`, `DeepSeek`, `GPT-2`, `OPT`.
    - *Live Colab T4 Proof on `google/gemma-4-E2B-it` (`bfloat16`, equal `400`-token active KV budget inside Gemma 4's `512` sliding window):* **`StreamingLLM-400`** scored **`0/6` (`0%`)** (`6.91 MB` stream KV), while **Ael `ISOMR2KVMemory-400`** scored **`6/6` (`100%`)** (`3/3` zero-keyword-overlap paraphrase + `3/3` superseding temporal revision, **`0` drift**) in **`2.41 MB` active GPU KV** (`3.26 s` decode).
 2. **Hybrid SSM + Attention (`UniversalISOMR2Streamer`):** Supports `Qwen 3.5` (`Qwen/Qwen3.5-2B` / `4B` `3:1` Gated DeltaNet linear recurrence + gated `2x` `q_proj` full attention + 3D partial M-RoPE) with non-destructive recurrent/conv state snapshotting.
-3. **Pure State-Space Models (`ISOMR2SSMMemoryStreamer`, `0%` Attention):** Supports `Mamba-2` (`AntonV/mamba2-1.3b-hf`), `Mamba`, `FalconMamba`, `RWKV` — keeps $\mathcal{O}(1)$ GPU recurrent state while eliminating exponential long-horizon recurrent decay via Copy-on-Write Episodic State Refocusing.
-4. **Iterative Bidirectional & Continuous Block-Diffusion LLMs (`ISOMR2DiffusionLLMStreamer`):** Supports discrete masked dLLMs (`GSAI-ML/LLaDA-8B-Instruct`, `Dream-org/Dream-v0-Instruct-7B`) and continuous Gaussian block-diffusion (`nvidia/Nemotron-Labs-Sigma-3B`) — condenses long $N$-token contexts once into an isometric `512`-token active manifold before all $S$ iterative denoising passes, eliminating the $\mathcal{O}(S \cdot (N + L_{\text{gen}})^2)$ denoising bottleneck.
-- **3-Zone Bounded GPU KV (`Zone 1: Sinks` + `Zone 2: Paged Canonical Pre-RoPE Landmarks` + `Zone 3: Local Window`):** Un-rotates full and partial post-RoPE keys via exact $2\times 2$ algebraic determinant inverse ($2.38\times 10^{-7}$ error), stores offloaded KV/hidden blocks in CPU RAM with differentiable $\text{SO}(32)$ Cayley descriptors ($2.77\times 10^{-15}$ orthogonality error, full autograd support), and pages the top-$K$ blocks back onto GPU using deep `Q/K` or hidden routing + symmetric non-negative CSLS hubness whitening + directional sub-span causal seam pairing (`0.00e+00` causal future-token leakage).
+3. **Pure State-Space Models (`ISOMR2SSMMemoryStreamer`, `0%` Attention):** Supports `Mamba-2` (`AntonV/mamba2-1.3b-hf`), `Mamba`, `FalconMamba`, `RWKV` — keeps `O(1)` GPU recurrent state while eliminating exponential long-horizon recurrent decay via Copy-on-Write Episodic State Refocusing.
+4. **Iterative Bidirectional & Continuous Block-Diffusion LLMs (`ISOMR2DiffusionLLMStreamer`):** Supports discrete masked dLLMs (`GSAI-ML/LLaDA-8B-Instruct`, `Dream-org/Dream-v0-Instruct-7B`) and continuous Gaussian block-diffusion (`nvidia/Nemotron-Labs-Sigma-3B`) — condenses long `N`-token contexts once into an isometric `512`-token active manifold before all `S` iterative denoising passes, eliminating the `O(S · (N + L_gen)²)` denoising bottleneck.
+- **3-Zone Bounded GPU KV (`Zone 1: Sinks` + `Zone 2: Paged Canonical Pre-RoPE Landmarks` + `Zone 3: Local Window`):** Un-rotates full and partial post-RoPE keys via exact `2×2` algebraic determinant inverse (`2.38e-7` max error), stores offloaded KV/hidden blocks in CPU RAM with differentiable `SO(32)` Cayley descriptors (`2.77e-15` orthogonality error, full autograd support), and pages the top-`K` blocks back onto GPU using deep `Q/K` or hidden routing + symmetric non-negative CSLS hubness whitening + directional sub-span causal seam pairing (`0.00e+00` causal future-token leakage).
 - **Breaks Hard Architectural Context Walls (`gpt2` `124M`, `n_positions = 1,024`):** Streams `3,200` real Wikipedia prose tokens cleanly (`PPL = 25.996`, `256` active GPU tokens / `18.0 MB`), whereas native `gpt2` crashes past token `1,024` (`IndexError`).
 - **Unbiased Non-Code 4-Way GPU Evaluation ([`benchmarks/verify_phase_b_neural_kv_unbiased.py`](benchmarks/verify_phase_b_neural_kv_unbiased.py) &bull; [`benchmarks/phase_b_neural_kv_unbiased_audit.json`](benchmarks/phase_b_neural_kv_unbiased_audit.json), Frozen `SHA-256: e0124ba5ceb5b43b`):** Evaluated on `Qwen/Qwen2.5-1.5B-Instruct` (FP16 on a 4 GB NVIDIA RTX 3050 Laptop GPU) across **14 live Wikipedia articles (`1,254` SHA-256-deduplicated paragraphs, `10,996` tokens, zero code, zero synthetic padding)** interleaved with human episodic memories, zero-keyword-overlap semantic paraphrases, and superseding temporal revisions under an equal `512`-token (`16.27 MB`) GPU KV budget:
 
@@ -171,7 +171,7 @@ Beyond static local monorepos, Ael acts as continuous, zero-migration working me
 | `SlidingWindow-512` | `512` | `16.27 MB` | `45.109` | `0 / 11` (`0.0%`) | `0 / 5` (`0.0%`) | `0 / 23` (`0.0%`) | `4.77 s` |
 | `StreamingLLM-512` *(Attention Sinks)* | `512` | `16.27 MB` | `8.624` | `1 / 11` (`9.1%`) | `0 / 5` (`0.0%`) | `2 / 23` (`8.7%`) | `5.24 s` |
 | **Ael `ISOMR2KVMemory-512`** *(`v2.4.0`)* | **`512`** | **`16.27 MB` (`18.5×` smaller)** | **`8.746`** | **`10 / 11` (`90.9%`)** | **`5 / 5` (`100.0%`)** | **`21 / 23` (`91.3%`, `10.5×` vs Sinks)** | **`5.43 s` (`6.8×` faster vs Full KV)** |
-| `Full DynamicCache` *(Unbounded $\mathcal{O}(N)$ Oracle)* | `10,996` | `300.67 MB` (`1.0×`) | `7.879` | `11 / 11` (`100.0%`) | `5 / 5` (`100.0%`) | `23 / 23` (`100.0%`) | `36.71 s` |
+| `Full DynamicCache` *(Unbounded `O(N)` Oracle)* | `10,996` | `300.67 MB` (`1.0×`) | `7.879` | `11 / 11` (`100.0%`) | `5 / 5` (`100.0%`) | `23 / 23` (`100.0%`) | `36.71 s` |
 
 *(Transparent failure-mode note: `ISOMR2KVMemory-512` resolved `5/5` (`100%`) zero-overlap semantic paraphrases and `2/3` temporal superseding revisions (`H2`, `H4`), missing only `E2` where the earlier flight draft ranked ahead of the rebooking note.)*
 
@@ -220,12 +220,12 @@ Reproducible directly via `ael benchmark --tokens 2150000` (audited JSON telemet
 | **Real Corpus Streamed** | **2,136,717 tokens** | Real Python ecosystem modules (zero synthetic padding) |
 | **Cold Ingestion Throughput** | **965,438 tokens/sec** (`2.21 s`) | Sub-3-second indexing of a 2.14M-token monorepo on pure CPU |
 | **Peak Heap Memory Footprint** | **29.58 MB** | Fits in a 256Mi Kubernetes pod (vs `57.3 GiB` FP16 GQA KV cache) |
-| **1,024-Step $\text{SO}(16)$ Cayley Error** | **`3.09e-13`** (`1-step: 8.71e-16`) | Exact norm preservation $\|\mathbf{W}^\top\mathbf{W} - \mathbf{I}\|_F < 10^{-12}$ |
-| **Sub-Harmonic Phase Sweep** | **`1.2803 rad`** ($< 2\pi = 6.2832\text{ rad}$) | Zero rotational phase aliasing across 10.48M-token horizon |
-| **$\mathcal{O}(1)$ SHA-256 Radix 1-File Delta** | **`102.70 ms`** (`99.93%` cache hits) | **`21.6×` faster** incremental re-index when 1 file changes |
+| **1,024-Step `SO(16)` Cayley Error** | **`3.09e-13`** (`1-step: 8.71e-16`) | Exact norm preservation (`‖WᵀW − I‖_F < 1e-12`) |
+| **Sub-Harmonic Phase Sweep** | **`1.2803 rad`** (`< 2π = 6.2832 rad`) | Zero rotational phase aliasing across 10.48M-token horizon |
+| **`O(1)` SHA-256 Radix 1-File Delta** | **`102.70 ms`** (`99.93%` cache hits) | **`21.6×` faster** incremental re-index when 1 file changes |
 | **Multi-Hop Entity Recall@K** | **`100.0%`** (`11 / 11` distant hops) | Zero missed dependencies across `855K – 1.81M` token gaps |
 | **Average Retrieval Latency** | **`8.94 ms`** | Real-time interactive IDE & agent execution |
-| **Prompt Token Compression** | **`2,136,717` $\to$ `2,810` tokens** | **`99.87%` token reduction (`760.4×` compression)** |
+| **Prompt Token Compression** | **`2,136,717` → `2,810` tokens** | **`99.87%` token reduction (`760.4×` compression)** |
 
 ### 2. Multi-Hop Cross-Module Retrieval Breakdown (`855K – 1.81M` Token Gaps)
 
@@ -255,12 +255,21 @@ Reproducible directly via `ael benchmark --tokens 2150000` (audited JSON telemet
 
 ## Mathematical Foundation: ISOM-R2
 
-1. **Continuous $\text{SO}(16)$ Lie-Manifold Cayley Transport:**
-   $$\mathbf{W} = \left(\mathbf{I} - \frac{1}{2}\mathbf{A}\right)^{-1}\left(\mathbf{I} + \frac{1}{2}\mathbf{A}\right), \quad \mathbf{A} = -\mathbf{A}^\top \in \mathfrak{so}(16)$$
-   Preserves exact Euclidean norms and inner-product geometry across millions of tokens ($\|\mathbf{W}^\top\mathbf{W} - \mathbf{I}\|_F = 8.71 \times 10^{-16}$).
-2. **Sub-Harmonic Frequency Calibration ($\omega_{\min}$):**
-   $$\omega_{\min} = \frac{2\pi}{N_{\max}} = \frac{2\pi}{10,485,760} \approx 5.9921 \times 10^{-7}\text{ rad/token}$$
-   Guarantees the slowest rotational plane completes strictly less than one revolution across 10.48M tokens.
+1. **Continuous `SO(16)` Lie-Manifold Cayley Transport:**
+
+$$
+\mathbf{W} = \left(\mathbf{I} - \frac{1}{2}\mathbf{A}\right)^{-1}\left(\mathbf{I} + \frac{1}{2}\mathbf{A}\right), \quad \mathbf{A} = -\mathbf{A}^\top \in \mathfrak{so}(16)
+$$
+
+Preserves exact Euclidean norms and inner-product geometry across millions of tokens (`‖WᵀW − I‖_F = 8.71e-16`, `1.17e-15` across `9.24M` SEC tokens).
+
+2. **Sub-Harmonic Frequency Calibration (`ω_min`):**
+
+$$
+\omega_{\min} = \frac{2\pi}{N_{\max}} = \frac{2\pi}{10,485,760} \approx 5.9921 \times 10^{-7}\text{ rad/token}
+$$
+
+Guarantees the slowest rotational plane completes strictly less than one revolution across a `10.48M`-token horizon.
 3. **Entity-Balanced Multi-Hop Micro-Window Slicing:**
    Reserves dedicated retrieval slots per distinct AST symbol/entity in the query before global BM25F + submodular IDF-coverage MMR ranking, preventing high-frequency helper modules from starving distant second- and third-hop architectural definitions.
 
