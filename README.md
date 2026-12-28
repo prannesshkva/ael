@@ -19,6 +19,12 @@
 </p>
 
 <p>
+  <a href="https://vscode.dev/redirect/mcp/install?name=ael&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22ael-engine%22%2C%22ael%22%2C%22mcp%22%5D%7D"><img src="https://img.shields.io/badge/VS_Code-Install_Ael_MCP-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white" alt="Install Ael MCP in VS Code" /></a>
+  <a href="https://insiders.vscode.dev/redirect/mcp/install?name=ael&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22ael-engine%22%2C%22ael%22%2C%22mcp%22%5D%7D&quality=insiders"><img src="https://img.shields.io/badge/VS_Code_Insiders-Install_Ael_MCP-24bfa5?style=flat-square&logo=visualstudiocode&logoColor=white" alt="Install Ael MCP in VS Code Insiders" /></a>
+  <a href="https://cursor.com/en/install-mcp?name=ael&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJhZWwtZW5naW5lIiwiYWVsIiwibWNwIl19"><img src="https://img.shields.io/badge/Cursor-Install_Ael_MCP-111827?style=flat-square&logo=cursor&logoColor=white" alt="Install Ael MCP in Cursor" /></a>
+</p>
+
+<p>
   <a href="#60-second-quickstart"><strong>Quickstart</strong></a> &nbsp;&bull;&nbsp;
   <a href="#live-4-paradigm-post-transformer-gpu-showcase-924m-real-20252026-sec-tokens-on-1-free-tesla-t4"><strong>4-Paradigm Benchmarks</strong></a> &nbsp;&bull;&nbsp;
   <a href="#drop-in-integrations-works-with-every-model--ide-agent"><strong>Integrations &amp; MCP</strong></a> &nbsp;&bull;&nbsp;
@@ -141,6 +147,29 @@ for chunk in resp:
 ```
 
 ### 3. Model Context Protocol (`ael mcp` & Zero-Download Remote `/mcp`)
+
+**One-click install for VS Code (GitHub Copilot Agent Mode) & Cursor:**
+
+<p>
+  <a href="https://vscode.dev/redirect/mcp/install?name=ael&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22ael-engine%22%2C%22ael%22%2C%22mcp%22%5D%7D"><img src="https://img.shields.io/badge/VS_Code-Install_Ael_MCP-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=white" alt="Install Ael MCP in VS Code" /></a>
+  <a href="https://insiders.vscode.dev/redirect/mcp/install?name=ael&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22ael-engine%22%2C%22ael%22%2C%22mcp%22%5D%7D&quality=insiders"><img src="https://img.shields.io/badge/VS_Code_Insiders-Install_Ael_MCP-24bfa5?style=for-the-badge&logo=visualstudiocode&logoColor=white" alt="Install Ael MCP in VS Code Insiders" /></a>
+  <a href="https://cursor.com/en/install-mcp?name=ael&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJhZWwtZW5naW5lIiwiYWVsIiwibWNwIl19"><img src="https://img.shields.io/badge/Cursor-Install_Ael_MCP-111827?style=for-the-badge&logo=cursor&logoColor=white" alt="Install Ael MCP in Cursor" /></a>
+</p>
+
+**Manual `.vscode/mcp.json` (VS Code Workspace — auto-indexes your active project):**
+```json
+{
+  "servers": {
+    "ael": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["--from", "ael-engine", "ael", "mcp", "--dir", "${workspaceFolder}"]
+    }
+  }
+}
+```
+
+**Manual `.cursor/mcp.json` / Claude Desktop / Windsurf:**
 ```json
 {
   "mcpServers": {
