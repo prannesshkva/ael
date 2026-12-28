@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ael v2.5.2 — Universal Post-Transformer Neural Memory (ISOM-R2)</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a2e;
+      --surface-2: #18233d;
+      --border: #253456;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --indigo: #6366f1;
+      --teal: #14b8a6;
+      --sky: #38bdf8;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top center, #142042 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 36px 20px 64px; }
+    .hero { text-align: center; padding: 18px 0 28px; }
+    .pill {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      color: #c7d2fe;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); margin: 14px 0 8px; letter-spacing: -0.03em; }
+    .subtitle { max-width: 780px; margin: 0 auto 22px; color: var(--muted); font-size: 1.05rem; }
+    .btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 16px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 16px; border-radius: 10px;
+      font-weight: 600; font-size: 0.9rem; text-decoration: none;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--sky); }
+    .btn.primary { background: linear-gradient(135deg, #4f46e5, #0d9488); border: none; color: #fff; }
+    .btn.vscode { background: #007acc; border: none; color: #fff; }
+    .btn.cursor { background: #111827; border: 1px solid #475569; color: #fff; }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px; margin: 28px 0;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px 20px;
+    }
+    .kpi-val { font-size: 1.65rem; font-weight: 800; color: var(--sky); letter-spacing: -0.02em; }
+    .kpi-lbl { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; margin-top: 22px;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 1.3rem; letter-spacing: -0.01em; }
+    .card p.desc { margin: 0 0 18px; color: var(--muted); font-size: 0.94rem; }
+
+    .chart-box {
+      background: #ffffff; border-radius: 12px; padding: 10px; overflow: hidden;
+    }
+    .chart-box img { width: 100%; height: auto; display: block; border-radius: 6px; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.9rem; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: #cbd5e1; font-weight: 600; background: var(--surface-2); }
+    tr:hover td { background: rgba(56, 189, 248, 0.05); }
+    code {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      background: #0f172a; padding: 2px 6px; border-radius: 6px; font-size: 0.85em; color: #7dd3fc;
+    }
+
+    .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .field label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    .field input[type="range"] { width: 100%; accent-color: var(--teal); }
+    .field select {
+      width: 100%; padding: 9px 10px; border-radius: 8px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 0.92rem;
+    }
+    .calc-out {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px; margin-top: 18px;
+    }
+    .out-pill {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+    }
+    .out-pill .v { font-size: 1.35rem; font-weight: 800; color: #5eead4; }
+    .out-pill .k { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+
+    pre {
+      background: #090e1a; border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 0.86rem; color: #e2e8f0;
+    }
+    footer { text-align: center; margin-top: 40px; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--sky); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <span class="pill">Open-Source AGPL-3.0 &bull; v2.5.2 &bull; Zero Vector DB &bull; Zero APIs</span>
+      <h1>Ael &mdash; ISOM-R2 Neural Memory Runtime</h1>
+      <p class="subtitle">
+        Bounded <code>O(1)</code> long-context memory powered by <strong>SO(16) Cayley orthogonal rotations</strong> across
+        <strong>Transformers</strong>, <strong>Hybrid Gated-DeltaNet SSMs</strong>, <strong>Pure SSMs</strong> &amp; <strong>Continuous Diffusion LLMs</strong>.
+        Verified live on <strong>9.24M real 2025&ndash;2026 SEC tokens</strong> on 1 free Tesla T4 GPU.
+      </p>
+      <div class="btn-row">
+        <a class="btn primary" href="https://colab.research.google.com/github/prannesshkva/ael/blob/main/benchmarks/Evaluation_Ael_4Paradigm_SEC_2026.ipynb" target="_blank">Open 4-Paradigm Colab Notebook</a>
+        <a class="btn vscode" href="https://vscode.dev/redirect/mcp/install?name=ael&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22ael-engine%22%2C%22ael%22%2C%22mcp%22%5D%7D" target="_blank">1-Click Install in VS Code</a>
+        <a class="btn cursor" href="https://cursor.com/en/install-mcp?name=ael&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJhZWwtZW5naW5lIiwiYWVsIiwibWNwIl19" target="_blank">1-Click Install in Cursor</a>
+        <a class="btn" href="https://github.com/prannesshkva/ael" target="_blank">GitHub Repository</a>
+        <a class="btn" href="https://pypi.org/project/ael-engine/" target="_blank">PyPI: ael-engine</a>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-val">9,238,478 tok</div>
+        <div class="kpi-lbl">Real 2025&ndash;2026 SEC EDGAR filings indexed in 255.83 MB peak RAM</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">1,513&times;&ndash;1,936&times;</div>
+        <div class="kpi-lbl">Prompt compression (99.934%&ndash;99.948% reduction) in 136&ndash;226 ms CPU</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">6/6 (100%)</div>
+        <div class="kpi-lbl">In-model Gemma 4 KV recall (2.41 MB active KV) vs StreamingLLM 0/6</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">1.17 &times; 10<sup>-15</sup></div>
+        <div class="kpi-lbl">SO(16) Cayley orthogonality error ||Q<sup>T</sup>Q &minus; I||<sub>F</sub> (machine precision)</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Audited 4-Paradigm Live GPU Benchmark (1&times; Free Tesla T4, 14.56 GiB VRAM)</h2>
+      <p class="desc">
+        Zero synthetic padding, zero vector database, zero cloud APIs. Every number below comes from the executed notebook
+        <code>benchmarks/Evaluation_Ael_4Paradigm_SEC_2026.ipynb</code> against live 2025&ndash;2026 SEC 10-K/10-Q filings (up to Dec 4, 2026).
+      </p>
+      <div class="chart-box">
+        <img src="ael_v2_5_2_4paradigm_linkedin.png" alt="Ael v2.5.2 4-Paradigm Live GPU Benchmark Chart" />
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Paradigm</th>
+              <th>Model</th>
+              <th>Live SEC Corpus</th>
+              <th>Compression</th>
+              <th>Ael CPU Retrieval</th>
+              <th>T4 GPU Decode</th>
+              <th>Verified Outcome</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Shared-KV Transformer</strong></td>
+              <td><code>google/gemma-4-E2B-it</code></td>
+              <td>9,238,478 tok</td>
+              <td><strong>1,513&times;</strong> (99.934%)</td>
+              <td>189.9 ms</td>
+              <td>30.61 s</td>
+              <td>22/22 exact 2026 filings cited (zero-context refused: Jan 2025 cutoff)</td>
+            </tr>
+            <tr>
+              <td><strong>2A. 3:1 Hybrid Gated-DeltaNet</strong></td>
+              <td><code>Qwen/Qwen3.5-2B</code></td>
+              <td>9,238,478 tok</td>
+              <td><strong>1,513&times;</strong> (99.934%)</td>
+              <td>210.5 ms</td>
+              <td>33.71 s</td>
+              <td>12/12 companies extracted cleanly with zero cross-bleed</td>
+            </tr>
+            <tr>
+              <td><strong>2B. Pure 0%-Attention SSM</strong></td>
+              <td><code>tiiuae/falcon-mamba-7b-instruct</code></td>
+              <td>9,238,478 tok</td>
+              <td><strong>1,513&times;</strong> (99.934%)</td>
+              <td>226.1 ms</td>
+              <td>125.14 s</td>
+              <td>Exact on clean tables (CRM $11,133M); exposes 0%-attn tabular drift</td>
+            </tr>
+            <tr>
+              <td><strong>3. Continuous Diffusion LLM</strong></td>
+              <td><code>nvidia/Nemotron-Labs-Sigma-3B</code></td>
+              <td>5,624,054 tok</td>
+              <td><strong>1,936&times;</strong> (99.948%)</td>
+              <td>136.6 ms</td>
+              <td>246.27 s (32-step DDIM)</td>
+              <td>Exact decimals (AMD $11.5B +50%, ANET $2,709M, SNOW $4.7B)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Interactive ISOM-R2 Memory &amp; API Cost Estimator</h2>
+      <p class="desc">Estimate how much RAM, GPU KV-cache VRAM, and API spend Ael saves on your own codebase or document corpus.</p>
+      <div class="calc-grid">
+        <div class="field">
+          <label for="tokSlider">Corpus Size: <strong id="tokVal">2,000,000</strong> tokens</label>
+          <input id="tokSlider" type="range" min="100000" max="10000000" step="100000" value="2000000" />
+        </div>
+        <div class="field">
+          <label for="topkSlider">Retrieved Landmarks (top_k): <strong id="topkVal">4</strong> (~3,600 tok)</label>
+          <input id="topkSlider" type="range" min="1" max="8" step="1" value="4" />
+        </div>
+        <div class="field">
+          <label for="priceSelect">Target Frontier / Local Model</label>
+          <select id="priceSelect">
+            <option value="3.00">Claude Sonnet / Mid-Tier ($3.00 / 1M input tok)</option>
+            <option value="15.00">Claude Opus / Frontier ($15.00 / 1M input tok)</option>
+            <option value="2.50">GPT-4.1 / Gemini Pro ($2.50 / 1M input tok)</option>
+            <option value="0.00">Local GPU (Gemma 4 / Qwen 3.5 / Ollama &mdash; $0 API)</option>
+          </select>
+        </div>
+      </div>
+      <div class="calc-out">
+        <div class="out-pill"><div class="v" id="outComp">555&times;</div><div class="k">Prompt Compression</div></div>
+        <div class="out-pill"><div class="v" id="outRam">55 MB</div><div class="k">Est. Ael CPU Heap RAM</div></div>
+        <div class="out-pill"><div class="v" id="outRaw">$6.00</div><div class="k">Raw Context Cost / Query</div></div>
+        <div class="out-pill"><div class="v" id="outAel">$0.011</div><div class="k">Ael ISOM-R2 Cost / Query</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>60-Second Local Quickstart (PyPI, MCP &amp; PyTorch KV)</h2>
+      <pre><code># 1. Install Ael (100% free, AGPL-3.0)
+pip install ael-engine
+
+# 2. Launch zero-install MCP server for VS Code, Cursor &amp; Claude Code
+uvx --from ael-engine ael mcp --dir /path/to/your/monorepo
+
+# 3. Or run the drop-in OpenAI + Anthropic + Ollama + /mcp proxy
+ael serve --port 8000 --dir /path/to/your/monorepo</code></pre>
+    </section>
+
+    <footer>
+      Built by <strong>Prannessh K. V. A.</strong> &bull;
+      <a href="https://github.com/prannesshkva/ael" target="_blank">GitHub</a> &bull;
+      <a href="https://pypi.org/project/ael-engine/" target="_blank">PyPI</a> &bull;
+      <a href="https://artifacthub.io/packages/helm/ael/ael" target="_blank">Artifact Hub</a> &bull;
+      License: AGPL-3.0-or-later
+    </footer>
+  </div>
+
+  <script>
+    const tokSlider = document.getElementById("tokSlider");
+    const topkSlider = document.getElementById("topkSlider");
+    const priceSelect = document.getElementById("priceSelect");
+
+    function updateCalc() {
+      const N = Number(tokSlider.value);
+      const k = Number(topkSlider.value);
+      const rate = Number(priceSelect.value);
+      const fwd = Math.min(N, k * 900);
+      const comp = N / Math.max(1, fwd);
+      const ramMb = Math.max(8, Math.round((N / 9238478) * 255.83));
+      const rawCost = (N / 1e6) * rate;
+      const aelCost = (fwd / 1e6) * rate;
+
+      document.getElementById("tokVal").textContent = N.toLocaleString();
+      document.getElementById("topkVal").textContent = `${k} (~${fwd.toLocaleString()} tok)`;
+      document.getElementById("outComp").textContent = `${Math.round(comp).toLocaleString()}×`;
+      document.getElementById("outRam").textContent = `${ramMb} MB`;
+      document.getElementById("outRaw").textContent = rate === 0 ? "OOM (>16 GB)" : `$${rawCost.toFixed(2)}`;
+      document.getElementById("outAel").textContent = rate === 0 ? "Fits 1× T4" : `$${aelCost.toFixed(3)}`;
+    }
+    tokSlider.addEventListener("input", updateCalc);
+    topkSlider.addEventListener("input", updateCalc);
+    priceSelect.addEventListener("change", updateCalc);
+    updateCalc();
+  </script>
+</body>
+</html>
