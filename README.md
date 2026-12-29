@@ -12,6 +12,7 @@
 <p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL_3.0-blue.svg" alt="License" /></a>
   <a href="https://pypi.org/project/ael-engine/"><img src="https://img.shields.io/pypi/v/ael-engine.svg" alt="PyPI" /></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=prannesshkva.ael-isom-r2"><img src="https://img.shields.io/visual-studio-marketplace/v/prannesshkva.ael-isom-r2?label=VS%20Marketplace&color=007ACC" alt="VS Code Marketplace" /></a>
   <a href="https://colab.research.google.com/github/prannesshkva/ael/blob/main/benchmarks/Evaluation_Ael_4Paradigm_SEC_2026.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" /></a>
   <a href="https://huggingface.co/spaces/Prannesshkva/ael-isom-r2"><img src="https://img.shields.io/badge/Hugging_Face-Live_Space-FFD21E?logo=huggingface&logoColor=black" alt="Hugging Face Space" /></a>
   <a href="https://artifacthub.io/packages/helm/ael/ael"><img src="https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/ael" alt="Artifact Hub" /></a>
@@ -20,6 +21,7 @@
 </p>
 
 <p>
+  <a href="https://marketplace.visualstudio.com/items?itemName=prannesshkva.ael-isom-r2"><img src="https://img.shields.io/badge/VS_Marketplace-prannesshkva.ael--isom--r2-5C2D91?style=flat-square&logo=visualstudiocode&logoColor=white" alt="VS Code Marketplace Extension" /></a>
   <a href="https://vscode.dev/redirect/mcp/install?name=ael&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22ael-engine%22%2C%22ael%22%2C%22mcp%22%5D%7D"><img src="https://img.shields.io/badge/VS_Code-Install_Ael_MCP-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white" alt="Install Ael MCP in VS Code" /></a>
   <a href="https://insiders.vscode.dev/redirect/mcp/install?name=ael&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22ael-engine%22%2C%22ael%22%2C%22mcp%22%5D%7D&quality=insiders"><img src="https://img.shields.io/badge/VS_Code_Insiders-Install_Ael_MCP-24bfa5?style=flat-square&logo=visualstudiocode&logoColor=white" alt="Install Ael MCP in VS Code Insiders" /></a>
   <a href="https://cursor.com/en/install-mcp?name=ael&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJhZWwtZW5naW5lIiwiYWVsIiwibWNwIl19"><img src="https://img.shields.io/badge/Cursor-Install_Ael_MCP-111827?style=flat-square&logo=cursor&logoColor=white" alt="Install Ael MCP in Cursor" /></a>
