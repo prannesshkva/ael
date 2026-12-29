@@ -1,298 +1,1259 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ael v2.5.2 — Universal Post-Transformer Neural Memory (ISOM-R2)</title>
-  <style>
-    :root {
-      --bg: #0b1020;
-      --surface: #121a2e;
-      --surface-2: #18233d;
-      --border: #253456;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --indigo: #6366f1;
-      --teal: #14b8a6;
-      --sky: #38bdf8;
-      --amber: #f59e0b;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top center, #142042 0%, var(--bg) 55%);
-      color: var(--text);
-      line-height: 1.55;
-    }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 36px 20px 64px; }
-    .hero { text-align: center; padding: 18px 0 28px; }
-    .pill {
-      display: inline-block;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(99, 102, 241, 0.16);
-      border: 1px solid rgba(99, 102, 241, 0.45);
-      color: #c7d2fe;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-    h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); margin: 14px 0 8px; letter-spacing: -0.03em; }
-    .subtitle { max-width: 780px; margin: 0 auto 22px; color: var(--muted); font-size: 1.05rem; }
-    .btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 16px; }
-    .btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 10px 16px; border-radius: 10px;
-      font-weight: 600; font-size: 0.9rem; text-decoration: none;
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      transition: transform 0.12s ease, border-color 0.15s ease;
-    }
-    .btn:hover { transform: translateY(-1px); border-color: var(--sky); }
-    .btn.primary { background: linear-gradient(135deg, #4f46e5, #0d9488); border: none; color: #fff; }
-    .btn.vscode { background: #007acc; border: none; color: #fff; }
-    .btn.cursor { background: #111827; border: 1px solid #475569; color: #fff; }
-
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px; margin: 28px 0;
-    }
-    .kpi {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 18px 20px;
-    }
-    .kpi-val { font-size: 1.65rem; font-weight: 800; color: var(--sky); letter-spacing: -0.02em; }
-    .kpi-lbl { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
-
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 24px; margin-top: 22px;
-    }
-    .card h2 { margin: 0 0 8px; font-size: 1.3rem; letter-spacing: -0.01em; }
-    .card p.desc { margin: 0 0 18px; color: var(--muted); font-size: 0.94rem; }
-
-    .chart-box {
-      background: #ffffff; border-radius: 12px; padding: 10px; overflow: hidden;
-    }
-    .chart-box img { width: 100%; height: auto; display: block; border-radius: 6px; }
-
-    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.9rem; }
-    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: #cbd5e1; font-weight: 600; background: var(--surface-2); }
-    tr:hover td { background: rgba(56, 189, 248, 0.05); }
-    code {
-      font-family: "JetBrains Mono", Consolas, monospace;
-      background: #0f172a; padding: 2px 6px; border-radius: 6px; font-size: 0.85em; color: #7dd3fc;
-    }
-
-    .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-    .field label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
-    .field input[type="range"] { width: 100%; accent-color: var(--teal); }
-    .field select {
-      width: 100%; padding: 9px 10px; border-radius: 8px;
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 0.92rem;
-    }
-    .calc-out {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px; margin-top: 18px;
-    }
-    .out-pill {
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px;
-    }
-    .out-pill .v { font-size: 1.35rem; font-weight: 800; color: #5eead4; }
-    .out-pill .k { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
-
-    pre {
-      background: #090e1a; border: 1px solid var(--border);
-      border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 0.86rem; color: #e2e8f0;
-    }
-    footer { text-align: center; margin-top: 40px; color: var(--muted); font-size: 0.85rem; }
-    footer a { color: var(--sky); text-decoration: none; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ael Engine v2.5.2 — Universal 4-Paradigm Neural Memory Benchmarks (ISOM-R2)</title>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'SF Pro Text', 'Inter', 'sans-serif'],
+                        mono: ['SF Mono', 'JetBrains Mono', 'ui-monospace', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- KaTeX for Mathematical Equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body, {
+            delimiters: [
+                {left: '$$', right: '$$', display: true},
+                {left: '\\[', right: '\\]', display: true},
+                {left: '$', right: '$', display: false},
+                {left: '\\(', right: '\\)', display: false}
+            ],
+            throwOnError: false
+        });"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <div class="wrap">
-    <header class="hero">
-      <span class="pill">Open-Source AGPL-3.0 &bull; v2.5.2 &bull; Zero Vector DB &bull; Zero APIs</span>
-      <h1>Ael &mdash; ISOM-R2 Neural Memory Runtime</h1>
-      <p class="subtitle">
-        Bounded <code>O(1)</code> long-context memory powered by <strong>SO(16) Cayley orthogonal rotations</strong> across
-        <strong>Transformers</strong>, <strong>Hybrid Gated-DeltaNet SSMs</strong>, <strong>Pure SSMs</strong> &amp; <strong>Continuous Diffusion LLMs</strong>.
-        Verified live on <strong>9.24M real 2025&ndash;2026 SEC tokens</strong> on 1 free Tesla T4 GPU.
-      </p>
-      <div class="btn-row">
-        <a class="btn primary" href="https://colab.research.google.com/github/prannesshkva/ael/blob/main/benchmarks/Evaluation_Ael_4Paradigm_SEC_2026.ipynb" target="_blank">Open 4-Paradigm Colab Notebook</a>
-        <a class="btn vscode" href="https://marketplace.visualstudio.com/items?itemName=prannesshkva.ael-isom-r2" target="_blank">VS Code Marketplace</a>
-        <a class="btn vscode" href="https://vscode.dev/redirect/mcp/install?name=ael&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22ael-engine%22%2C%22ael%22%2C%22mcp%22%5D%7D" target="_blank">1-Click Install in VS Code</a>
-        <a class="btn cursor" href="https://cursor.com/en/install-mcp?name=ael&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJhZWwtZW5naW5lIiwiYWVsIiwibWNwIl19" target="_blank">1-Click Install in Cursor</a>
-        <a class="btn" href="https://huggingface.co/datasets/Prannesshkva/ael-4paradigm-sec-benchmark" target="_blank">HF Benchmark Dataset</a>
-        <a class="btn" href="https://github.com/prannesshkva/ael" target="_blank">GitHub Repository</a>
-        <a class="btn" href="https://pypi.org/project/ael-engine/" target="_blank">PyPI: ael-engine</a>
-      </div>
+<body class="min-h-screen">
+
+    <!-- Apple + ChatGPT Frosted Glass Sticky Navigation -->
+    <header class="apple-glass-nav sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Identity -->
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center font-semibold text-xs tracking-tight" style="background-color: var(--accent-fill); color: var(--accent-text);">
+                    Ael
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <span class="font-display font-semibold text-base text-primary-ink">Ael Engine v2.5.2</span>
+                    <span class="hidden sm:inline-block text-xs px-2.5 py-0.5 rounded-full font-medium" style="background-color: var(--surface-pill); color: var(--text-secondary);">
+                        ISOM-R2 4-Paradigm Runtime
+                    </span>
+                </div>
+            </div>
+
+            <!-- Section Quick-Jump Pills -->
+            <nav class="hidden lg:flex items-center gap-6 text-xs font-medium text-secondary-ink">
+                <a href="#paradigms" class="hover:opacity-75 transition">4 Paradigms</a>
+                <a href="#apple-bars" class="hover:opacity-75 transition">Telemetry</a>
+                <a href="#comparison-table" class="hover:opacity-75 transition">Summary Matrix</a>
+                <a href="#deep-dive" class="hover:opacity-75 transition">T4 Logs</a>
+                <a href="#calculator" class="hover:opacity-75 transition">Memory Simulator</a>
+                <a href="#integrations" class="hover:opacity-75 transition">IDE &amp; MCP</a>
+            </nav>
+
+            <!-- Right Controls: DOI + Apple Segmented Theme Switcher (Bright #F5F5F7 / Dark #000000) -->
+            <div class="flex items-center gap-2.5">
+                <a href="https://doi.org/10.5281/zenodo.22649142" target="_blank" class="hidden md:inline-flex btn-secondary-pill text-xs py-1.5 px-3">
+                    DOI 10.5281/zenodo.22649142
+                </a>
+                <div class="segmented-control" role="group" aria-label="Theme Switcher">
+                    <button id="btn-theme-light" onclick="setTheme('light')" class="segmented-item text-xs py-1 px-3">
+                        Bright
+                    </button>
+                    <button id="btn-theme-dark" onclick="setTheme('dark')" class="segmented-item active text-xs py-1 px-3">
+                        Dark
+                    </button>
+                </div>
+            </div>
+        </div>
     </header>
 
-    <section class="kpi-grid">
-      <div class="kpi">
-        <div class="kpi-val">9,238,478 tok</div>
-        <div class="kpi-lbl">Real 2025&ndash;2026 SEC EDGAR filings indexed in 255.83 MB peak RAM</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-val">1,513&times;&ndash;1,936&times;</div>
-        <div class="kpi-lbl">Prompt compression (99.934%&ndash;99.948% reduction) in 136&ndash;226 ms CPU</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-val">6/6 (100%)</div>
-        <div class="kpi-lbl">In-model Gemma 4 KV recall (2.41 MB active KV) vs StreamingLLM 0/6</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-val">1.17 &times; 10<sup>-15</sup></div>
-        <div class="kpi-lbl">SO(16) Cayley orthogonality error ||Q<sup>T</sup>Q &minus; I||<sub>F</sub> (machine precision)</div>
-      </div>
-    </section>
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16">
 
-    <section class="card">
-      <h2>Audited 4-Paradigm Live GPU Benchmark (1&times; Free Tesla T4, 14.56 GiB VRAM)</h2>
-      <p class="desc">
-        Zero synthetic padding, zero vector database, zero cloud APIs. Every number below comes from the executed notebook
-        <code>benchmarks/Evaluation_Ael_4Paradigm_SEC_2026.ipynb</code> against live 2025&ndash;2026 SEC 10-K/10-Q filings (up to Dec 4, 2026).
-      </p>
-      <div class="chart-box">
-        <img src="ael_v2_5_2_4paradigm_linkedin.png" alt="Ael v2.5.2 4-Paradigm Live GPU Benchmark Chart" />
-      </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Paradigm</th>
-              <th>Model</th>
-              <th>Live SEC Corpus</th>
-              <th>Compression</th>
-              <th>Ael CPU Retrieval</th>
-              <th>T4 GPU Decode</th>
-              <th>Verified Outcome</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>1. Shared-KV Transformer</strong></td>
-              <td><code>google/gemma-4-E2B-it</code></td>
-              <td>9,238,478 tok</td>
-              <td><strong>1,513&times;</strong> (99.934%)</td>
-              <td>189.9 ms</td>
-              <td>30.61 s</td>
-              <td>22/22 exact 2026 filings cited (zero-context refused: Jan 2025 cutoff)</td>
-            </tr>
-            <tr>
-              <td><strong>2A. 3:1 Hybrid Gated-DeltaNet</strong></td>
-              <td><code>Qwen/Qwen3.5-2B</code></td>
-              <td>9,238,478 tok</td>
-              <td><strong>1,513&times;</strong> (99.934%)</td>
-              <td>210.5 ms</td>
-              <td>33.71 s</td>
-              <td>12/12 companies extracted cleanly with zero cross-bleed</td>
-            </tr>
-            <tr>
-              <td><strong>2B. Pure 0%-Attention SSM</strong></td>
-              <td><code>tiiuae/falcon-mamba-7b-instruct</code></td>
-              <td>9,238,478 tok</td>
-              <td><strong>1,513&times;</strong> (99.934%)</td>
-              <td>226.1 ms</td>
-              <td>125.14 s</td>
-              <td>Exact on clean tables (CRM $11,133M); exposes 0%-attn tabular drift</td>
-            </tr>
-            <tr>
-              <td><strong>3. Continuous Diffusion LLM</strong></td>
-              <td><code>nvidia/Nemotron-Labs-Sigma-3B</code></td>
-              <td>5,624,054 tok</td>
-              <td><strong>1,936&times;</strong> (99.948%)</td>
-              <td>136.6 ms</td>
-              <td>246.27 s (32-step DDIM)</td>
-              <td>Exact decimals (AMD $11.5B +50%, ANET $2,709M, SNOW $4.7B)</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+        <!-- HERO SECTION: Apple Keynote + OpenAI System Card Style -->
+        <section class="text-center max-w-4xl mx-auto space-y-6">
+            <div class="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium" style="background-color: var(--surface-pill); color: var(--text-secondary); border: 1px solid var(--border-hairline);">
+                <span>Audited on 1&times; Free Tesla T4 (14.56 GiB)</span>
+                <span>&bull;</span>
+                <span>9,238,478 Real 2025&ndash;2026 SEC Tokens</span>
+                <span>&bull;</span>
+                <span>Zero Cloud APIs &amp; Zero Vector DB</span>
+            </div>
 
-    <section class="card">
-      <h2>Interactive ISOM-R2 Memory &amp; API Cost Estimator</h2>
-      <p class="desc">Estimate how much RAM, GPU KV-cache VRAM, and API spend Ael saves on your own codebase or document corpus.</p>
-      <div class="calc-grid">
-        <div class="field">
-          <label for="tokSlider">Corpus Size: <strong id="tokVal">2,000,000</strong> tokens</label>
-          <input id="tokSlider" type="range" min="100000" max="10000000" step="100000" value="2000000" />
-        </div>
-        <div class="field">
-          <label for="topkSlider">Retrieved Landmarks (top_k): <strong id="topkVal">4</strong> (~3,600 tok)</label>
-          <input id="topkSlider" type="range" min="1" max="8" step="1" value="4" />
-        </div>
-        <div class="field">
-          <label for="priceSelect">Target Frontier / Local Model</label>
-          <select id="priceSelect">
-            <option value="3.00">Claude Sonnet / Mid-Tier ($3.00 / 1M input tok)</option>
-            <option value="15.00">Claude Opus / Frontier ($15.00 / 1M input tok)</option>
-            <option value="2.50">GPT-4.1 / Gemini Pro ($2.50 / 1M input tok)</option>
-            <option value="0.00">Local GPU (Gemma 4 / Qwen 3.5 / Ollama &mdash; $0 API)</option>
-          </select>
-        </div>
-      </div>
-      <div class="calc-out">
-        <div class="out-pill"><div class="v" id="outComp">555&times;</div><div class="k">Prompt Compression</div></div>
-        <div class="out-pill"><div class="v" id="outRam">55 MB</div><div class="k">Est. Ael CPU Heap RAM</div></div>
-        <div class="out-pill"><div class="v" id="outRaw">$6.00</div><div class="k">Raw Context Cost / Query</div></div>
-        <div class="out-pill"><div class="v" id="outAel">$0.011</div><div class="k">Ael ISOM-R2 Cost / Query</div></div>
-      </div>
-    </section>
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-tight text-primary-ink leading-[1.1]">
+                Universal Post-Transformer Memory.<br class="hidden sm:inline"> Bounded Across 9.24M Real Tokens.
+            </h1>
 
-    <section class="card">
-      <h2>60-Second Local Quickstart (PyPI, MCP &amp; PyTorch KV)</h2>
-      <pre><code># 1. Install Ael (100% free, AGPL-3.0)
-pip install ael-engine
+            <p class="text-base sm:text-lg text-secondary-ink max-w-3xl mx-auto leading-relaxed">
+                Modern AI stacks fracture across incompatible model architectures and hit a hard $O(N)$ memory wall past 128K tokens. Powered by <strong>Dual-Tier ISOM-R2</strong> orthogonal landmark paging and $SO(16)$ Cayley Lie-manifold transport ($\|Q^\top Q - I\|_F = 1.17 \times 10^{-15}$), <strong>Ael v2.5.2</strong> indexes <strong>9.24M live 2025&ndash;2026 SEC EDGAR tokens</strong> in <strong>255.83 MB CPU RAM</strong> (<strong>1,513&times;&ndash;1,936&times;</strong> compression in <strong>136&ndash;226 ms</strong>) and bounds in-model Gemma 4 GPU KV cache to <strong>2.41 MB</strong> with <strong>100% (6/6) recall</strong>.
+            </p>
 
-# 2. Launch zero-install MCP server for VS Code, Cursor &amp; Claude Code
+            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                <a href="https://colab.research.google.com/github/prannesshkva/ael/blob/main/benchmarks/Evaluation_Ael_4Paradigm_SEC_2026.ipynb" target="_blank" class="btn-primary-pill">
+                    Open Executed Colab (.ipynb)
+                </a>
+                <a href="https://marketplace.visualstudio.com/items?itemName=prannesshkva.ael-isom-r2" target="_blank" class="btn-secondary-pill">
+                    VS Code Marketplace
+                </a>
+                <a href="https://huggingface.co/datasets/Prannesshkva/ael-4paradigm-sec-benchmark" target="_blank" class="btn-secondary-pill">
+                    HF Benchmark Dataset
+                </a>
+                <a href="https://github.com/prannesshkva/ael" target="_blank" class="btn-secondary-pill">
+                    GitHub (AGPL-3.0)
+                </a>
+                <a href="https://www.linkedin.com/in/prannesshkva/" target="_blank" class="btn-secondary-pill">
+                    Author: Prannessh K. V. A. &rarr;
+                </a>
+            </div>
+        </section>
+
+        <!-- SECTION 01: BENTO GRID — THE 4 POST-TRANSFORMER PARADIGMS -->
+        <section id="paradigms" class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                    <p class="text-xs font-mono-num uppercase tracking-wider text-muted-ink">01 &bull; Architecture Coverage</p>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-primary-ink mt-0.5">
+                        Four Post-Transformer Paradigms. One Bounded Memory Engine.
+                    </h2>
+                </div>
+                <span class="text-xs font-mono-num text-muted-ink">
+                    CPU Heap Peak: 255.83 MB (4,777 Chunks) &bull; SO(16) Drift: 1.17e-15
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Bento 1: Gemma 4 E2B -->
+                <div class="bento-card bento-card-interactive p-6 flex flex-col justify-between space-y-6">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between text-xs font-mono-num text-muted-ink">
+                            <span>Shared-KV Transformer</span>
+                            <span>35L Hybrid SWA</span>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-primary-ink">
+                            Gemma 4 E2B
+                        </h3>
+                        <p class="text-sm text-secondary-ink leading-relaxed">
+                            Cites <strong>22/22</strong> exact 2026 SEC filings (zero-context control refused due to Jan 2025 cutoff). In-model <code>ISOMR2KVMemory-400</code> achieves <strong>6/6 recall</strong> in 2.41 MB KV.
+                        </p>
+                    </div>
+                    <div class="space-y-4 pt-4" style="border-top: 1px solid var(--border-hairline);">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <div class="text-[11px] uppercase tracking-wider text-muted-ink">SEC Corpus</div>
+                                <div class="font-mono-num font-bold text-base text-primary-ink">9,238,478</div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] uppercase tracking-wider text-muted-ink">Compression</div>
+                                <div class="font-mono-num font-bold text-base text-primary-ink">1,513&times;</div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] uppercase tracking-wider text-muted-ink">CPU Retrieval</div>
+                                <div class="font-mono-num font-bold text-base text-primary-ink">189.9 ms</div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] uppercase tracking-wider text-muted-ink">T4 Decode</div>
+                                <div class="font-mono-num font-bold text-base text-primary-ink">30.61 s</div>
+                            </div>
+                        </div>
+                        <a href="https://huggingface.co/google/gemma-4-E2B-it" target="_blank" class="btn-secondary-pill w-full text-xs">
+                            google/gemma-4-E2B-it &rarr;
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Bento 2: Qwen 3.5 2B -->
+                <div class="bento-card bento-card-interactive p-6 flex flex-col justify-between space-y-6">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between text-xs font-mono-num text-muted-ink">
+                            <span>3:1 Hybrid SSM</span>
+                            <span>Gated DeltaNet</span>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-primary-ink">
+                            Qwen 3.5 2B
+                        </h3>
+                        <p class="text-sm text-secondary-ink leading-relaxed">
+                            Interleaves 3 Gated-DeltaNet linear recurrence layers per GQA layer. Extracts exact 2026 metrics across all <strong>12/12</strong> companies with zero entity cross-bleed.
+                        </p>
+                    </div>
+                    <div class="space-y-4 pt-4" style="border-top: 1px solid var(--border-hairline);">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <div class="text-[11px] uppercase tracking-wider text-muted-ink">SEC Corpus</div>
+                                <div class="font-mono-num font-bold text-base text-primary-ink">9,238,478</div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] uppercase tracking-wider text-muted-ink">Compression</div>
+                                <div class="font-mono-num font-bold text-base text-primary-ink">1,513&times;</div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] uppercase tracking-wider text-muted-ink">CPU Retrieval</div>
+                                <div class="font-mono-num font-bold text-base text-primary-ink">210.5 ms</div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] uppercase tracking-wider text-muted-ink">T4 Decode</div>
+                                <div class="font-mono-num font-bold text-base text-primary-ink">33.71 s</div>
+                            </div>
+                        </div>
+                        <a href="https://huggingface.co/Qwen/Qwen3.5-2B" target="_blank" class="btn-secondary-pill w-full text-xs">
+                            Qwen/Qwen3.5-2B &rarr;
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Bento 3: Falcon-Mamba 7B -->
+                <div class="bento-card bento-card-interactive p-6 flex flex-col justify-between space-y-6">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between text-xs font-mono-num text-muted-ink">
+                            <span>Pure 0%-Attn SSM</span>
+                            <span>4-Bit NF4 State</span>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-primary-ink">
+                            Falcon-Mamba 7B
+                        </h3>
+                        <p class="text-sm text-secondary-ink leading-relaxed">
+                            Pure selective state-space model with zero attention layers. Exact on clean balance sheets (<code>CRM $11,133M</code>); empirically exposes 0%-attention dense tabular decay.
+                        </p>
+                    </div>
+                    <div class="space-y-4 pt-4" style="border-top: 1px solid var(--border-hairline);">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <div class="text-[11px] uppercase tracking-wider text-muted-ink">SEC Corpus</div>
+                                <div class="font-mono-num font-bold text-base text-primary-ink">9,238,478</div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] uppercase tracking-wider text-muted-ink">Compression</div>
+                                <div class="font-mono-num font-bold text-base text-primary-ink">1,513&times;</div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] uppercase tracking-wider text-muted-ink">CPU Retrieval</div>
+                                <div class="font-mono-num font-bold text-base text-primary-ink">226.1 ms</div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] uppercase tracking-wider text-muted-ink">T4 Decode</div>
+                                <div class="font-mono-num font-bold text-base text-primary-ink">125.14 s</div>
+                            </div>
+                        </div>
+                        <a href="https://huggingface.co/tiiuae/falcon-mamba-7b-instruct" target="_blank" class="btn-secondary-pill w-full text-xs">
+                            tiiuae/falcon-mamba-7b &rarr;
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Bento 4: NVIDIA Nemotron-Labs-Sigma-3B -->
+                <div class="bento-card bento-card-interactive p-6 flex flex-col justify-between space-y-6">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between text-xs font-mono-num text-muted-ink">
+                            <span>Continuous Diffusion</span>
+                            <span>32-Step DDIM</span>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-primary-ink">
+                            NVIDIA Sigma-3B
+                        </h3>
+                        <p class="text-sm text-secondary-ink leading-relaxed">
+                            Non-autoregressive 16D latent block-diffusion (<code>CFG=3.0</code>, 7.14 GiB VRAM). Denoises exact 2026 decimals (<code>AMD $11.5B +50%</code>, <code>ANET $2,709M</code>) across 5.62M tokens.
+                        </p>
+                    </div>
+                    <div class="space-y-4 pt-4" style="border-top: 1px solid var(--border-hairline);">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <div class="text-[11px] uppercase tracking-wider text-muted-ink">SEC Corpus</div>
+                                <div class="font-mono-num font-bold text-base text-primary-ink">5,624,054</div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] uppercase tracking-wider text-muted-ink">Compression</div>
+                                <div class="font-mono-num font-bold text-base text-primary-ink">1,936&times;</div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] uppercase tracking-wider text-muted-ink">CPU Retrieval</div>
+                                <div class="font-mono-num font-bold text-base text-primary-ink">136.6 ms</div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] uppercase tracking-wider text-muted-ink">T4 Denoise</div>
+                                <div class="font-mono-num font-bold text-base text-primary-ink">246.27 s</div>
+                            </div>
+                        </div>
+                        <a href="https://huggingface.co/nvidia/Nemotron-Labs-Sigma-3B" target="_blank" class="btn-secondary-pill w-full text-xs">
+                            Nemotron-Labs-Sigma-3B &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 02: APPLE SILICON-STYLE CAPSULE BARS & MONOCHROME CHART.JS -->
+        <section id="apple-bars" class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                    <p class="text-xs font-mono-num uppercase tracking-wider text-muted-ink">02 &bull; Hardware Telemetry</p>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-primary-ink mt-0.5">
+                        Token Compression, CPU Latency &amp; In-Model KV Bounds
+                    </h2>
+                </div>
+                <span class="text-xs text-muted-ink">
+                    Measured on single Free Google Colab Tesla T4 (14.56 GiB VRAM, PyTorch 2.14.1+cu130)
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Left Bento: Apple Silicon Capsule Comparison Bars -->
+                <div class="bento-card p-6 sm:p-8 space-y-6">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <h3 class="font-display text-lg font-bold text-primary-ink">
+                                Active Memory &amp; Token Footprint Reduction
+                            </h3>
+                            <p class="text-xs text-muted-ink mt-0.5">
+                                Ael ISOM-R2 Bounded Footprint vs. Uncompressed Corpus &amp; Sliding-Window Baselines
+                            </p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-mono-num font-semibold shrink-0" style="background-color: var(--surface-pill); color: var(--text-primary);">
+                            Lower Footprint
+                        </span>
+                    </div>
+
+                    <div class="space-y-5 text-xs">
+                        <!-- Bar 1 -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-baseline">
+                                <span class="font-semibold text-sm text-primary-ink">Gemma 4 &amp; Qwen 3.5 <span class="text-muted-ink font-normal">(9.24M SEC tokens)</span></span>
+                                <span class="font-mono-num font-bold text-sm text-primary-ink">1,513&times; Smaller Prompt</span>
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-28 text-muted-ink shrink-0">Ael Forwarded</span>
+                                    <div class="apple-bar-track flex-1"><div class="apple-bar-fill-primary" style="width: 3.5%;"></div></div>
+                                    <span class="w-20 text-right font-mono-num font-semibold text-primary-ink">6,107 tok</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span class="w-28 text-muted-ink shrink-0">Raw SEC Corpus</span>
+                                    <div class="apple-bar-track flex-1"><div class="apple-bar-fill-secondary" style="width: 100%;"></div></div>
+                                    <span class="w-20 text-right font-mono-num text-muted-ink">9,238,478</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bar 2 -->
+                        <div class="space-y-2 pt-3" style="border-top: 1px solid var(--border-hairline);">
+                            <div class="flex justify-between items-baseline">
+                                <span class="font-semibold text-sm text-primary-ink">NVIDIA Sigma-3B DDIM <span class="text-muted-ink font-normal">(5.62M SEC tokens)</span></span>
+                                <span class="font-mono-num font-bold text-sm text-primary-ink">1,936&times; Smaller Prompt</span>
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-28 text-muted-ink shrink-0">Ael Forwarded</span>
+                                    <div class="apple-bar-track flex-1"><div class="apple-bar-fill-primary" style="width: 2.8%;"></div></div>
+                                    <span class="w-20 text-right font-mono-num font-semibold text-primary-ink">2,913 tok</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span class="w-28 text-muted-ink shrink-0">Raw 12-Co SEC</span>
+                                    <div class="apple-bar-track flex-1"><div class="apple-bar-fill-secondary" style="width: 61%;"></div></div>
+                                    <span class="w-20 text-right font-mono-num text-muted-ink">5,624,054</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bar 3 -->
+                        <div class="space-y-2 pt-3" style="border-top: 1px solid var(--border-hairline);">
+                            <div class="flex justify-between items-baseline">
+                                <span class="font-semibold text-sm text-primary-ink">In-Model Gemma 4 Active KV <span class="text-muted-ink font-normal">(100% vs 0% Recall)</span></span>
+                                <span class="font-mono-num font-bold text-sm text-primary-ink">2.87&times; Less KV + 6/6 Recall</span>
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-28 text-muted-ink shrink-0">ISOMR2KV (6/6)</span>
+                                    <div class="apple-bar-track flex-1"><div class="apple-bar-fill-primary" style="width: 17.4%;"></div></div>
+                                    <span class="w-20 text-right font-mono-num font-semibold text-primary-ink">2.41 MB</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span class="w-28 text-muted-ink shrink-0">StreamLLM (0/6)</span>
+                                    <div class="apple-bar-track flex-1"><div class="apple-bar-fill-secondary" style="width: 50%;"></div></div>
+                                    <span class="w-20 text-right font-mono-num text-muted-ink">6.91 MB</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bar 4 -->
+                        <div class="space-y-2 pt-3" style="border-top: 1px solid var(--border-hairline);">
+                            <div class="flex justify-between items-baseline">
+                                <span class="font-semibold text-sm text-primary-ink">9.24M-Token CPU Index Footprint <span class="text-muted-ink font-normal">(96 Filings)</span></span>
+                                <span class="font-mono-num font-bold text-sm text-primary-ink">Zero Vector DB</span>
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-28 text-muted-ink shrink-0">Ael CPU Heap</span>
+                                    <div class="apple-bar-track flex-1"><div class="apple-bar-fill-primary" style="width: 6.1%;"></div></div>
+                                    <span class="w-20 text-right font-mono-num font-semibold text-primary-ink">255.8 MB</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span class="w-28 text-muted-ink shrink-0">Dense HNSW</span>
+                                    <div class="apple-bar-track flex-1"><div class="apple-bar-fill-secondary" style="width: 82%;"></div></div>
+                                    <span class="w-20 text-right font-mono-num text-muted-ink">~3,400 MB</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Bento: Interactive Monochrome Chart.js -->
+                <div class="bento-card p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-display text-lg font-bold text-primary-ink">
+                                Audited 4-Paradigm Telemetry
+                            </h3>
+                            <p class="text-xs text-muted-ink mt-0.5">
+                                Switch between Compression (&times;), CPU Retrieval (ms), and T4 Decode (s)
+                            </p>
+                        </div>
+                        <div class="segmented-control">
+                            <button id="btn-chart-comp" onclick="switchChartMode('compression')" class="segmented-item active text-xs py-1 px-2.5">
+                                Compression (&times;)
+                            </button>
+                            <button id="btn-chart-lat" onclick="switchChartMode('latency')" class="segmented-item text-xs py-1 px-2.5">
+                                Retrieval (ms)
+                            </button>
+                            <button id="btn-chart-dec" onclick="switchChartMode('decode')" class="segmented-item text-xs py-1 px-2.5">
+                                T4 Decode (s)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="h-72 w-full">
+                        <canvas id="telemetryChart"></canvas>
+                    </div>
+
+                    <div class="bento-subtle p-4 text-xs text-secondary-ink leading-relaxed">
+                        <strong>Single-T4 Reproducibility:</strong> All four Post-Transformer paradigms run sequentially inside a single free Google Colab Tesla T4 session (14.56 GiB VRAM, 12.7 GB System RAM) with sub-230 ms CPU retrieval across 9.24M real SEC tokens.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 03: COMPLETE AUDITED EVALUATION MATRIX -->
+        <section id="comparison-table" class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <p class="text-xs font-mono-num uppercase tracking-wider text-muted-ink">03 &bull; Benchmark Matrix</p>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-primary-ink mt-0.5">
+                        Complete Audited Evaluation Table
+                    </h2>
+                </div>
+                <div class="segmented-control self-start sm:self-auto">
+                    <button id="btn-suite-sec" onclick="switchBenchmarkTable('sec')" class="segmented-item active">
+                        9.24M Live 2025&ndash;2026 SEC Suite
+                    </button>
+                    <button id="btn-suite-kv" onclick="switchBenchmarkTable('kv')" class="segmented-item">
+                        In-Model PyTorch KV Ablation
+                    </button>
+                </div>
+            </div>
+
+            <!-- Table A: 9.24M Live SEC 4-Paradigm Matrix -->
+            <div id="table-suite-sec" class="bento-card overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse apple-table">
+                        <thead>
+                            <tr>
+                                <th class="py-3.5 px-5">Paradigm &amp; Model</th>
+                                <th class="py-3.5 px-5">Architecture Mechanism</th>
+                                <th class="py-3.5 px-5 text-right">Live SEC Corpus</th>
+                                <th class="py-3.5 px-5 text-right">Forwarded</th>
+                                <th class="py-3.5 px-5 text-right">Compression</th>
+                                <th class="py-3.5 px-5 text-right">CPU / T4 Time</th>
+                                <th class="py-3.5 px-5">Audited Result &amp; Engineering Boundary</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="py-4 px-5 align-top">
+                                    <a href="https://huggingface.co/google/gemma-4-E2B-it" target="_blank" class="font-semibold hover:underline">google/gemma-4-E2B-it</a>
+                                    <div class="text-xs font-mono-num text-muted-ink mt-0.5">1. Shared-KV Transformer &bull; BF16</div>
+                                </td>
+                                <td class="py-4 px-5 align-top">
+                                    <div class="font-medium">28 Sliding + 7 Full-Attn Layers</div>
+                                    <div class="text-xs text-muted-ink mt-0.5">512-tok chunked prefill (<code>logits_to_keep=1</code>)</div>
+                                </td>
+                                <td class="py-4 px-5 align-top text-right font-mono-num font-semibold">
+                                    9,238,478
+                                    <div class="text-xs font-normal text-muted-ink">96 filings (24 cos)</div>
+                                </td>
+                                <td class="py-4 px-5 align-top text-right font-mono-num">
+                                    6,107 tok
+                                    <div class="text-xs text-muted-ink">3-hop mean</div>
+                                </td>
+                                <td class="py-4 px-5 align-top text-right font-mono-num font-semibold">
+                                    1,513&times;
+                                    <div class="text-xs font-normal text-muted-ink">99.934% saved</div>
+                                </td>
+                                <td class="py-4 px-5 align-top text-right font-mono-num">
+                                    <strong>189.9 ms</strong> / 30.61 s
+                                    <div class="text-xs text-muted-ink">8.63 GiB VRAM</div>
+                                </td>
+                                <td class="py-4 px-5 align-top">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-mono-num font-medium" style="background-color: var(--surface-pill);">22/22 Exact Filings Cited</span>
+                                    <div class="text-xs text-secondary-ink mt-1">Zero-context control refused all 4 queries (Jan 2025 cutoff)</div>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="py-4 px-5 align-top">
+                                    <a href="https://huggingface.co/Qwen/Qwen3.5-2B" target="_blank" class="font-semibold hover:underline">Qwen/Qwen3.5-2B</a>
+                                    <div class="text-xs font-mono-num text-muted-ink mt-0.5">2A. 3:1 Hybrid SSM &bull; BF16</div>
+                                </td>
+                                <td class="py-4 px-5 align-top">
+                                    <div class="font-medium">Gated DeltaNet + GQA Hybrid</div>
+                                    <div class="text-xs text-muted-ink mt-0.5">Isolated per-company hop extraction</div>
+                                </td>
+                                <td class="py-4 px-5 align-top text-right font-mono-num font-semibold">
+                                    9,238,478
+                                    <div class="text-xs font-normal text-muted-ink">96 filings (24 cos)</div>
+                                </td>
+                                <td class="py-4 px-5 align-top text-right font-mono-num">
+                                    6,107 tok
+                                    <div class="text-xs text-muted-ink">3-hop mean</div>
+                                </td>
+                                <td class="py-4 px-5 align-top text-right font-mono-num font-semibold">
+                                    1,513&times;
+                                    <div class="text-xs font-normal text-muted-ink">99.934% saved</div>
+                                </td>
+                                <td class="py-4 px-5 align-top text-right font-mono-num">
+                                    <strong>210.5 ms</strong> / 33.71 s
+                                    <div class="text-xs text-muted-ink">Ref. PyTorch DeltaNet</div>
+                                </td>
+                                <td class="py-4 px-5 align-top">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-mono-num font-medium" style="background-color: var(--surface-pill);">12/12 Companies Clean</span>
+                                    <div class="text-xs text-secondary-ink mt-1">Zero entity cross-bleed (<code>ANET $2,709.0M +34.6%</code>, <code>PANW $2,594M</code>)</div>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="py-4 px-5 align-top">
+                                    <a href="https://huggingface.co/tiiuae/falcon-mamba-7b-instruct" target="_blank" class="font-semibold hover:underline">tiiuae/falcon-mamba-7b-instruct</a>
+                                    <div class="text-xs font-mono-num text-muted-ink mt-0.5">2B. Pure 0%-Attn SSM &bull; 4-Bit NF4</div>
+                                </td>
+                                <td class="py-4 px-5 align-top">
+                                    <div class="font-medium">Selective SSM (Zero Attention)</div>
+                                    <div class="text-xs text-muted-ink mt-0.5">Constant recurrent state tensor</div>
+                                </td>
+                                <td class="py-4 px-5 align-top text-right font-mono-num font-semibold">
+                                    9,238,478
+                                    <div class="text-xs font-normal text-muted-ink">96 filings (24 cos)</div>
+                                </td>
+                                <td class="py-4 px-5 align-top text-right font-mono-num">
+                                    6,107 tok
+                                    <div class="text-xs text-muted-ink">3-hop mean</div>
+                                </td>
+                                <td class="py-4 px-5 align-top text-right font-mono-num font-semibold">
+                                    1,513&times;
+                                    <div class="text-xs font-normal text-muted-ink">99.934% saved</div>
+                                </td>
+                                <td class="py-4 px-5 align-top text-right font-mono-num">
+                                    <strong>226.1 ms</strong> / 125.14 s
+                                    <div class="text-xs text-muted-ink">4-Bit NF4 T4</div>
+                                </td>
+                                <td class="py-4 px-5 align-top">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-mono-num font-medium" style="background-color: var(--surface-pill);">Tabular Decay Boundary</span>
+                                    <div class="text-xs text-secondary-ink mt-1">Exact on clean statements (<code>CRM $11,133M</code>); drifts on dense multi-col XBRL</div>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="py-4 px-5 align-top">
+                                    <a href="https://huggingface.co/nvidia/Nemotron-Labs-Sigma-3B" target="_blank" class="font-semibold hover:underline">nvidia/Nemotron-Labs-Sigma-3B</a>
+                                    <div class="text-xs font-mono-num text-muted-ink mt-0.5">3. Continuous Diffusion &bull; BF16</div>
+                                </td>
+                                <td class="py-4 px-5 align-top">
+                                    <div class="font-medium">16D Latent Block-Diffusion</div>
+                                    <div class="text-xs text-muted-ink mt-0.5">32-step DDIM, <code>CFG=3.0</code>, <code>log_snr</code></div>
+                                </td>
+                                <td class="py-4 px-5 align-top text-right font-mono-num font-semibold">
+                                    5,624,054
+                                    <div class="text-xs font-normal text-muted-ink">12 target companies</div>
+                                </td>
+                                <td class="py-4 px-5 align-top text-right font-mono-num">
+                                    2,913 tok
+                                    <div class="text-xs text-muted-ink">top_k=1 per hop</div>
+                                </td>
+                                <td class="py-4 px-5 align-top text-right font-mono-num font-semibold">
+                                    1,936&times;
+                                    <div class="text-xs font-normal text-muted-ink">99.948% saved</div>
+                                </td>
+                                <td class="py-4 px-5 align-top text-right font-mono-num">
+                                    <strong>136.6 ms</strong> / 246.27 s
+                                    <div class="text-xs text-muted-ink">7.14 GiB VRAM</div>
+                                </td>
+                                <td class="py-4 px-5 align-top">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-mono-num font-medium" style="background-color: var(--surface-pill);">Exact Non-AR Denoising</span>
+                                    <div class="text-xs text-secondary-ink mt-1">Exact figures (<code>AMD $11.5B +50%</code>, <code>ANET $2,709M</code>, <code>SNOW $4.7B</code>)</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Table B: In-Model PyTorch KV Memory Ablation -->
+            <div id="table-suite-kv" class="hidden bento-card overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse apple-table">
+                        <thead>
+                            <tr>
+                                <th class="py-3.5 px-5">In-Model Cache Strategy</th>
+                                <th class="py-3.5 px-5">Target Model</th>
+                                <th class="py-3.5 px-5 text-right">Streamed Tokens</th>
+                                <th class="py-3.5 px-5 text-right">Active GPU KV</th>
+                                <th class="py-3.5 px-5 text-right">Paged Landmarks</th>
+                                <th class="py-3.5 px-5">Zero-Overlap Paraphrase</th>
+                                <th class="py-3.5 px-5">Superseding Contract Revision</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="py-4 px-5 font-semibold">StreamingLLM-400 (Sinks + Rolling Window)</td>
+                                <td class="py-4 px-5 text-secondary-ink"><code>google/gemma-4-E2B-it</code></td>
+                                <td class="py-4 px-5 text-right font-mono-num">2,889 tok (39 pages)</td>
+                                <td class="py-4 px-5 text-right font-mono-num">6.908 MB</td>
+                                <td class="py-4 px-5 text-right font-mono-num text-muted-ink">[] (Evicted)</td>
+                                <td class="py-4 px-5 font-mono-num text-xs text-muted-ink">0/3 facts (0.0%) &bull; 2.95 s</td>
+                                <td class="py-4 px-5 font-mono-num text-xs text-muted-ink">0/3 facts (0.0%) &bull; 2.69 s</td>
+                            </tr>
+                            <tr>
+                                <td class="py-4 px-5 font-semibold">Ael ISOMR2KVMemory-400 (Sinks + SO(16) Paging)</td>
+                                <td class="py-4 px-5 text-secondary-ink"><code>google/gemma-4-E2B-it</code></td>
+                                <td class="py-4 px-5 text-right font-mono-num font-semibold">2,889 tok (43 pages)</td>
+                                <td class="py-4 px-5 text-right font-mono-num font-semibold">2.408 MB (-65.1%)</td>
+                                <td class="py-4 px-5 text-right font-mono-num">[5, 6, 22, 23, 26, 27]</td>
+                                <td class="py-4 px-5 font-mono-num text-xs font-semibold">3/3 facts (100%) &bull; Jungfraujoch 3454m Helios-9</td>
+                                <td class="py-4 px-5 font-mono-num text-xs font-semibold">3/3 facts (100%) &bull; 420 TB Tromso Bunker C 910 EUR</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 04: VERBATIM TESLA T4 HARDWARE TRANSCRIPTS -->
+        <section id="deep-dive" class="space-y-6">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                <div>
+                    <p class="text-xs font-mono-num uppercase tracking-wider text-muted-ink">04 &bull; Audited Execution Logs</p>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-primary-ink mt-0.5">
+                        Verbatim Tesla T4 Hardware Transcripts
+                    </h2>
+                    <p class="text-sm text-secondary-ink mt-1">
+                        Select any of the four Post-Transformer paradigms to inspect its exact Colab Tesla T4 execution output and cited 2026 SEC EDGAR filings.
+                    </p>
+                </div>
+
+                <div class="segmented-control overflow-x-auto max-w-full">
+                    <button id="tab-btn-gemma4" onclick="selectModelTab('gemma4')" class="segmented-item active">
+                        1. Gemma 4 E2B
+                    </button>
+                    <button id="tab-btn-qwen35" onclick="selectModelTab('qwen35')" class="segmented-item">
+                        2A. Qwen 3.5 2B
+                    </button>
+                    <button id="tab-btn-mamba" onclick="selectModelTab('mamba')" class="segmented-item">
+                        2B. Falcon-Mamba 7B
+                    </button>
+                    <button id="tab-btn-sigma3b" onclick="selectModelTab('sigma3b')" class="segmented-item">
+                        3. NVIDIA Sigma-3B
+                    </button>
+                </div>
+            </div>
+
+            <!-- PANEL 1: Gemma 4 E2B -->
+            <div id="panel-gemma4" class="bento-card p-6 sm:p-8 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5" style="border-bottom: 1px solid var(--border-hairline);">
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-primary-ink">google/gemma-4-E2B-it &mdash; Shared-KV Transformer + In-Model KV Paging</h3>
+                        <p class="text-sm text-secondary-ink mt-0.5">
+                            9,238,478 live SEC tokens &bull; Zero-Context Control vs Ael ISOM-R2 + Bounded 2.408 MB <code>ISOMR2KVMemory</code>
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <a href="https://huggingface.co/google/gemma-4-E2B-it" target="_blank" class="btn-primary-pill text-xs">
+                            Model Card &rarr;
+                        </a>
+                        <a href="https://colab.research.google.com/github/prannesshkva/ael/blob/main/benchmarks/Evaluation_Ael_4Paradigm_SEC_2026.ipynb" target="_blank" class="btn-secondary-pill text-xs">
+                            Notebook (.ipynb)
+                        </a>
+                    </div>
+                </div>
+
+                <div class="code-window">
+                    <div class="code-window-header">
+                        <div class="flex items-center gap-3">
+                            <div class="window-dots"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span></div>
+                            <span class="text-xs font-mono-num text-zinc-400">tesla-t4-14.56gib &mdash; google/gemma-4-E2B-it (ael-engine v2.5.2)</span>
+                        </div>
+                        <button onclick="copyTranscript('log-gemma4', this)" class="text-xs font-mono-num text-zinc-300 hover:text-white px-2.5 py-1 rounded bg-white/10 transition">
+                            Copy Log
+                        </button>
+                    </div>
+                    <pre id="log-gemma4" class="code-window-body">ael-engine: v2.5.2 | PyTorch: 2.14.1+cu130 | GPU: Tesla T4 (14.56 GiB VRAM)
+======================================================================================
+  AEL ISOM-R2 LIVE 2025-2026 SEC EDGAR CORPUS READY
+  Companies: 24 | Filings: 96 | Real Tokens: 9,238,478
+  Chunks: 4,777 | Peak Heap RAM: 255.83 MB | SO(16) Cayley Err: 1.17e-15
+======================================================================================
+
+[In-Model PyTorch KV-Cache Proof — google/gemma-4-E2B-it]
+[StreamingLLM-400 (No Landmarks)] Stream=2889 tok | Active GPU KV=6.908 MB | Pages=39
+  &bull; Zero-Overlap Paraphrase (0/3 facts, 2.95s, paged=[]): The provided text does not contain any information...
+  &bull; Superseding Revision    (0/3 facts, 2.69s, paged=[]): The provided text does not contain information...
+
+[Ael ISOMR2KVMemory-400] Stream=2889 tok | Active GPU KV=2.408 MB | Pages=43
+  &bull; Zero-Overlap Paraphrase (3/3 facts, 3.23s, paged=[5, 6, 26, 27]):
+    The high-elevation atmospheric lidar calibration was completed at Jungfraujoch Research Station at 3454 meters using mirror Helios-9.
+  &bull; Superseding Revision    (3/3 facts, 3.29s, paged=[22, 23, 26, 27]):
+    The finalized cold-storage capacity is 420 terabytes in Tromso Bunker C at 910 euros/month.
+
+==========================================================================================
+  Q3 (AMD/INTC/ANET): Semiconductor &amp; AI Networking Battle
+==========================================================================================
+[Arm A &mdash; Zero-Context Gemma 4 Control (9.52s)]:
+I cannot provide you with exact late-2026 SEC 10-Q/10-K dollar figures for AMD, Intel (INTC), and Arista Networks (ANET).
+1. Knowledge Cutoff: My knowledge is current only up to January 2025.
+
+[Arm B &mdash; Ael ISOM-R2 + Local Gemma 4 | 9,238,478 -&gt; 5,994 tok (99.9351% / 1541x) in 181.4 ms | T4 decode: 30.19s]
+  Cited Filings (5): ['AMD_10-Q_filed_2026-08-05_period_2026-06-27', 'AMD_10-Q_filed_2026-11-04_period_2026-09-26',
+                      'ANET_10-Q_filed_2026-05-06_period_2026-03-31', 'INTC_10-Q_filed_2026-04-24_period_2026-03-28',
+                      'INTC_10-Q_filed_2026-07-24_period_2026-06-27']
+  | AMD | Net revenue (Three Months Ended Sep 26, 2026) | $13.4 billion | AMD_10-Q_filed_2026-11-04_period_2026-09-26 |
+  | AMD | Net revenue (Three Months Ended Jun 27, 2026) | $11.5 billion | AMD_10-Q_filed_2026-08-05_period_2026-06-27 |
+  | AMD | Data Center driver | AMD EPYC processors and AMD Instinct MI450 Series GPUs | Gross margin: 54% |</pre>
+                </div>
+            </div>
+
+            <!-- PANEL 2: Qwen 3.5 2B -->
+            <div id="panel-qwen35" class="hidden bento-card p-6 sm:p-8 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5" style="border-bottom: 1px solid var(--border-hairline);">
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-primary-ink">Qwen/Qwen3.5-2B &mdash; 3:1 Hybrid Gated-DeltaNet SSM</h3>
+                        <p class="text-sm text-secondary-ink mt-0.5">
+                            9,238,478 live SEC tokens &bull; Zero Cross-Bleed Per-Company Hop Retrieval &bull; Reference PyTorch DeltaNet on T4
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <a href="https://huggingface.co/Qwen/Qwen3.5-2B" target="_blank" class="btn-primary-pill text-xs">
+                            Model Card &rarr;
+                        </a>
+                        <a href="https://colab.research.google.com/github/prannesshkva/ael/blob/main/benchmarks/Evaluation_Ael_4Paradigm_SEC_2026.ipynb" target="_blank" class="btn-secondary-pill text-xs">
+                            Notebook (.ipynb)
+                        </a>
+                    </div>
+                </div>
+
+                <div class="code-window">
+                    <div class="code-window-header">
+                        <div class="flex items-center gap-3">
+                            <div class="window-dots"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span></div>
+                            <span class="text-xs font-mono-num text-zinc-400">tesla-t4-14.56gib &mdash; Qwen/Qwen3.5-2B (3:1 Hybrid Gated-DeltaNet)</span>
+                        </div>
+                        <button onclick="copyTranscript('log-qwen35', this)" class="text-xs font-mono-num text-zinc-300 hover:text-white px-2.5 py-1 rounded bg-white/10 transition">
+                            Copy Log
+                        </button>
+                    </div>
+                    <pre id="log-qwen35" class="code-window-body">========================================================================================
+[2A. Hybrid SSM (Qwen 3.5 2B) | Q3 (AMD/INTC/ANET) | 9,238,478 -&gt; 5,994 tok (1541x) in 244.0ms | T4 decode 32.41s]
+&bull; AMD (AMD_10-Q_filed_2026-08-05_period_2026-06-27, AMD_10-Q_filed_2026-11-04_period_2026-09-26):
+  Net revenue increased to $11.5 billion for the three months ended June 27, 2026, representing a 50% increase YoY.
+&bull; Intel (INTC_10-Q_filed_2026-04-24_period_2026-03-28, INTC_10-Q_filed_2026-07-24_period_2026-06-27):
+  Form 10-Q filed July 24, 2026 (period ended June 27, 2026): Intel Foundry reported $174 million in intersegment
+  product and services revenue and $31 million in external third-party foundry revenue.
+&bull; Arista Networks (ANET_10-Q_filed_2026-05-06_period_2026-03-31):
+  Total revenue of $2,709.0 million for the three months ended March 31, 2026 (+34.6% vs $2,004.8 million in Q1 2025).
+
+========================================================================================
+[2A. Hybrid SSM (Qwen 3.5 2B) | Q4 (CRWD/PANW/CSCO) | 9,238,478 -&gt; 6,047 tok (1528x) in 228.4ms | T4 decode 32.77s]
+&bull; CrowdStrike (CRWD_10-K_filed_2026-03-05_period_2026-01-31, CRWD_10-Q_filed_2026-08-27_period_2026-07-31):
+  Backlog of approximately $5.9 billion as of July 31, 2026; 3.000% senior notes due 2029.
+&bull; Palo Alto Networks (PANW_10-K_filed_2026-09-10_period_2026-07-31, PANW_10-Q_filed_2026-02-18_period_2026-01-31):
+  Total revenue of $2,594 million for the three months ended January 31, 2026 (+15% YoY); gross margin of 73.6%.
+&bull; Cisco (CSCO_10-Q_filed_2026-02-17_period_2026-01-24, CSCO_10-Q_filed_2026-05-19_period_2026-04-25):
+  Gross property and equipment of $9,858 million (net book value $2,577 million) for quarter ended April 25, 2026;
+  cash and cash equivalents increased to $7,458 million as of January 24, 2026.</pre>
+                </div>
+            </div>
+
+            <!-- PANEL 3: Falcon-Mamba 7B -->
+            <div id="panel-mamba" class="hidden bento-card p-6 sm:p-8 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5" style="border-bottom: 1px solid var(--border-hairline);">
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-primary-ink">tiiuae/falcon-mamba-7b-instruct &mdash; Pure 0%-Attention SSM Ablation</h3>
+                        <p class="text-sm text-secondary-ink mt-0.5">
+                            9,238,478 live SEC tokens &bull; 4-Bit NF4 Selective State Space &bull; Honest Comparison vs 3:1 Hybrid DeltaNet
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <a href="https://huggingface.co/tiiuae/falcon-mamba-7b-instruct" target="_blank" class="btn-primary-pill text-xs">
+                            Model Card &rarr;
+                        </a>
+                        <a href="https://colab.research.google.com/github/prannesshkva/ael/blob/main/benchmarks/Evaluation_Ael_4Paradigm_SEC_2026.ipynb" target="_blank" class="btn-secondary-pill text-xs">
+                            Notebook (.ipynb)
+                        </a>
+                    </div>
+                </div>
+
+                <div class="code-window">
+                    <div class="code-window-header">
+                        <div class="flex items-center gap-3">
+                            <div class="window-dots"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span></div>
+                            <span class="text-xs font-mono-num text-zinc-400">tesla-t4-14.56gib &mdash; tiiuae/falcon-mamba-7b-instruct (0% Attention)</span>
+                        </div>
+                        <button onclick="copyTranscript('log-mamba', this)" class="text-xs font-mono-num text-zinc-300 hover:text-white px-2.5 py-1 rounded bg-white/10 transition">
+                            Copy Log
+                        </button>
+                    </div>
+                    <pre id="log-mamba" class="code-window-body">========================================================================================
+[2B. Pure SSM 0% Attn (Falcon-Mamba 7B) | Q1 (SNOW/PLTR/CRM) | 9,238,478 -&gt; 6,181 tok (1495x) in 243.9ms | T4 decode 133.55s]
+&bull; Palantir (PLTR_10-Q_filed_2026-05-05_period_2026-03-31, PLTR_10-Q_filed_2026-08-04_period_2026-06-30):
+  Total Assets: $10,199,183 | Total Liabilities: $8,900,392 | Equity: $1,298,791
+&bull; Salesforce (CRM_10-Q_filed_2026-05-28_period_2026-04-30, CRM_10-Q_filed_2026-08-27_period_2026-07-31):
+  Total quarterly revenues were $11,133 million (+13% growth; Americas 65%, Europe 25%, Asia Pacific 10%).
+
+[Engineering Finding &mdash; Pure 0%-Attention SSM vs 3:1 Hybrid DeltaNet]:
+  While Ael ISOM-R2 delivers the exact same 1,513x compressed verbatim SEC excerpts in 226.1 ms on CPU,
+  a pure 0%-attention Mamba state bottleneck loses fine-grained multi-column numerical alignment on dense XBRL tables
+  compared to Qwen 3.5's 3:1 Gated-DeltaNet + sparse GQA hybrid and Gemma 4's shared-KV attention.</pre>
+                </div>
+            </div>
+
+            <!-- PANEL 4: NVIDIA Sigma-3B -->
+            <div id="panel-sigma3b" class="hidden bento-card p-6 sm:p-8 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5" style="border-bottom: 1px solid var(--border-hairline);">
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-primary-ink">nvidia/Nemotron-Labs-Sigma-3B &mdash; Continuous 16D Block-Diffusion LLM</h3>
+                        <p class="text-sm text-secondary-ink mt-0.5">
+                            5,624,054 live SEC tokens &bull; 32-Step DDIM Denoising (<code>CFG=3.0</code>, <code>log_snr</code>, <code>score_temp=0.3</code>) &bull; 7.14 GiB VRAM
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <a href="https://huggingface.co/nvidia/Nemotron-Labs-Sigma-3B" target="_blank" class="btn-primary-pill text-xs">
+                            Model Card &rarr;
+                        </a>
+                        <a href="https://colab.research.google.com/github/prannesshkva/ael/blob/main/benchmarks/Evaluation_Ael_4Paradigm_SEC_2026.ipynb" target="_blank" class="btn-secondary-pill text-xs">
+                            Notebook (.ipynb)
+                        </a>
+                    </div>
+                </div>
+
+                <div class="code-window">
+                    <div class="code-window-header">
+                        <div class="flex items-center gap-3">
+                            <div class="window-dots"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span></div>
+                            <span class="text-xs font-mono-num text-zinc-400">tesla-t4-14.56gib &mdash; nvidia/Nemotron-Labs-Sigma-3B (Continuous 16D Diffusion)</span>
+                        </div>
+                        <button onclick="copyTranscript('log-sigma3b', this)" class="text-xs font-mono-num text-zinc-300 hover:text-white px-2.5 py-1 rounded bg-white/10 transition">
+                            Copy Log
+                        </button>
+                    </div>
+                    <pre id="log-sigma3b" class="code-window-body">Loaded `nvidia/Nemotron-Labs-Sigma-3B` (Continuous 16D Block-Diffusion) | GPU VRAM: 7.14 GiB
+
+========================================================================================
+[NVIDIA Sigma-3B DDIM CFG=3.0 | Q1 (SNOW/PLTR/CRM) | 5,624,054 -&gt; 3,119 tok (1803x) in 147.5ms | denoise 247.02s]
+&bull; Snowflake (SNOW_10-K_filed_2026-03-20_period_2026-01-31):
+  Revenue: $4.7 billion for fiscal year ended January 31, 2026 (filed 2026-03-20); RPO not explicitly stated in excerpt.
+&bull; Salesforce (CRM_10-Q_filed_2026-08-27_period_2026-07-31):
+  Revenue of $22.4 billion for the six months ended July 31, 2026, with gross margin of 74.5%.
+
+========================================================================================
+[NVIDIA Sigma-3B DDIM CFG=3.0 | Q3 (AMD/INTC/ANET) | 5,624,054 -&gt; 2,696 tok (2086x) in 139.4ms | denoise 248.73s]
+&bull; AMD (AMD_10-Q_filed_2026-08-05_period_2026-06-27):
+  Net revenue of $11.5 billion for the three months ended June 27, 2026 (+50% YoY). Gross margin was 54% (vs 40% prior year).
+  Operating income was $2.0 billion (vs $134M loss prior year); net income was $2.3 billion (vs $872M prior year).
+&bull; Arista Networks (ANET_10-Q_filed_2026-05-06_period_2026-03-31):
+  Revenue in Q1 2026 was $2,709 million, with gross margin of 61.7% and operating income of $1,158 million (ended March 31, 2026).</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 05: INTERACTIVE MEMORY & COST SCALING SIMULATOR -->
+        <section id="calculator" class="space-y-5">
+            <div>
+                <p class="text-xs font-mono-num uppercase tracking-wider text-muted-ink">05 &bull; Interactive Simulator</p>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-primary-ink mt-0.5">
+                    10M-Token Memory &amp; Frontier API Cost Scaling Calculator
+                </h2>
+                <p class="text-sm text-secondary-ink mt-1">
+                    Simulate GPU KV-cache growth and Frontier API token spend from 100K to 10,000,000 tokens.
+                </p>
+            </div>
+
+            <div class="bento-card p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-5 space-y-6">
+                    <div>
+                        <label for="calc-model" class="block text-xs font-semibold uppercase tracking-wider text-muted-ink mb-2">
+                            Select Target Runtime
+                        </label>
+                        <select id="calc-model" onchange="updateCalculator()" class="w-full rounded-xl px-4 py-3 text-sm font-medium focus:outline-none" style="background-color: var(--surface-subtle); color: var(--text-primary); border: 1px solid var(--border-hairline);">
+                            <option value="gemma4" selected>google/gemma-4-E2B-it (Local T4 GPU &bull; BF16)</option>
+                            <option value="qwen35">Qwen/Qwen3.5-2B (Local T4 GPU &bull; 3:1 Hybrid DeltaNet)</option>
+                            <option value="sigma3b">nvidia/Nemotron-Labs-Sigma-3B (Local T4 &bull; 16D Diffusion)</option>
+                            <option value="claude">Anthropic Claude Sonnet 4.5 ($3.00 / 1M Input Tokens)</option>
+                            <option value="opus">Anthropic Claude Opus ($15.00 / 1M Input Tokens)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-muted-ink mb-2.5">
+                            <span>Corpus Size</span>
+                            <span id="calc-tokens-display" class="font-mono-num text-sm font-bold text-primary-ink">9,200,000 Tokens</span>
+                        </div>
+                        <input id="calc-tokens" type="range" min="200000" max="10000000" step="100000" value="9200000" oninput="updateCalculator()" class="apple-slider">
+                        <div class="flex justify-between text-[11px] font-mono-num text-muted-ink mt-2">
+                            <span>200K</span>
+                            <span>2.5M</span>
+                            <span>5.0M</span>
+                            <span>7.5M</span>
+                            <span>10.0M</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 pt-3 text-sm" style="border-top: 1px solid var(--border-hairline);">
+                        <div class="flex justify-between">
+                            <span class="text-secondary-ink">Ael CPU Index Heap RAM:</span>
+                            <span id="calc-cpu-ram" class="font-mono-num font-semibold text-primary-ink">254.8 MB</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span id="calc-raw-lbl" class="text-secondary-ink">Unbounded Full-Context KV ($O(N)$):</span>
+                            <span id="calc-vanilla-kv" class="font-mono-num font-semibold text-secondary-ink">156.40 GB</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span id="calc-ael-lbl" class="text-secondary-ink">Ael Forwarded Context (~6,100 tok):</span>
+                            <span id="calc-ael-kv" class="font-mono-num font-semibold text-primary-ink">+0.11 GB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div class="bento-subtle p-6 flex flex-col justify-between min-h-[190px]">
+                        <div>
+                            <div class="text-xs font-mono-num uppercase tracking-wider text-muted-ink">Unbounded Raw Context</div>
+                            <div id="calc-left-sub" class="text-xs text-secondary-ink mt-0.5">Weights + Unbounded O(N) KV / Activation</div>
+                            <div id="calc-vanilla-total" class="font-display text-3xl sm:text-4xl font-bold font-mono-num text-secondary-ink mt-4">
+                                165.03 GB
+                            </div>
+                        </div>
+                        <div class="pt-3 mt-4 flex items-center justify-between text-xs" style="border-top: 1px solid var(--border-hairline);">
+                            <span id="calc-hw-lbl" class="text-muted-ink">Free Colab T4 (14.56 GiB):</span>
+                            <span id="calc-vanilla-status" class="font-mono-num font-semibold text-primary-ink">CUDA OOM (&gt;14.5 GB)</span>
+                        </div>
+                    </div>
+
+                    <div class="bento-card p-6 flex flex-col justify-between min-h-[190px]" style="border: 1.5px solid var(--border-strong);">
+                        <div>
+                            <div class="text-xs font-mono-num uppercase tracking-wider text-muted-ink">Ael v2.5.2 (ISOM-R2)</div>
+                            <div id="calc-right-sub" class="text-xs text-secondary-ink mt-0.5">Weights + Bounded Orthogonal Landmarks</div>
+                            <div id="calc-ael-total" class="font-display text-3xl sm:text-4xl font-bold font-mono-num text-primary-ink mt-4">
+                                8.74 GB
+                            </div>
+                        </div>
+                        <div class="pt-3 mt-4 flex items-center justify-between text-xs" style="border-top: 1px solid var(--border-hairline);">
+                            <span class="text-muted-ink">Compression Ratio:</span>
+                            <span id="calc-reduction" class="px-2.5 py-0.5 rounded-full font-mono-num font-semibold" style="background-color: var(--accent-fill); color: var(--accent-text);">1,508&times; (99.93% Saved)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 06: 60-SECOND DROP-IN IDE, MCP & PYTORCH QUICKSTART -->
+        <section id="integrations" class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <p class="text-xs font-mono-num uppercase tracking-wider text-muted-ink">06 &bull; Universal Integration</p>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-primary-ink mt-0.5">
+                        One-Click MCP for VS Code &amp; Cursor + PyPI Runtime
+                    </h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="https://vscode.dev/redirect/mcp/install?name=ael&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22ael-engine%22%2C%22ael%22%2C%22mcp%22%5D%7D" target="_blank" class="btn-primary-pill text-xs">
+                        1-Click VS Code MCP
+                    </a>
+                    <a href="https://cursor.com/en/install-mcp?name=ael&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJhZWwtZW5naW5lIiwiYWVsIiwibWNwIl19" target="_blank" class="btn-secondary-pill text-xs">
+                        1-Click Cursor MCP
+                    </a>
+                    <a href="https://pypi.org/project/ael-engine/2.5.2/" target="_blank" class="btn-secondary-pill text-xs">
+                        PyPI v2.5.2
+                    </a>
+                </div>
+            </div>
+
+            <div class="code-window">
+                <div class="code-window-header">
+                    <div class="flex items-center gap-3">
+                        <div class="window-dots"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span></div>
+                        <span class="text-xs font-mono-num text-zinc-400">quickstart &mdash; pip / uvx / OpenAI &amp; Anthropic Proxy / PyTorch KV</span>
+                    </div>
+                    <button onclick="copyTranscript('log-quickstart', this)" class="text-xs font-mono-num text-zinc-300 hover:text-white px-2.5 py-1 rounded bg-white/10 transition">
+                        Copy Commands
+                    </button>
+                </div>
+                <pre id="log-quickstart" class="code-window-body"># 1. Install Ael Engine (100% Free &amp; Open-Source, AGPL-3.0-or-later)
+pip install "ael-engine[gpu]==2.5.2"
+
+# 2. Zero-install MCP server for VS Code Copilot Agent Mode, Cursor &amp; Claude Code
 uvx --from ael-engine ael mcp --dir /path/to/your/monorepo
 
-# 3. Or run the drop-in OpenAI + Anthropic + Ollama + /mcp proxy
-ael serve --port 8000 --dir /path/to/your/monorepo</code></pre>
-    </section>
+# 3. Drop-in OpenAI (/v1/chat/completions), Anthropic (/v1/messages), Ollama &amp; Remote /mcp Proxy
+ael serve --port 8000 --dir /path/to/your/monorepo
 
-    <footer>
-      Built by <strong>Prannessh K. V. A.</strong> &bull;
-      <a href="https://github.com/prannesshkva/ael" target="_blank">GitHub</a> &bull;
-      <a href="https://pypi.org/project/ael-engine/" target="_blank">PyPI</a> &bull;
-      <a href="https://artifacthub.io/packages/helm/ael/ael" target="_blank">Artifact Hub</a> &bull;
-      License: AGPL-3.0-or-later
-    </footer>
-  </div>
+# 4. In-Model PyTorch Bounded KV/State Paging (Transformers, Hybrid SSMs, Pure SSMs &amp; Diffusion LLMs)
+from ael_engine.neural_kv import UniversalISOMR2Streamer
+streamer = UniversalISOMR2Streamer(model, sink_tokens=16, page_tokens=64, local_window_tokens=240, top_k_pages=4)</pre>
+            </div>
+        </section>
 
-  <script>
-    const tokSlider = document.getElementById("tokSlider");
-    const topkSlider = document.getElementById("topkSlider");
-    const priceSelect = document.getElementById("priceSelect");
+        <!-- SECTION 07: MATHEMATICAL FORMULATION & ATTRIBUTION -->
+        <section class="space-y-6 pt-6" style="border-top: 1px solid var(--border-hairline);">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm">
+                <div class="bento-card p-6 space-y-2">
+                    <div class="text-xs font-mono-num text-muted-ink">01 &bull; Dual-Tier Orthogonal Landmarks</div>
+                    <h3 class="font-display font-bold text-base text-primary-ink">Sub-230 ms CPU Paging at 9.24M Tokens</h3>
+                    <p class="text-secondary-ink leading-relaxed text-xs sm:text-sm">
+                        Streams are partitioned into 2,048-token pages and micro-windowed into verbatim salient spans, bounding heap memory to 255.83 MB across 96 live SEC 10-K/10-Q filings with zero vector database.
+                    </p>
+                </div>
 
-    function updateCalc() {
-      const N = Number(tokSlider.value);
-      const k = Number(topkSlider.value);
-      const rate = Number(priceSelect.value);
-      const fwd = Math.min(N, k * 900);
-      const comp = N / Math.max(1, fwd);
-      const ramMb = Math.max(8, Math.round((N / 9238478) * 255.83));
-      const rawCost = (N / 1e6) * rate;
-      const aelCost = (fwd / 1e6) * rate;
+                <div class="bento-card p-6 space-y-2">
+                    <div class="text-xs font-mono-num text-muted-ink">02 &bull; Cayley Lie-Group Transport</div>
+                    <h3 class="font-display font-bold text-base text-primary-ink">Exact $SO(16)$ Isometry ($1.17 \times 10^{-15}$)</h3>
+                    <p class="text-secondary-ink leading-relaxed text-xs sm:text-sm">
+                        Landmark state summaries evolve on the Special Orthogonal Lie manifold via skew-symmetric generators $A_t = -A_t^\top$:
+                        $$Q_t = (I - \tfrac{1}{2}A_t)^{-1}(I + \tfrac{1}{2}A_t) \in SO(16)$$
+                        preventing norm explosion or exponential state decay across multi-million-token horizons.
+                    </p>
+                </div>
 
-      document.getElementById("tokVal").textContent = N.toLocaleString();
-      document.getElementById("topkVal").textContent = `${k} (~${fwd.toLocaleString()} tok)`;
-      document.getElementById("outComp").textContent = `${Math.round(comp).toLocaleString()}×`;
-      document.getElementById("outRam").textContent = `${ramMb} MB`;
-      document.getElementById("outRaw").textContent = rate === 0 ? "OOM (>16 GB)" : `$${rawCost.toFixed(2)}`;
-      document.getElementById("outAel").textContent = rate === 0 ? "Fits 1× T4" : `$${aelCost.toFixed(3)}`;
-    }
-    tokSlider.addEventListener("input", updateCalc);
-    topkSlider.addEventListener("input", updateCalc);
-    priceSelect.addEventListener("change", updateCalc);
-    updateCalc();
-  </script>
+                <div class="bento-card p-6 space-y-2">
+                    <div class="text-xs font-mono-num text-muted-ink">03 &bull; Pre-RoPE KV &amp; State Paging</div>
+                    <h3 class="font-display font-bold text-base text-primary-ink">Bounded 2.41 MB Active GPU KV</h3>
+                    <p class="text-secondary-ink leading-relaxed text-xs sm:text-sm">
+                        Evicted Transformer KV blocks are stored pre-RoPE and dynamically re-injected at contiguous virtual positions inside sliding-window horizons, recovering 100% (6/6) of evicted facts &amp; revisions.
+                    </p>
+                </div>
+            </div>
+
+            <footer class="bento-subtle p-6 text-xs text-muted-ink space-y-2 leading-relaxed">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-primary-ink font-semibold">
+                    <span>Ael Engine v2.5.2 &mdash; Universal 4-Paradigm ISOM-R2 Technical Report</span>
+                    <span>Author &amp; Architect: Prannessh K. V. A. &bull; <a href="https://huggingface.co/spaces/Prannesshkva/Ael-Benchmark" target="_blank" class="underline">Companion A100 Model Suite</a> &bull; DOI: 10.5281/zenodo.22649142</span>
+                </div>
+                <p>
+                    <strong>Independent Evaluation &amp; Open-Source License Disclosure:</strong> <code>ael-engine</code> is free and open-source software released under <strong>AGPL-3.0-or-later</strong> (<code>Copyright (c) 2026 Prannessh K. V. A.</code>). Foundation checkpoints evaluated in this benchmark—<code>google/gemma-4-E2B-it</code>, <code>Qwen/Qwen3.5-2B</code>, <code>tiiuae/falcon-mamba-7b-instruct</code>, and <code>nvidia/Nemotron-Labs-Sigma-3B</code>—remain the property of their respective authors under their official licenses; this independent research evaluation is not affiliated with or endorsed by Google, Alibaba Cloud, TII, NVIDIA, or the U.S. SEC.
+                </p>
+            </footer>
+        </section>
+
+    </main>
+
+    <script>
+        function setTheme(mode) {
+            const htmlEl = document.documentElement;
+            const btnLight = document.getElementById('btn-theme-light');
+            const btnDark = document.getElementById('btn-theme-dark');
+
+            if (mode === 'dark') {
+                htmlEl.classList.add('dark');
+                btnDark.classList.add('active');
+                btnLight.classList.remove('active');
+            } else {
+                htmlEl.classList.remove('dark');
+                btnLight.classList.add('active');
+                btnDark.classList.remove('active');
+            }
+            renderTelemetryChart();
+        }
+
+        function switchBenchmarkTable(mode) {
+            const tSec = document.getElementById('table-suite-sec');
+            const tKv = document.getElementById('table-suite-kv');
+            const bSec = document.getElementById('btn-suite-sec');
+            const bKv = document.getElementById('btn-suite-kv');
+
+            if (mode === 'sec') {
+                tSec.classList.remove('hidden');
+                tKv.classList.add('hidden');
+                bSec.classList.add('active');
+                bKv.classList.remove('active');
+            } else {
+                tSec.classList.add('hidden');
+                tKv.classList.remove('hidden');
+                bKv.classList.add('active');
+                bSec.classList.remove('active');
+            }
+        }
+
+        function selectModelTab(key) {
+            ['gemma4', 'qwen35', 'mamba', 'sigma3b'].forEach(k => {
+                const panel = document.getElementById('panel-' + k);
+                const btn = document.getElementById('tab-btn-' + k);
+                if (k === key) {
+                    panel.classList.remove('hidden');
+                    btn.classList.add('active');
+                } else {
+                    panel.classList.add('hidden');
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        function copyTranscript(elementId, btnEl) {
+            const text = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const original = btnEl.textContent;
+                btnEl.textContent = 'Copied';
+                setTimeout(() => { btnEl.textContent = original; }, 1600);
+            });
+        }
+
+        const RUNTIME_SPECS = {
+            gemma4:  { kind: 'gpu', weightsGB: 8.63, bytesPerTok: 18432, fwdTok: 6107 },
+            qwen35:  { kind: 'gpu', weightsGB: 4.45, bytesPerTok: 12288, fwdTok: 6107 },
+            sigma3b: { kind: 'gpu', weightsGB: 7.14, bytesPerTok: 32768, fwdTok: 2913 },
+            claude:  { kind: 'api', pricePerM: 3.00, fwdTok: 6107 },
+            opus:    { kind: 'api', pricePerM: 15.00, fwdTok: 6107 }
+        };
+
+        function updateCalculator() {
+            const key = document.getElementById('calc-model').value;
+            const tokens = parseInt(document.getElementById('calc-tokens').value, 10);
+            const spec = RUNTIME_SPECS[key];
+
+            document.getElementById('calc-tokens-display').textContent = tokens.toLocaleString() + ' Tokens';
+            const cpuRamMB = Math.max(12.0, (tokens / 9238478) * 255.83);
+            document.getElementById('calc-cpu-ram').textContent = cpuRamMB.toFixed(1) + ' MB';
+
+            const compX = Math.round(tokens / spec.fwdTok);
+            const savedPct = Math.min(99.98, (1 - spec.fwdTok / tokens) * 100);
+            document.getElementById('calc-reduction').textContent = compX.toLocaleString() + '× (' + savedPct.toFixed(2) + '% Saved)';
+
+            if (spec.kind === 'gpu') {
+                const rawKvGB = (tokens * spec.bytesPerTok) / (1024 ** 3);
+                const aelKvGB = Math.max(0.08, (spec.fwdTok * spec.bytesPerTok) / (1024 ** 3));
+                const rawTot = spec.weightsGB + rawKvGB;
+                const aelTot = spec.weightsGB + aelKvGB;
+
+                document.getElementById('calc-raw-lbl').textContent = 'Unbounded Full-Context KV (O(N)):';
+                document.getElementById('calc-ael-lbl').textContent = 'Ael Forwarded Context (~' + spec.fwdTok.toLocaleString() + ' tok):';
+                document.getElementById('calc-vanilla-kv').textContent = rawKvGB.toFixed(2) + ' GB';
+                document.getElementById('calc-ael-kv').textContent = '+' + aelKvGB.toFixed(2) + ' GB';
+                document.getElementById('calc-left-sub').textContent = 'Weights (' + spec.weightsGB.toFixed(2) + ' GB) + Unbounded KV';
+                document.getElementById('calc-right-sub').textContent = 'Weights (' + spec.weightsGB.toFixed(2) + ' GB) + ISOM-R2 Landmarks';
+                document.getElementById('calc-vanilla-total').textContent = rawTot.toFixed(2) + ' GB';
+                document.getElementById('calc-ael-total').textContent = aelTot.toFixed(2) + ' GB';
+                document.getElementById('calc-hw-lbl').textContent = 'Free Colab T4 (14.56 GiB):';
+                document.getElementById('calc-vanilla-status').textContent = rawTot > 14.56 ? 'CUDA OOM (>14.5 GB)' : 'Fits T4 GPU';
+            } else {
+                const rawCost = (tokens / 1e6) * spec.pricePerM;
+                const aelCost = (spec.fwdTok / 1e6) * spec.pricePerM;
+
+                document.getElementById('calc-raw-lbl').textContent = 'Raw Full-Corpus Tokens Forwarded:';
+                document.getElementById('calc-ael-lbl').textContent = 'Ael Forwarded Landmarks:';
+                document.getElementById('calc-vanilla-kv').textContent = tokens.toLocaleString() + ' tok';
+                document.getElementById('calc-ael-kv').textContent = spec.fwdTok.toLocaleString() + ' tok';
+                document.getElementById('calc-left-sub').textContent = '100% Raw Tokens Sent Per Query';
+                document.getElementById('calc-right-sub').textContent = 'Local CPU Proxy -> Cloud API';
+                document.getElementById('calc-vanilla-total').textContent = '$' + rawCost.toFixed(2);
+                document.getElementById('calc-ael-total').textContent = '$' + aelCost.toFixed(3);
+                document.getElementById('calc-hw-lbl').textContent = 'API Context Limit (200K–1M):';
+                document.getElementById('calc-vanilla-status').textContent = tokens > 1000000 ? 'Exceeds 1M API Window' : '$' + (rawCost - aelCost).toFixed(2) + ' Wasted / Query';
+            }
+        }
+
+        let currentChartMode = 'compression';
+        let chartInstance = null;
+
+        function switchChartMode(mode) {
+            currentChartMode = mode;
+            ['comp', 'lat', 'dec'].forEach(id => document.getElementById('btn-chart-' + id).classList.remove('active'));
+            if (mode === 'compression') document.getElementById('btn-chart-comp').classList.add('active');
+            else if (mode === 'latency') document.getElementById('btn-chart-lat').classList.add('active');
+            else document.getElementById('btn-chart-dec').classList.add('active');
+            renderTelemetryChart();
+        }
+
+        function renderTelemetryChart() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#d1d1d6' : '#424245';
+            const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)';
+            const primaryBar = isDark ? '#f5f5f7' : '#1d1d1f';
+
+            const labels = [
+                'Gemma 4 E2B (Transformer)',
+                'Qwen 3.5 2B (3:1 DeltaNet)',
+                'Falcon-Mamba 7B (0% Attn)',
+                'NVIDIA Sigma-3B (Diffusion)'
+            ];
+
+            let label = 'Audited Prompt Compression Factor (×)';
+            let data = [1513, 1513, 1513, 1936];
+            if (currentChartMode === 'latency') {
+                label = 'Ael 3-Hop CPU Retrieval Latency (ms — Lower is Faster)';
+                data = [189.9, 210.5, 226.1, 136.6];
+            } else if (currentChartMode === 'decode') {
+                label = 'Local Free Tesla T4 Generation Time (s)';
+                data = [30.61, 33.71, 125.14, 246.27];
+            }
+
+            if (chartInstance) chartInstance.destroy();
+            const ctx = document.getElementById('telemetryChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: label,
+                        data: data,
+                        backgroundColor: primaryBar,
+                        borderRadius: 8,
+                        barThickness: 28
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: textColor, font: { size: 12 } } }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: textColor, font: { family: 'JetBrains Mono', size: 11 } },
+                            grid: { color: gridColor }
+                        },
+                        y: {
+                            ticks: { color: textColor, font: { size: 12, weight: '600' } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateCalculator();
+            renderTelemetryChart();
+        });
+    </script>
 </body>
 </html>
