@@ -15,6 +15,7 @@
   <a href="https://marketplace.visualstudio.com/items?itemName=prannesshkva.ael-isom-r2"><img src="https://img.shields.io/visual-studio-marketplace/v/prannesshkva.ael-isom-r2?label=VS%20Marketplace&color=007ACC" alt="VS Code Marketplace" /></a>
   <a href="https://colab.research.google.com/github/prannesshkva/ael/blob/main/benchmarks/Evaluation_Ael_4Paradigm_SEC_2026.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" /></a>
   <a href="https://huggingface.co/spaces/Prannesshkva/ael-isom-r2"><img src="https://img.shields.io/badge/Hugging_Face-Live_Space-FFD21E?logo=huggingface&logoColor=black" alt="Hugging Face Space" /></a>
+  <a href="https://huggingface.co/datasets/Prannesshkva/ael-4paradigm-sec-benchmark"><img src="https://img.shields.io/badge/HF_Dataset-9.24M_SEC_Audit-FFD21E?logo=huggingface&logoColor=black" alt="Hugging Face Dataset" /></a>
   <a href="https://artifacthub.io/packages/helm/ael/ael"><img src="https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/ael" alt="Artifact Hub" /></a>
   <a href="#mathematical-foundation-isom-r2"><img src="https://img.shields.io/badge/Manifold-ISOM--R2_SO(d)_Cayley-6d28d9.svg" alt="ISOM-R2" /></a>
   <a href="#live-4-paradigm-post-transformer-gpu-showcase-924m-real-20252026-sec-tokens-on-1-free-tesla-t4"><img src="https://img.shields.io/badge/Paradigms-Gemma4_%7C_Qwen3.5_%7C_Mamba_%7C_Sigma3B-0891b2.svg" alt="4 Paradigms" /></a>
